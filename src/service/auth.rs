@@ -93,14 +93,20 @@ impl AuthService {
 				res.status(),
 			));
 		}
-		let res: OAuthTokenInfoResp = res.json().await?;
-		if !res.active {
+		let token_info: OAuthTokenInfoResp = res.json().await?;
+		if !token_info.active {
 			return Err(AuthServiceError::InvalidCredentials);
 		}
-		let id = res
+		let client_id = token_info
+			.client_id
+			.ok_or(AuthServiceError::MissingResponseField("client_id"))?;
+		if client_id != self.config.oauth_client_id {
+			return Err(AuthServiceError::InvalidCredentials);
+		}
+		let id = token_info
 			.sub
 			.ok_or(AuthServiceError::MissingResponseField("sub"))?;
-		let email = res
+		let email = token_info
 			.email
 			.ok_or(AuthServiceError::MissingResponseField("email"))?;
 		Ok(UserDetails { id, email })

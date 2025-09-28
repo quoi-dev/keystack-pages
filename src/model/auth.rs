@@ -17,6 +17,7 @@ pub struct OAuthTokenInfoResp {
 	pub active: bool,
 	pub sub: Option<String>,
 	pub email: Option<String>,
+	pub client_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]

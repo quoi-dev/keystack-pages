@@ -198,9 +198,6 @@ paths:
       responses:
         204:
           description: Success
-          content:
-            application/json:
-              schema: { $ref: "#/components/schemas/SiteDetails" }
         401:
           description: Unauthorized
           content:
