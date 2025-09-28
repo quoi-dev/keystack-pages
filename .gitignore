@@ -1,0 +1,14 @@
+/target
+/node_modules
+/web-src/client
+/dist
+.rspack-profile-*/
+.env
+
+.idea
+.vscode
+.history
+
+Thumbs.db
+.DS_Store
+.directory

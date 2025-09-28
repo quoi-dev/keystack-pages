@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+set -e # Abort on the first error
+
+cargo fmt
+pnpm format
+git update-index --again

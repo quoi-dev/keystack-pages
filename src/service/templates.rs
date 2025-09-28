@@ -1,0 +1,42 @@
+use std::sync::Arc;
+use handlebars::Handlebars;
+use serde_json::json;
+use thiserror::Error;
+use crate::model::OAuthContext;
+
+#[derive(Debug, Error)]
+pub enum TemplateServiceError {
+	#[error(transparent)]
+	Json(#[from] serde_json::Error),
+
+	#[error(transparent)]
+	Render(#[from] handlebars::RenderError),
+}
+
+pub struct TemplateService {
+	handlebars: Handlebars<'static>,
+}
+
+impl TemplateService {
+	pub fn new() -> Arc<Self> {
+		let mut handlebars = Handlebars::new();
+		handlebars.set_strict_mode(true);
+		#[cfg(debug_assertions)]
+		handlebars.set_dev_mode(true);
+		handlebars
+			.register_template_file("index", "./dist/index.html")
+			.expect("Unable to load index.html");
+		Arc::new(Self { handlebars })
+	}
+
+	pub fn render_index_page(
+		&self,
+		oauth_context: OAuthContext,
+	) -> Result<String, TemplateServiceError> {
+		let params = json!({
+			"oauth_ctx": oauth_context,
+		});
+		let html = self.handlebars.render("index", &params)?;
+		Ok(html)
+	}
+}

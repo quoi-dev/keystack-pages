@@ -1,0 +1,82 @@
+openapi: 3.1.0
+info:
+  title: Keystack Pages API
+  version: 0.1.0
+servers:
+  - url: '/'
+
+paths:
+  /api/auth/oauth-ctx:
+    get:
+      operationId: getOAuthContext
+      summary: Get OAuth parameters
+      tags: [auth]
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/OAuthContext" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+  /api/auth:
+    get:
+      operationId: getMyDetails
+      summary: Get authenticated user details
+      tags: [auth]
+      security:
+        - oauth: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UserDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+components:
+  securitySchemes:
+    oauth:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://auth.quoi.dev/authorize
+          tokenUrl: https://auth.quoi.dev/api/oauth/token
+          scopes: {}
+  
+  schemas:
+    ErrorResp:
+      type: object
+      properties:
+        status_code: { type: integer }
+        status: { type: string }
+        error: { type: string }
+      required: [ status_code, status, error ]
+    
+    OAuthContext:
+      type: object
+      properties:
+        client_id: { type: string }
+        authorize_url: { type: string }
+        token_endpoint_url: { type: string }
+      required: [client_id, authorize_url, token_endpoint_url]
+    
+    UserDetails:
+      type: object
+      properties:
+        uuid: { type: string }
+        email: { type: string }
+      required: [uuid, email]
