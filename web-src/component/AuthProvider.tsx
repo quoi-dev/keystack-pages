@@ -115,12 +115,11 @@ const exchangeRefreshToken = (ctx: api.OAuthContext, refreshToken: string): Prom
 				]).toString()
 			});
 			const payload = await res.json();
+			if (res.status === 400 || res.status === 401) {
+				return null;
+			}
 			if (!res.ok) {
-				if (res.status === 401) {
-					return null;
-				} else {
-					throw new Error(payload.error_description ?? payload.error ?? `Error ${res.status}`);
-				}
+				throw new Error(payload.error_description ?? payload.error ?? `Error ${res.status}`);
 			}
 			return payload as OAuthTokenResp;
 		} finally {
@@ -213,6 +212,8 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 			}
 			if (res.refresh_token) {
 				localStorage.setItem(OAUTH_REFRESH_TOKEN_KEY, res.refresh_token);
+			} else {
+				localStorage.removeItem(OAUTH_REFRESH_TOKEN_KEY);
 			}
 			localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
 			client.setConfig({auth: res.access_token});
