@@ -191,7 +191,7 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 			localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
 			client.setConfig({auth: res.access_token});
 			const retryRequest = new Request(request, {
-				body: options.body as any,
+				body: options.bodySerializer ? options.bodySerializer(options.body as any) : options.body,
 				signal: options.signal
 			});
 			retryRequest.headers.set("Authorization", "Bearer " + res.access_token);
