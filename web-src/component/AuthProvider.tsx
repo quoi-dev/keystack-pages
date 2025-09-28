@@ -13,6 +13,7 @@ import {client} from "../client/client.gen.ts";
 
 const OAUTH_REFRESH_TOKEN_KEY = "keystack-oauth-refresh-token";
 const OAUTH_ACCESS_TOKEN_KEY = "keystack-oauth-access-token";
+const OAUTH_CODE_VERIFIER_KEY = "keystack-oauth-code-verifier";
 
 interface OAuthTokenResp {
 	access_token: string;
@@ -51,11 +52,34 @@ const getOAuthContext = async (): Promise<api.OAuthContext> => {
 	return res.data;
 };
 
-const buildAuthorizeUrl = (ctx: api.OAuthContext, redirectUri: string): string => {
+const base64UrlEncode = (buffer: ArrayBuffer | Uint8Array): string => {
+	const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+	let str = "";
+	for (const byte of bytes) {
+		str += String.fromCharCode(byte);
+	}
+	return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+};
+
+const generateCodeVerifier = (): string => {
+	const bytes = new Uint8Array(32);
+	crypto.getRandomValues(bytes);
+	return base64UrlEncode(bytes);
+};
+
+const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
+	const data = new TextEncoder().encode(codeVerifier);
+	const digest = await crypto.subtle.digest("SHA-256", data);
+	return base64UrlEncode(digest);
+};
+
+const buildAuthorizeUrl = (ctx: api.OAuthContext, redirectUri: string, codeChallenge: string): string => {
 	const url = new URL(ctx.authorize_url, location.origin);
 	url.searchParams.set("response_type", "code");
 	url.searchParams.set("client_id", ctx.client_id);
 	url.searchParams.set("redirect_uri", redirectUri);
+	url.searchParams.set("code_challenge_method", "S256");
+	url.searchParams.set("code_challenge", codeChallenge);
 	return url.toString();
 };
 
@@ -65,7 +89,8 @@ let curExchangeAuthorizationCode: Promise<OAuthTokenResp> | null = null;
 const exchangeAuthorizationCode = (
 	ctx: api.OAuthContext,
 	code: string,
-	redirectUri: string
+	redirectUri: string,
+	codeVerifier: string
 ): Promise<OAuthTokenResp> => {
 	if (curAuthorizationCode === code && curExchangeAuthorizationCode !== null) {
 		return curExchangeAuthorizationCode;
@@ -77,7 +102,8 @@ const exchangeAuthorizationCode = (
 				["grant_type", "authorization_code"],
 				["code", code],
 				["client_id", ctx.client_id],
-				["redirect_uri", redirectUri]
+				["redirect_uri", redirectUri],
+				["code_verifier", codeVerifier]
 			]);
 			const res = await fetch(ctx.token_endpoint_url, {
 				method: "POST",
@@ -144,15 +170,22 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 					const oauthCtx = await getOAuthContext();
 					const url = new URL(window.location.href);
 					const code = url.searchParams.get("code");
+					url.hash = "";
 					if (code === null) {
-						url.hash = "";
-						window.location.href = buildAuthorizeUrl(oauthCtx, url.toString());
+						const codeVerifier = generateCodeVerifier();
+						sessionStorage.setItem(OAUTH_CODE_VERIFIER_KEY, codeVerifier);
+						const codeChallenge = await createCodeChallenge(codeVerifier);
+						window.location.href = buildAuthorizeUrl(oauthCtx, url.toString(), codeChallenge);
 						return;
 					} else {
-						url.hash = "";
+						const codeVerifier = sessionStorage.getItem(OAUTH_CODE_VERIFIER_KEY);
+						sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
+						if (codeVerifier === null) {
+							throw new Error("Missing PKCE code verifier");
+						}
 						url.searchParams.delete("code");
 						url.searchParams.delete("state");
-						const res = await exchangeAuthorizationCode(oauthCtx, code, url.toString());
+						const res = await exchangeAuthorizationCode(oauthCtx, code, url.toString(), codeVerifier);
 						accessToken = res.access_token;
 						localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
 						if (res.refresh_token !== undefined) {
@@ -189,6 +222,7 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 	const logout = useCallback(() => {
 		localStorage.removeItem(OAUTH_ACCESS_TOKEN_KEY);
 		localStorage.removeItem(OAUTH_REFRESH_TOKEN_KEY);
+		sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
 		setUser(null);
 		setError(null);
 		setLoginCount(x => x + 1);
