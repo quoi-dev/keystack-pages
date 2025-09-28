@@ -160,6 +160,46 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 	const [error, setError] = useState<string | null>(null);
 	const [loginCount, setLoginCount] = useState(0);
 
+	const logout = useCallback(() => {
+		localStorage.removeItem(OAUTH_ACCESS_TOKEN_KEY);
+		localStorage.removeItem(OAUTH_REFRESH_TOKEN_KEY);
+		sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
+		setUser(null);
+		setError(null);
+		setLoginCount(x => x + 1);
+	}, []);
+
+	useEffect(() => {
+		const id = client.interceptors.response.use(async (response, request, options) => {
+			if (response.status !== 401) return response;
+			const refreshToken = localStorage.getItem(OAUTH_REFRESH_TOKEN_KEY);
+			if (refreshToken === null) {
+				logout();
+				return response;
+			}
+			const oauthCtx = await getOAuthContext();
+			const res = await exchangeRefreshToken(oauthCtx, refreshToken);
+			if (res === null) {
+				logout();
+				return response;
+			}
+			if (res.refresh_token) {
+				localStorage.setItem(OAUTH_REFRESH_TOKEN_KEY, res.refresh_token);
+			} else {
+				localStorage.removeItem(OAUTH_REFRESH_TOKEN_KEY);
+			}
+			localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
+			client.setConfig({auth: res.access_token});
+			const retryRequest = new Request(request, {
+				body: options.body as any,
+				signal: options.signal
+			});
+			retryRequest.headers.set("Authorization", "Bearer " + res.access_token);
+			return await (options.fetch ?? fetch)(retryRequest);
+		});
+		return () => client.interceptors.response.eject(id);
+	}, [logout]);
+
 	useEffect(() => {
 		(async () => {
 			try {
@@ -175,6 +215,10 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 						const error = url.searchParams.get("error");
 						if (error !== null) {
 							setError(url.searchParams.get("error_description") ?? error);
+							url.searchParams.delete("error");
+							url.searchParams.delete("error_description");
+							url.searchParams.delete("error_uri");
+							history.replaceState(null, "", url.toString());
 							return;
 						}
 						const codeVerifier = generateCodeVerifier();
@@ -223,43 +267,6 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 		window.addEventListener("storage", handler);
 		return () => window.removeEventListener("storage", handler);
 	}, []);
-
-	const logout = useCallback(() => {
-		localStorage.removeItem(OAUTH_ACCESS_TOKEN_KEY);
-		localStorage.removeItem(OAUTH_REFRESH_TOKEN_KEY);
-		sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
-		setUser(null);
-		setError(null);
-		setLoginCount(x => x + 1);
-	}, []);
-
-	useEffect(() => {
-		const id = client.interceptors.response.use(async (response, request, options) => {
-			if (response.status !== 401) return response;
-			const refreshToken = localStorage.getItem(OAUTH_REFRESH_TOKEN_KEY);
-			if (refreshToken === null) {
-				logout();
-				return response;
-			}
-			const oauthCtx = await getOAuthContext();
-			const res = await exchangeRefreshToken(oauthCtx, refreshToken);
-			if (res === null) {
-				logout();
-				return response;
-			}
-			if (res.refresh_token) {
-				localStorage.setItem(OAUTH_REFRESH_TOKEN_KEY, res.refresh_token);
-			} else {
-				localStorage.removeItem(OAUTH_REFRESH_TOKEN_KEY);
-			}
-			localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
-			client.setConfig({auth: res.access_token});
-			const retryRequest = new Request(request);
-			retryRequest.headers.set("Authorization", "Bearer " + res.access_token);
-			return await (options.fetch ?? fetch)(retryRequest);
-		});
-		return () => client.interceptors.response.eject(id);
-	}, [logout]);
 
 	const ctx = useMemo<AuthContextData>(
 		() => ({
