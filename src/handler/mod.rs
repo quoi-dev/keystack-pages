@@ -1,14 +1,16 @@
 mod auth;
 mod pages;
+mod sites;
 
 use std::sync::Arc;
 use axum::Router;
-use axum::routing::get;
+use axum::routing::{delete, get, post, put};
 use tower_http::services::{ServeDir, ServeFile};
 use crate::service::AppState;
 
 use auth::*;
 use pages::*;
+use crate::handler::sites::{create_site, delete_site, get_all_sites, get_site_details, update_site};
 
 pub fn build_router(state: Arc<AppState>) -> Router {
 	let spec: serde_json::Value = serde_yaml::from_str(include_str!("../../openapi.yaml"))
@@ -18,6 +20,12 @@ pub fn build_router(state: Arc<AppState>) -> Router {
 		// Auth
 		.route("/api/auth/oauth-ctx", get(get_oauth_context))
 		.route("/api/auth", get(get_my_details))
+		// Sites
+		.route("/api/sites", get(get_all_sites))
+		.route("/api/site", post(create_site))
+		.route("/api/site/{uuid}", get(get_site_details))
+		.route("/api/site/{uuid}", put(update_site))
+		.route("/api/site/{uuid}", delete(delete_site))
 		// Static
 		.fallback(get(get_admin_page))
 		.nest_service("/favicon.ico", ServeFile::new("./dist/favicon.ico"))

@@ -1,8 +1,10 @@
 mod auth;
 mod templates;
+mod sites;
 
 pub use auth::*;
 pub use templates::*;
+pub use sites::*;
 use std::sync::Arc;
 use sqlx::PgPool;
 use crate::config::AppConfig;
@@ -16,6 +18,7 @@ pub struct AppState {
 	pub client: reqwest::Client,
 	pub auth: Arc<AuthService>,
 	pub templates: Arc<TemplateService>,
+	pub sites: Arc<SiteService>,
 }
 
 impl AppState {
@@ -24,6 +27,7 @@ impl AppState {
 		let client = reqwest::Client::new();
 		let auth = AuthService::new(config.clone(), client.clone());
 		let templates = TemplateService::new();
+		let sites = SiteService::new(pool.clone());
 
 		Arc::new(AppState {
 			config,
@@ -31,6 +35,7 @@ impl AppState {
 			client,
 			auth,
 			templates,
+			sites,
 		})
 	}
 

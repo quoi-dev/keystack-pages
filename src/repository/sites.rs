@@ -1,0 +1,93 @@
+use sqlx::{query, query_as, PgExecutor};
+use thiserror::Error;
+use uuid::Uuid;
+use crate::model::{SiteDetailsRow, SiteInsertParams, SiteRow, SiteUpdateParams};
+use crate::repository::get_failed_constraint;
+
+#[derive(Debug, Error)]
+pub enum SiteRepositoryError {
+	#[error(transparent)]
+	Sqlx(#[from] sqlx::Error),
+
+	#[error("Site with uuid {0} not found")]
+	UuidNotFound(Uuid),
+
+	#[error("Site with domain {0:?} already exists")]
+	DomainExists(String),
+}
+
+pub async fn find_all_sites<'a, E: PgExecutor<'a>>(
+	executor: E,
+) -> Result<Vec<SiteRow>, SiteRepositoryError> {
+	let rows = query_as::<_, SiteRow>("SELECT uuid, domain, created_at FROM sites ORDER BY domain")
+		.fetch_all(executor)
+		.await?;
+	Ok(rows)
+}
+
+pub async fn find_site_by_uuid<'a, E: PgExecutor<'a>>(
+	executor: E,
+	uuid: Uuid,
+) -> Result<Option<SiteDetailsRow>, SiteRepositoryError> {
+	let row =
+		query_as::<_, SiteDetailsRow>("SELECT uuid, domain, created_at FROM sites WHERE uuid = $1")
+			.bind(uuid)
+			.fetch_optional(executor)
+			.await?;
+	Ok(row)
+}
+
+pub async fn insert_site<'a, E: PgExecutor<'a>>(
+	executor: E,
+	params: SiteInsertParams<'_>,
+) -> Result<SiteDetailsRow, SiteRepositoryError> {
+	let row = query_as::<_, SiteDetailsRow>(
+		"INSERT INTO sites (domain) \
+		VALUES ($1) \
+		RETURNING uuid, domain, created_at",
+	)
+	.bind(params.domain)
+	.fetch_one(executor)
+	.await
+	.map_err(|err| match get_failed_constraint(&err) {
+		Some("sites_domain_key") => SiteRepositoryError::DomainExists(params.domain.into()),
+		_ => err.into(),
+	})?;
+	Ok(row)
+}
+
+pub async fn update_site<'a, E: PgExecutor<'a>>(
+	executor: E,
+	uuid: Uuid,
+	params: SiteUpdateParams<'_>,
+) -> Result<SiteDetailsRow, SiteRepositoryError> {
+	let row = query_as::<_, SiteDetailsRow>(
+		"UPDATE sites \
+		SET domain = $2 \
+		WHERE uuid = $1 \
+		RETURNING uuid, domain, created_at",
+	)
+	.bind(uuid)
+	.bind(params.domain)
+	.fetch_optional(executor)
+	.await
+	.map_err(|err| match get_failed_constraint(&err) {
+		Some("sites_domain_key") => SiteRepositoryError::DomainExists(params.domain.into()),
+		_ => err.into(),
+	})?;
+	row.ok_or(SiteRepositoryError::UuidNotFound(uuid))
+}
+
+pub async fn delete_site<'a, E: PgExecutor<'a>>(
+	executor: E,
+	uuid: Uuid,
+) -> Result<(), SiteRepositoryError> {
+	let res = query("DELETE FROM sites WHERE uuid = $1")
+		.bind(uuid)
+		.execute(executor)
+		.await?;
+	if res.rows_affected() < 1 {
+		return Err(SiteRepositoryError::UuidNotFound(uuid));
+	}
+	Ok(())
+}

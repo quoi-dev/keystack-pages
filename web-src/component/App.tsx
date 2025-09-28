@@ -1,23 +1,14 @@
-import React, {useCallback} from "react";
-import {useAuth} from "./AuthProvider.tsx";
-import {LOGOUT_DIALOG_ID, LogoutDialog} from "./LogoutDialog.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
+import React from "react";
+import {Outlet} from "react-router";
+import {Navbar} from "./Navbar.tsx";
+import {LogoutDialog} from "./LogoutDialog.tsx";
 
 export const App: React.FC = () => {
-	const logoutDialogRef = useDialogRef(LOGOUT_DIALOG_ID);
-	const userDetails = useAuth();
-
-	const handleLogout = useCallback(() => {
-		logoutDialogRef.current?.showModal();
-	}, []);
-
 	return (
 		<>
+			<Navbar />
 			<main>
-				<pre>{JSON.stringify(userDetails, null, 2)}</pre>
-				<button className="<big>" onClick={handleLogout}>
-					Logout
-				</button>
+				<Outlet />
 			</main>
 
 			<LogoutDialog />

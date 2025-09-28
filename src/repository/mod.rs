@@ -1,3 +1,7 @@
+mod sites;
+
+pub use sites::*;
+
 use std::sync::Arc;
 use sqlx::{migrate, PgPool};
 use sqlx::postgres::PgDatabaseError;
@@ -14,7 +18,6 @@ pub async fn connect_pg_pool(config: Arc<AppConfig>) -> PgPool {
 	pool
 }
 
-#[allow(dead_code)]
 pub fn get_failed_constraint(err: &sqlx::Error) -> Option<&str> {
 	err.as_database_error()
 		.and_then(|err| err.try_downcast_ref::<PgDatabaseError>())

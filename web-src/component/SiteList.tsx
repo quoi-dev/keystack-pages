@@ -1,0 +1,70 @@
+import React, {useCallback, useEffect, useState} from "react";
+import {useNavigate} from "react-router";
+import * as api from "../client";
+import {ErrorAlert} from "./ErrorAlert.tsx";
+import {SiteListRow} from "./SiteListRow.tsx";
+
+export const SiteList: React.FC = () => {
+	const navigate = useNavigate();
+	const [error, setError] = useState<string | null>(null);
+	const [sites, setSites] = useState<api.SiteDetails[] | null>(null);
+	const [refreshCount, setRefreshCount] = useState(0);
+
+	useEffect(() => {
+		(async () => {
+			try {
+				setError(null);
+				const res = await api.getAllSites();
+				if (res.error) {
+					setError(res.error.error ?? `Error ${res.response.status}`);
+					return;
+				}
+				setSites(res.data);
+			} catch (err: any) {
+				setError(err.message ?? err.toString());
+			}
+		})();
+	}, [refreshCount]);
+
+	const handleRefreshClick = useCallback(() => setRefreshCount(x => x + 1), []);
+
+	const handleCreateClick = useCallback(() => {
+		navigate("/site/create");
+	}, []);
+
+	return (
+		<>
+			<h1>Sites</h1>
+			<ErrorAlert error={error} />
+			<section role="toolbar">
+				<button onClick={handleRefreshClick}>Refresh</button>
+				<button onClick={handleCreateClick}>Create</button>
+			</section>
+			<section className="overflow-x:auto">
+				<table>
+					<thead>
+						<tr>
+							<th>Domain</th>
+							<th>Created at</th>
+						</tr>
+					</thead>
+					<tbody>
+						{sites ? (
+							sites.length ? (
+								sites.map(key => <SiteListRow key={key.uuid} item={key} />)
+							) : (
+								<tr>
+									<td colSpan={2}>No sites found</td>
+								</tr>
+							)
+						) : (
+							<tr>
+								<td colSpan={2}>Loading...</td>
+							</tr>
+						)}
+					</tbody>
+				</table>
+			</section>
+		</>
+	);
+};

@@ -46,6 +46,176 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+  /api/sites:
+    get:
+      operationId: getAllSites
+      summary: Get all sites
+      tags: [sites]
+      security:
+        - oauth: []
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Site" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+  /api/site:
+    post:
+      operationId: createSite
+      summary: Create new site
+      tags: [sites]
+      security:
+        - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/SiteCreateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        409:
+          description: Conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+  /api/site/{uuid}:
+    get:
+      operationId: getSiteDetails
+      summary: Get site details
+      tags: [sites]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+    
+    put:
+      operationId: updateSite
+      summary: Update site
+      tags: [sites]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/SiteUpdateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        409:
+          description: Conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+    delete:
+      operationId: deleteSite
+      summary: Delete site
+      tags: [ sites ]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        204:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/SiteDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
 
 components:
   securitySchemes:
@@ -80,3 +250,31 @@ components:
         id: { type: string }
         email: { type: string }
       required: [id, email]
+    
+    Site:
+      type: object
+      properties:
+        uuid: { type: string }
+        domain: { type: string }
+        created_at: { type: string }
+      required: [uuid, domain, created_at]
+    
+    SiteDetails:
+      type: object
+      properties:
+        uuid: { type: string }
+        domain: { type: string }
+        created_at: { type: string }
+      required: [ uuid, domain, created_at ]
+
+    SiteCreateReq:
+      type: object
+      properties:
+        domain: { type: string }
+      required: [domain]
+    
+    SiteUpdateReq:
+      type: object
+      properties:
+        domain: { type: string }
+      required: [ domain ]
