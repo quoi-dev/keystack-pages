@@ -32,8 +32,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
 				.config(utoipa_swagger_ui::Config::default().persist_authorization(true))
 				.oauth(
 					utoipa_swagger_ui::oauth::Config::default()
-						.client_id(&state.config.oauth_client_id)
-						.client_secret(&state.config.oauth_client_secret),
+						.client_id(&state.config.oauth_client_id),
 				),
 		)
 		.with_state(state)
