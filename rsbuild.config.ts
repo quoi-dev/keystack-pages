@@ -15,7 +15,8 @@ export default defineConfig({
 	},
 	html: {
 		title: "Keystack Pages",
-		template: "./web-src/index.html"
+		template: "./web-src/index.html",
+		favicon: "./public/favicon.ico"
 	},
 	server: {
 		proxy: {
