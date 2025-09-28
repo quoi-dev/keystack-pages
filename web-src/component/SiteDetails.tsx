@@ -143,7 +143,7 @@ export const SiteDetails: React.FC = () => {
 						className="width:100%"
 						disabled={loading}
 						required
-						{...register("domain")}
+						{...register("domain", {required: true})}
 					/>
 				</p>
 				<section role="toolbar">

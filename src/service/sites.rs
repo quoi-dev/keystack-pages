@@ -54,7 +54,7 @@ impl SiteService {
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
-				domain: &req.domain,
+				domain: req.domain.trim(),
 			},
 		)
 		.await?;
@@ -70,7 +70,7 @@ impl SiteService {
 			&self.pool,
 			uuid,
 			SiteUpdateParams {
-				domain: &req.domain,
+				domain: req.domain.trim(),
 			},
 		)
 		.await?;
