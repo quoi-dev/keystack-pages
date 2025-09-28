@@ -79,4 +79,4 @@ components:
       properties:
         id: { type: string }
         email: { type: string }
-      required: [uuid, email]
+      required: [id, email]

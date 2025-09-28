@@ -172,6 +172,11 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 					const code = url.searchParams.get("code");
 					url.hash = "";
 					if (code === null) {
+						const error = url.searchParams.get("error");
+						if (error !== null) {
+							setError(url.searchParams.get("error_description") ?? error);
+							return;
+						}
 						const codeVerifier = generateCodeVerifier();
 						sessionStorage.setItem(OAUTH_CODE_VERIFIER_KEY, codeVerifier);
 						const codeChallenge = await createCodeChallenge(codeVerifier);
@@ -179,13 +184,13 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 						return;
 					} else {
 						const codeVerifier = sessionStorage.getItem(OAUTH_CODE_VERIFIER_KEY);
-						sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
 						if (codeVerifier === null) {
 							throw new Error("Missing PKCE code verifier");
 						}
 						url.searchParams.delete("code");
 						url.searchParams.delete("state");
 						const res = await exchangeAuthorizationCode(oauthCtx, code, url.toString(), codeVerifier);
+						sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
 						accessToken = res.access_token;
 						localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
 						if (res.refresh_token !== undefined) {
