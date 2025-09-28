@@ -34,7 +34,7 @@ impl TemplateService {
 		oauth_context: OAuthContext,
 	) -> Result<String, TemplateServiceError> {
 		let params = json!({
-			"oauth_ctx": oauth_context,
+			"oauth_ctx": serde_json::to_string(&oauth_context)?,
 		});
 		let html = self.handlebars.render("index", &params)?;
 		Ok(html)
