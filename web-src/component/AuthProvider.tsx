@@ -52,8 +52,7 @@ const getOAuthContext = async (): Promise<api.OAuthContext> => {
 };
 
 const buildAuthorizeUrl = (ctx: api.OAuthContext, redirectUri: string): string => {
-	const url = URL.parse(ctx.authorize_url);
-	if (!url) throw new Error("Unable to parse authorize url");
+	const url = new URL(ctx.authorize_url, location.origin);
 	url.searchParams.set("response_type", "code");
 	url.searchParams.set("client_id", ctx.client_id);
 	url.searchParams.set("redirect_uri", redirectUri);
@@ -143,8 +142,7 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 					setReady(false);
 					setError(null);
 					const oauthCtx = await getOAuthContext();
-					const url = URL.parse(window.location.href);
-					if (!url) return;
+					const url = new URL(window.location.href);
 					const code = url.searchParams.get("code");
 					if (code === null) {
 						url.hash = "";
