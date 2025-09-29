@@ -7,6 +7,7 @@ import {PAGE_DELETE_DIALOG_ID, PageDeleteDialog} from "./PageDeleteDialog.tsx";
 import {useForm} from "react-hook-form";
 import {SiteSelect} from "./SiteSelect.tsx";
 import {DateTimeView} from "./DateTimeView.tsx";
+import {PageEditor} from "./PageEditor.tsx";
 
 interface PageDetailsFormData {
 	siteUuid: string | undefined;
@@ -221,7 +222,14 @@ export const PageDetails: React.FC = () => {
 				</p>
 				<p>
 					<label htmlFor="page-text">Text</label>
-					<textarea id="page-text" className="width:100%" rows={8} disabled={loading} {...register("text")} />
+					<PageEditor
+						control={control}
+						name="text"
+						id="page-text"
+						className="width:100%"
+						rows={8}
+						disabled={loading}
+					/>
 				</p>
 				{uuid === undefined && (
 					<p>

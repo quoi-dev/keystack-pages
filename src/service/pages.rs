@@ -6,14 +6,22 @@ use crate::model::{
 	PageCreateReq, PageDetailsRow, PageInsertParams, PageRow, PageUpdateParams, PageUpdateReq,
 };
 use crate::repository::{
-	delete_page, find_details_by_domain_and_path, find_page_by_uuid, find_pages_by_site_uuid,
-	insert_page, update_page, update_page_published_at, PageRepositoryError,
+	delete_page, delete_unused_page_files, find_details_by_domain_and_path, find_page_by_uuid,
+	find_pages_by_site_uuid, insert_page, insert_page_files, update_page, update_page_published_at,
+	PageFilesRepositoryError, PageRepositoryError,
 };
+use crate::service::FileService;
 
 #[derive(Debug, Error)]
 pub enum PageServiceError {
 	#[error(transparent)]
+	Sqlx(#[from] sqlx::Error),
+
+	#[error(transparent)]
 	PageRepositoryError(PageRepositoryError),
+
+	#[error(transparent)]
+	PageFilesRepositoryError(#[from] PageFilesRepositoryError),
 
 	#[error("Page with uuid={0} not found")]
 	PageNotFound(Uuid),
@@ -48,11 +56,12 @@ impl From<PageRepositoryError> for PageServiceError {
 
 pub struct PageService {
 	pool: PgPool,
+	files: Arc<FileService>,
 }
 
 impl PageService {
-	pub fn new(pool: PgPool) -> Arc<Self> {
-		Arc::new(Self { pool })
+	pub fn new(pool: PgPool, files: Arc<FileService>) -> Arc<Self> {
+		Arc::new(Self { pool, files })
 	}
 
 	pub async fn find_all_by_site_uuid(
@@ -78,8 +87,9 @@ impl PageService {
 	}
 
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
+		let mut tx = self.pool.begin().await?;
 		let row = insert_page(
-			&self.pool,
+			&mut *tx,
 			PageInsertParams {
 				site_uuid: req.site_uuid,
 				path: req.path.trim(),
@@ -89,6 +99,13 @@ impl PageService {
 			},
 		)
 		.await?;
+		let file_uuids: Vec<Uuid> = self
+			.files
+			.extract_file_uuids(&row.text)
+			.into_iter()
+			.collect();
+		insert_page_files(&mut *tx, row.uuid, &file_uuids).await?;
+		tx.commit().await?;
 		Ok(row)
 	}
 
@@ -97,8 +114,9 @@ impl PageService {
 		uuid: Uuid,
 		req: PageUpdateReq,
 	) -> Result<PageDetailsRow, PageServiceError> {
+		let mut tx = self.pool.begin().await?;
 		let row = update_page(
-			&self.pool,
+			&mut *tx,
 			uuid,
 			PageUpdateParams {
 				site_uuid: req.site_uuid,
@@ -108,6 +126,14 @@ impl PageService {
 			},
 		)
 		.await?;
+		let file_uuids: Vec<Uuid> = self
+			.files
+			.extract_file_uuids(&row.text)
+			.into_iter()
+			.collect();
+		delete_unused_page_files(&mut *tx, row.uuid, &file_uuids).await?;
+		insert_page_files(&mut *tx, row.uuid, &file_uuids).await?;
+		tx.commit().await?;
 		Ok(row)
 	}
 

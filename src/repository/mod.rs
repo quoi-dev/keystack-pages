@@ -1,8 +1,12 @@
 mod sites;
 mod pages;
+mod files;
+mod page_files;
 
 pub use sites::*;
 pub use pages::*;
+pub use files::*;
+pub use page_files::*;
 
 use std::sync::Arc;
 use sqlx::{migrate, PgPool};

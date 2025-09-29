@@ -466,6 +466,33 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+  /api/upload:
+    post:
+      operationId: uploadFile
+      tags: [files]
+      security:
+        - oauth: []
+      requestBody:
+        content:
+          multipart/form-data:
+            schema: { $ref: "#/components/schemas/UploadReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/UploadResp" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
 
 components:
   securitySchemes:
@@ -572,3 +599,15 @@ components:
         title: { type: string }
         text: { type: string }
       required: [site_uuid, path, title, text]
+    
+    UploadReq:
+      type: object
+      properties:
+        file: { type: string, format: binary }
+      required: [file]
+    
+    UploadResp:
+      type: object
+      properties:
+        url: { type: string }
+      required: [url]

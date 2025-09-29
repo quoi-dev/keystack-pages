@@ -15,6 +15,13 @@ pub struct AppConfig {
 	pub oauth_authorize_url: String,
 	pub oauth_token_endpoint_url: String,
 	pub oauth_token_info_endpoint_url: String,
+	pub max_upload_size: Option<usize>,
+	pub s3_endpoint: Option<String>,
+	pub s3_region: Option<String>,
+	pub s3_access_key: String,
+	pub s3_secret_key: String,
+	pub s3_bucket: String,
+	pub upload_paths_secret: String,
 }
 
 fn env_or_none(name: &str) -> Option<String> {
@@ -29,7 +36,6 @@ fn env(name: &str) -> String {
 	env_or_none(name).expect(&format!("{name} must be set"))
 }
 
-#[allow(dead_code)]
 fn parse_env_or_none<T: FromStr<Err: Debug>>(name: &str) -> Option<T> {
 	env_or_none(name).map(|value| {
 		value
@@ -49,6 +55,13 @@ impl AppConfig {
 			oauth_authorize_url: env("OAUTH_AUTHORIZE_URL"),
 			oauth_token_endpoint_url: env("OAUTH_TOKEN_ENDPOINT_URL"),
 			oauth_token_info_endpoint_url: env("OAUTH_TOKEN_INFO_ENDPOINT_URL"),
+			max_upload_size: parse_env_or_none("MAX_UPLOAD_SIZE"),
+			s3_endpoint: env_or_none("S3_ENDPOINT"),
+			s3_region: env_or_none("S3_REGION"),
+			s3_access_key: env("S3_ACCESS_KEY"),
+			s3_secret_key: env("S3_SECRET_KEY"),
+			s3_bucket: env("S3_BUCKET"),
+			upload_paths_secret: env("UPLOAD_PATHS_SECRET"),
 		})
 	}
 
@@ -61,10 +74,17 @@ impl AppConfig {
 			admin_bind_address: "127.0.0.1:8081".into(),
 			database_url: get_test_pg_url().await,
 			oauth_client_id: "keystack".into(),
-			oauth_client_secret: "secret".into(),
+			oauth_client_secret: "oauth_client_secret".into(),
 			oauth_authorize_url: format!("{}/authorize", INVALID_TEST_URL_PREFIX),
 			oauth_token_endpoint_url: format!("{}/token", INVALID_TEST_URL_PREFIX),
 			oauth_token_info_endpoint_url: format!("{}/token_info", INVALID_TEST_URL_PREFIX),
+			max_upload_size: None,
+			s3_endpoint: None,
+			s3_region: None,
+			s3_access_key: "s3_access_key".into(),
+			s3_secret_key: "s3_secret_key".into(),
+			s3_bucket: "bucket".into(),
+			upload_paths_secret: "upload_paths_secret".into(),
 		})
 	}
 }

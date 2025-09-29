@@ -2,11 +2,13 @@ mod auth;
 mod templates;
 mod sites;
 mod pages;
+mod files;
 
 pub use auth::*;
 pub use templates::*;
 pub use sites::*;
 pub use pages::*;
+pub use files::*;
 use std::sync::Arc;
 use sqlx::PgPool;
 use crate::config::AppConfig;
@@ -22,6 +24,7 @@ pub struct AppState {
 	pub templates: Arc<TemplateService>,
 	pub sites: Arc<SiteService>,
 	pub pages: Arc<PageService>,
+	pub files: Arc<FileService>,
 }
 
 impl AppState {
@@ -31,7 +34,8 @@ impl AppState {
 		let auth = AuthService::new(config.clone(), client.clone());
 		let templates = TemplateService::new();
 		let sites = SiteService::new(pool.clone());
-		let pages = PageService::new(pool.clone());
+		let files = FileService::new(config.clone(), pool.clone());
+		let pages = PageService::new(pool.clone(), files.clone());
 
 		Arc::new(AppState {
 			config,
@@ -41,6 +45,7 @@ impl AppState {
 			templates,
 			sites,
 			pages,
+			files,
 		})
 	}
 

@@ -1,18 +1,25 @@
 mod auth;
 mod pages;
 mod sites;
+mod files;
 
 use std::sync::Arc;
+use axum::extract::DefaultBodyLimit;
 use axum::Router;
 use axum::routing::{delete, get, post, put};
+use log::info;
 use tower_http::services::{ServeDir, ServeFile};
 use crate::service::AppState;
 
 use auth::*;
 use pages::*;
-use crate::handler::sites::{create_site, delete_site, get_all_sites, get_site_details, update_site};
+use sites::*;
+use files::*;
 
 pub fn build_admin_router(state: Arc<AppState>) -> Router {
+	let max_upload_size = state.config.max_upload_size.unwrap_or(10 * 1024 * 1024);
+	info!("Max upload size: {}", max_upload_size);
+
 	let spec: serde_json::Value = serde_yaml::from_str(include_str!("../../openapi.yaml"))
 		.expect("Unable to parse OpenAPI spec");
 
@@ -34,6 +41,12 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
 		.route("/api/page/{uuid}", delete(delete_page))
 		.route("/api/page/{uuid}/publish", post(publish_page))
 		.route("/api/page/{uuid}/publish", delete(unpublish_page))
+		// Files
+		.route(
+			"/api/upload",
+			post(upload_file).layer(DefaultBodyLimit::max(max_upload_size)),
+		)
+		.route("/uploads/{*path}", get(download_file))
 		// Static
 		.fallback(get(get_admin_page))
 		.nest_service("/favicon.ico", ServeFile::new("./dist/favicon.ico"))
@@ -56,6 +69,7 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
 
 pub fn build_router(state: Arc<AppState>) -> Router {
 	Router::new()
+		.route("/uploads/{*path}", get(download_file))
 		.fallback(get(get_page_html))
 		.nest_service(
 			"/static",

@@ -18,6 +18,7 @@ async fn main() {
 
 	let config = AppConfig::load_from_env();
 	let state = AppState::new(config.clone()).await;
+	state.files.start_unused_file_deleter();
 
 	let router = build_router(state.clone());
 	let admin_router = build_admin_router(state.clone());

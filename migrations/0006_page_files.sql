@@ -1,0 +1,9 @@
+CREATE TABLE IF NOT EXISTS page_files (
+	page_uuid UUID NOT NULL REFERENCES pages(uuid) ON UPDATE CASCADE ON DELETE CASCADE,
+	file_uuid UUID NOT NULL REFERENCES files(uuid) ON UPDATE CASCADE ON DELETE CASCADE,
+	created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+	
+	PRIMARY KEY (page_uuid, file_uuid)
+);
+
+CREATE INDEX IF NOT EXISTS page_files_file_uuid ON page_files(file_uuid);
