@@ -20,15 +20,7 @@ export const PageDetails: React.FC = () => {
 	const navigate = useNavigate();
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
 	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
-	const {control, register, handleSubmit, reset, watch} = useForm<PageDetailsFormData>({
-		defaultValues: {
-			siteUuid,
-			path: "",
-			title: "",
-			text: "",
-			published: false
-		}
-	});
+	const {control, register, handleSubmit, reset, watch} = useForm<PageDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [page, setPage] = useState<api.PageDetails | null>(null);
 	const [loading, setLoading] = useState(false);
