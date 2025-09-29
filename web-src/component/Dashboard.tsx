@@ -36,20 +36,12 @@ export const Dashboard: React.FC = () => {
 		navigate("/site/create");
 	}, []);
 
-	if (sites === null) {
-		return (
-			<>
-				<h1>Dashboard</h1>
-				<ErrorAlert error={error} />
-				<p>Loading...</p>
-			</>
-		);
-	}
-
 	return (
 		<>
 			<ErrorAlert error={error} />
-			{sites.length ? (
+			{sites === null ? (
+				<p>Loading...</p>
+			) : sites.length ? (
 				<ul role="list" className="display:flex;flex-direction:column;gap:var(--size-2)">
 					{sites.map(site => (
 						<li key={site.uuid}>
