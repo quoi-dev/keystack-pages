@@ -7,7 +7,7 @@ use crate::model::{
 };
 use crate::repository::{
 	delete_page, find_page_by_uuid, find_pages_by_site_uuid, insert_page, update_page,
-	PageRepositoryError,
+	update_page_published_at, PageRepositoryError,
 };
 
 #[derive(Debug, Error)]
@@ -70,6 +70,7 @@ impl PageService {
 				path: req.path.trim(),
 				title: req.title.trim(),
 				text: req.text.trim(),
+				published: req.published,
 			},
 		)
 		.await?;
@@ -98,5 +99,15 @@ impl PageService {
 	pub async fn delete(&self, uuid: Uuid) -> Result<(), PageServiceError> {
 		delete_page(&self.pool, uuid).await?;
 		Ok(())
+	}
+
+	pub async fn publish(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
+		let row = update_page_published_at(&self.pool, uuid, true).await?;
+		Ok(row)
+	}
+
+	pub async fn unpublish(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
+		let row = update_page_published_at(&self.pool, uuid, false).await?;
+		Ok(row)
 	}
 }

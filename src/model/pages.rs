@@ -11,6 +11,7 @@ pub struct PageRow {
 	pub title: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
+	pub published_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, FromRow)]
@@ -22,6 +23,7 @@ pub struct PageDetailsRow {
 	pub text: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
+	pub published_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -32,6 +34,8 @@ pub struct Page {
 	pub title: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub published_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -43,6 +47,8 @@ pub struct PageDetails {
 	pub text: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub published_at: Option<DateTime<Utc>>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -51,6 +57,8 @@ pub struct PageCreateReq {
 	pub path: String,
 	pub title: String,
 	pub text: String,
+	#[serde(default)]
+	pub published: bool,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -67,6 +75,7 @@ pub struct PageInsertParams<'a> {
 	pub path: &'a str,
 	pub title: &'a str,
 	pub text: &'a str,
+	pub published: bool,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -86,6 +95,7 @@ impl From<PageRow> for Page {
 			title: row.title,
 			created_at: row.created_at,
 			updated_at: row.updated_at,
+			published_at: row.published_at,
 		}
 	}
 }
@@ -100,6 +110,7 @@ impl From<PageDetailsRow> for PageDetails {
 			text: row.text,
 			created_at: row.created_at,
 			updated_at: row.updated_at,
+			published_at: row.published_at,
 		}
 	}
 }

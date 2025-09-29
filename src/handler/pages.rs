@@ -65,6 +65,36 @@ pub async fn create_page(
 	}
 }
 
+pub async fn publish_page(
+	State(state): State<Arc<AppState>>,
+	Auth(_): Auth,
+	Path(uuid): Path<Uuid>,
+) -> Result<Json<PageDetails>, ErrorResp> {
+	match state.pages.publish(uuid).await {
+		Ok(page) => Ok(Json(page.into())),
+		Err(PageServiceError::PageNotFound(_)) => Err(ErrorResp::new_static(
+			StatusCode::NOT_FOUND,
+			"Page not found",
+		)),
+		Err(err) => Err(err.into()),
+	}
+}
+
+pub async fn unpublish_page(
+	State(state): State<Arc<AppState>>,
+	Auth(_): Auth,
+	Path(uuid): Path<Uuid>,
+) -> Result<Json<PageDetails>, ErrorResp> {
+	match state.pages.unpublish(uuid).await {
+		Ok(page) => Ok(Json(page.into())),
+		Err(PageServiceError::PageNotFound(_)) => Err(ErrorResp::new_static(
+			StatusCode::NOT_FOUND,
+			"Page not found",
+		)),
+		Err(err) => Err(err.into()),
+	}
+}
+
 pub async fn update_page(
 	State(state): State<Arc<AppState>>,
 	Auth(_): Auth,

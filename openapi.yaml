@@ -401,6 +401,72 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResp" }
 
+  /api/page/{uuid}/publish:
+    post:
+      operationId: publishPage
+      summary: Publish page
+      tags: [pages]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PageDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+    delete:
+      operationId: unpublishPage
+      summary: Unpublish page
+      tags: [pages]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PageDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
 components:
   securitySchemes:
     oauth:
@@ -472,6 +538,7 @@ components:
         title: { type: string }
         created_at: { type: string }
         updated_at: { type: string }
+        published_at: { type: string }
       required: [uuid, site_uuid, path, title, created_at, updated_at]
 
     PageDetails:
@@ -484,6 +551,7 @@ components:
         text: { type: string }
         created_at: { type: string }
         updated_at: { type: string }
+        published_at: { type: string }
       required: [uuid, site_uuid, path, title, text, created_at, updated_at]
 
     PageCreateReq:
@@ -493,6 +561,7 @@ components:
         path: { type: string }
         title: { type: string }
         text: { type: string }
+        published: { type: boolean }
       required: [site_uuid, path, title, text]
 
     PageUpdateReq:

@@ -24,7 +24,7 @@ pub async fn find_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
 	site_uuid: Uuid,
 ) -> Result<Vec<PageRow>, PageRepositoryError> {
 	let rows = query_as::<_, PageRow>(
-		"SELECT uuid, site_uuid, path, title, created_at, updated_at \
+		"SELECT uuid, site_uuid, path, title, created_at, updated_at, published_at \
 		FROM pages \
 		WHERE site_uuid = $1 \
 		ORDER BY path",
@@ -40,7 +40,7 @@ pub async fn find_page_by_uuid<'a, E: PgExecutor<'a>>(
 	uuid: Uuid,
 ) -> Result<Option<PageDetailsRow>, PageRepositoryError> {
 	let row = query_as::<_, PageDetailsRow>(
-		"SELECT uuid, site_uuid, path, title, text, created_at, updated_at \
+		"SELECT uuid, site_uuid, path, title, text, created_at, updated_at, published_at \
 		FROM pages \
 		WHERE uuid = $1",
 	)
@@ -55,14 +55,15 @@ pub async fn insert_page<'a, E: PgExecutor<'a>>(
 	params: PageInsertParams<'_>,
 ) -> Result<PageDetailsRow, PageRepositoryError> {
 	let row = query_as::<_, PageDetailsRow>(
-		"INSERT INTO pages (site_uuid, path, title, text) \
-		VALUES ($1, $2, $3, $4) \
-		RETURNING uuid, site_uuid, path, title, text, created_at, updated_at",
+		"INSERT INTO pages (site_uuid, path, title, text, published_at) \
+		VALUES ($1, $2, $3, $4, CASE WHEN $5 THEN CURRENT_TIMESTAMP ELSE NULL END) \
+		RETURNING uuid, site_uuid, path, title, text, created_at, updated_at, published_at",
 	)
 	.bind(params.site_uuid)
 	.bind(params.path)
 	.bind(params.title)
 	.bind(params.text)
+	.bind(params.published)
 	.fetch_one(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
@@ -84,7 +85,7 @@ pub async fn update_page<'a, E: PgExecutor<'a>>(
 		"UPDATE pages \
 		SET site_uuid = $2, path = $3, title = $4, text = $5, updated_at = CURRENT_TIMESTAMP \
 		WHERE uuid = $1 \
-		RETURNING uuid, site_uuid, path, title, text, created_at, updated_at",
+		RETURNING uuid, site_uuid, path, title, text, created_at, updated_at, published_at",
 	)
 	.bind(uuid)
 	.bind(params.site_uuid)
@@ -100,6 +101,25 @@ pub async fn update_page<'a, E: PgExecutor<'a>>(
 		Some("pages_site_uuid_fkey") => PageRepositoryError::SiteUuidNotFound(params.site_uuid),
 		_ => err.into(),
 	})?;
+	row.ok_or(PageRepositoryError::UuidNotFound(uuid))
+}
+
+pub async fn update_page_published_at<'a, E: PgExecutor<'a>>(
+	executor: E,
+	uuid: Uuid,
+	published: bool,
+) -> Result<PageDetailsRow, PageRepositoryError> {
+	let row = query_as::<_, PageDetailsRow>(
+		"UPDATE pages \
+		SET published_at = CASE WHEN $2 THEN CURRENT_TIMESTAMP ELSE NULL END, \
+			updated_at = CURRENT_TIMESTAMP \
+		WHERE uuid = $1 \
+		RETURNING uuid, site_uuid, path, title, text, created_at, updated_at, published_at",
+	)
+	.bind(uuid)
+	.bind(published)
+	.fetch_optional(executor)
+	.await?;
 	row.ok_or(PageRepositoryError::UuidNotFound(uuid))
 }
 

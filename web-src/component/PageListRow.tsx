@@ -19,6 +19,7 @@ export const PageListRow: React.FC<PageListRowProps> = ({item}) => {
 		<tr className="clickable" onClick={handleClick}>
 			<td>{item.path}</td>
 			<td>{item.title}</td>
+			<td>{item.published_at !== undefined ? "✔" : ""}</td>
 			<td>
 				<DateTimeView value={item.updated_at} />
 			</td>

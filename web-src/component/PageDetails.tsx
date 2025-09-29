@@ -13,6 +13,7 @@ interface PageDetailsFormData {
 	path: string;
 	title: string;
 	text: string;
+	published: boolean;
 }
 
 export const PageDetails: React.FC = () => {
@@ -24,7 +25,8 @@ export const PageDetails: React.FC = () => {
 			siteUuid,
 			path: "",
 			title: "",
-			text: ""
+			text: "",
+			published: false
 		}
 	});
 	const [error, setError] = useState<string | null>(null);
@@ -67,7 +69,8 @@ export const PageDetails: React.FC = () => {
 			siteUuid: page?.site_uuid ?? siteUuid,
 			path: page?.path ?? "",
 			title: page?.title ?? "",
-			text: page?.text ?? ""
+			text: page?.text ?? "",
+			published: page?.published_at !== undefined
 		});
 	}, [page, siteUuid]);
 
@@ -89,6 +92,8 @@ export const PageDetails: React.FC = () => {
 		},
 		[uuid]
 	);
+
+	const isPublished = page?.published_at !== undefined;
 
 	const handleFormSubmit = useCallback(
 		(evt: React.FormEvent) => {
@@ -117,7 +122,8 @@ export const PageDetails: React.FC = () => {
 										site_uuid: data.siteUuid,
 										path: data.path,
 										title: data.title,
-										text: data.text
+										text: data.text,
+										published: data.published
 									}
 								});
 					if (res.error) {
@@ -134,6 +140,34 @@ export const PageDetails: React.FC = () => {
 		},
 		[uuid, handleUpdateComplete]
 	);
+
+	const handlePublishToggle = useCallback(() => {
+		if (uuid === undefined) {
+			return;
+		}
+		(async () => {
+			try {
+				setError(null);
+				setLoading(true);
+				const res = isPublished
+					? await api.unpublishPage({
+							path: {uuid}
+						})
+					: await api.publishPage({
+							path: {uuid}
+						});
+				if (res.error) {
+					setError(res.error.error ?? `Error ${res.response.status}`);
+					return;
+				}
+				handleUpdateComplete(res.data);
+			} catch (err: any) {
+				setError(err.message ?? err.toString());
+			} finally {
+				setLoading(false);
+			}
+		})();
+	}, [uuid, isPublished, handleUpdateComplete]);
 
 	const handleDeleteClick = useCallback(() => {
 		deleteDialogRef.current?.showModal();
@@ -190,6 +224,18 @@ export const PageDetails: React.FC = () => {
 					<label htmlFor="page-text">Text</label>
 					<textarea id="page-text" className="width:100%" rows={8} disabled={loading} {...register("text")} />
 				</p>
+				{uuid === undefined && (
+					<p>
+						<label htmlFor="page-published">Published</label>
+						<input
+							id="page-published"
+							type="checkbox"
+							role="switch"
+							disabled={loading}
+							{...register("published")}
+						/>
+					</p>
+				)}
 				{uuid !== undefined && (
 					<>
 						<p>
@@ -232,12 +278,32 @@ export const PageDetails: React.FC = () => {
 								)}
 							/>
 						</p>
+						<p>
+							<label htmlFor="page-published-at">Published at</label>
+							<DateTimeView
+								value={page?.published_at}
+								render={text => (
+									<input
+										id="page-published-at"
+										type="text"
+										className="width:100%"
+										value={text}
+										readOnly
+									/>
+								)}
+							/>
+						</p>
 					</>
 				)}
 				<section role="toolbar">
 					<button className="<big>" disabled={loading}>
 						{uuid !== undefined ? "Save" : "Create"}
 					</button>
+					{uuid !== undefined && (
+						<button type="button" className="<big>" disabled={loading} onClick={handlePublishToggle}>
+							{isPublished ? "Unpublish" : "Publish"}
+						</button>
+					)}
 					{uuid !== undefined && (
 						<button type="button" className="<big> bad" disabled={loading} onClick={handleDeleteClick}>
 							Delete

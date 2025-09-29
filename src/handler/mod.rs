@@ -32,6 +32,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
 		.route("/api/page/{uuid}", get(get_page_details))
 		.route("/api/page/{uuid}", put(update_page))
 		.route("/api/page/{uuid}", delete(delete_page))
+		.route("/api/page/{uuid}/publish", post(publish_page))
+		.route("/api/page/{uuid}/publish", delete(unpublish_page))
 		// Static
 		.fallback(get(get_admin_page))
 		.nest_service("/favicon.ico", ServeFile::new("./dist/favicon.ico"))

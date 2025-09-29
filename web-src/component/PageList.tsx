@@ -58,6 +58,7 @@ export const PageList: React.FC = () => {
 						<tr>
 							<th>Path</th>
 							<th>Title</th>
+							<th>Published</th>
 							<th>Updated at</th>
 						</tr>
 					</thead>
@@ -67,12 +68,12 @@ export const PageList: React.FC = () => {
 								pages.map(key => <PageListRow key={key.uuid} item={key} />)
 							) : (
 								<tr>
-									<td colSpan={3}>No pages found</td>
+									<td colSpan={4}>No pages found</td>
 								</tr>
 							)
 						) : (
 							<tr>
-								<td colSpan={3}>Loading...</td>
+								<td colSpan={4}>Loading...</td>
 							</tr>
 						)}
 					</tbody>
