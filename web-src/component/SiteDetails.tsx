@@ -13,7 +13,7 @@ interface SiteDetailsFormData {
 
 export const SiteDetails: React.FC = () => {
 	const navigate = useNavigate();
-	const {uuid} = useParams<"uuid">();
+	const {siteUuid} = useParams<"siteUuid">();
 	const deleteDialogRef = useDialogRef(SITE_DELETE_DIALOG_ID);
 	const {register, handleSubmit, reset} = useForm<SiteDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
@@ -24,11 +24,11 @@ export const SiteDetails: React.FC = () => {
 		(async () => {
 			setError(null);
 			setSite(null);
-			if (uuid === undefined) return;
+			if (siteUuid === undefined) return;
 			try {
 				setLoading(true);
 				const res = await api.getSiteDetails({
-					path: {uuid}
+					path: {uuid: siteUuid}
 				});
 				if (res.error) {
 					setError(res.error.error ?? `Error ${res.response.status}`);
@@ -41,7 +41,7 @@ export const SiteDetails: React.FC = () => {
 				setLoading(false);
 			}
 		})();
-	}, [uuid]);
+	}, [siteUuid]);
 
 	useEffect(() => {
 		reset({
@@ -52,11 +52,11 @@ export const SiteDetails: React.FC = () => {
 	const handleUpdateComplete = useCallback(
 		(site: api.SiteDetails) => {
 			setSite(site);
-			if (site.uuid !== uuid) {
+			if (site.uuid !== siteUuid) {
 				navigate(`/site/${site.uuid}`, {replace: true});
 			}
 		},
-		[uuid]
+		[siteUuid]
 	);
 
 	const handleFormSubmit = useCallback(
@@ -66,9 +66,9 @@ export const SiteDetails: React.FC = () => {
 					setError(null);
 					setLoading(true);
 					const res =
-						uuid !== undefined
+						siteUuid !== undefined
 							? await api.updateSite({
-									path: {uuid},
+									path: {uuid: siteUuid},
 									body: {
 										domain: data.domain
 									}
@@ -90,7 +90,7 @@ export const SiteDetails: React.FC = () => {
 				}
 			})(evt);
 		},
-		[uuid, handleUpdateComplete]
+		[siteUuid, handleUpdateComplete]
 	);
 
 	const handleDeleteClick = useCallback(() => {
@@ -105,8 +105,8 @@ export const SiteDetails: React.FC = () => {
 		<>
 			<h1>Site details</h1>
 			<ErrorAlert error={error} />
-			<form onSubmit={handleFormSubmit}>
-				{uuid !== undefined && (
+			<form className="margin-block" onSubmit={handleFormSubmit}>
+				{siteUuid !== undefined && (
 					<>
 						<p>
 							<label htmlFor="site-uuid">UUID</label>
@@ -148,9 +148,9 @@ export const SiteDetails: React.FC = () => {
 				</p>
 				<section role="toolbar">
 					<button className="<big>" disabled={loading}>
-						{uuid !== undefined ? "Save" : "Create"}
+						{siteUuid !== undefined ? "Save" : "Create"}
 					</button>
-					{uuid !== undefined && (
+					{siteUuid !== undefined && (
 						<button type="button" className="<big> bad" disabled={loading} onClick={handleDeleteClick}>
 							Delete
 						</button>

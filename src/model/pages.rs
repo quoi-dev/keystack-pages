@@ -1,0 +1,105 @@
+use chrono::{DateTime, Utc};
+use serde::{Deserialize, Serialize};
+use sqlx::FromRow;
+use uuid::Uuid;
+
+#[derive(Debug, Clone, FromRow)]
+pub struct PageRow {
+	pub uuid: Uuid,
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub title: String,
+	pub created_at: DateTime<Utc>,
+	pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, FromRow)]
+pub struct PageDetailsRow {
+	pub uuid: Uuid,
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub title: String,
+	pub text: String,
+	pub created_at: DateTime<Utc>,
+	pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct Page {
+	pub uuid: Uuid,
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub title: String,
+	pub created_at: DateTime<Utc>,
+	pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct PageDetails {
+	pub uuid: Uuid,
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub title: String,
+	pub text: String,
+	pub created_at: DateTime<Utc>,
+	pub updated_at: DateTime<Utc>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct PageCreateReq {
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub title: String,
+	pub text: String,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct PageUpdateReq {
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub title: String,
+	pub text: String,
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct PageInsertParams<'a> {
+	pub site_uuid: Uuid,
+	pub path: &'a str,
+	pub title: &'a str,
+	pub text: &'a str,
+}
+
+#[derive(Debug, Copy, Clone)]
+pub struct PageUpdateParams<'a> {
+	pub site_uuid: Uuid,
+	pub path: &'a str,
+	pub title: &'a str,
+	pub text: &'a str,
+}
+
+impl From<PageRow> for Page {
+	fn from(row: PageRow) -> Self {
+		Self {
+			uuid: row.uuid,
+			site_uuid: row.site_uuid,
+			path: row.path,
+			title: row.title,
+			created_at: row.created_at,
+			updated_at: row.updated_at,
+		}
+	}
+}
+
+impl From<PageDetailsRow> for PageDetails {
+	fn from(row: PageDetailsRow) -> Self {
+		Self {
+			uuid: row.uuid,
+			site_uuid: row.site_uuid,
+			path: row.path,
+			title: row.title,
+			text: row.text,
+			created_at: row.created_at,
+			updated_at: row.updated_at,
+		}
+	}
+}

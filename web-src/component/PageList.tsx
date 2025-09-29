@@ -1,0 +1,83 @@
+import React, {useCallback, useEffect, useState} from "react";
+import {useNavigate, useParams} from "react-router";
+import * as api from "../client";
+import {ErrorAlert} from "./ErrorAlert.tsx";
+import {PageListRow} from "./PageListRow.tsx";
+
+export const PageList: React.FC = () => {
+	const navigate = useNavigate();
+	const {siteUuid} = useParams<"siteUuid">();
+	const [error, setError] = useState<string | null>(null);
+	const [pages, setPages] = useState<api.Page[] | null>(null);
+	const [refreshCount, setRefreshCount] = useState(0);
+
+	useEffect(() => {
+		if (siteUuid === undefined) {
+			return;
+		}
+		(async () => {
+			try {
+				setError(null);
+				setPages(null);
+				const res = await api.getPagesBySiteUuid({
+					path: {site_uuid: siteUuid}
+				});
+				if (res.error) {
+					setError(res.error.error ?? `Error ${res.response.status}`);
+					return;
+				}
+				setPages(res.data);
+			} catch (err: any) {
+				setError(err.message ?? err.toString());
+			}
+		})();
+	}, [siteUuid, refreshCount]);
+
+	const handleRefreshClick = useCallback(() => setRefreshCount(x => x + 1), []);
+
+	const handleCreateClick = useCallback(() => {
+		if (siteUuid === undefined) {
+			return;
+		}
+		navigate(`/site/${siteUuid}/page/create`);
+	}, [siteUuid]);
+
+	return (
+		<>
+			<h1>Pages</h1>
+			<ErrorAlert error={error} />
+			<section role="toolbar">
+				<button onClick={handleRefreshClick}>Refresh</button>
+				<button onClick={handleCreateClick} disabled={siteUuid === undefined}>
+					Create
+				</button>
+			</section>
+			<section className="overflow-x:auto">
+				<table>
+					<thead>
+						<tr>
+							<th>Path</th>
+							<th>Title</th>
+							<th>Updated at</th>
+						</tr>
+					</thead>
+					<tbody>
+						{pages ? (
+							pages.length ? (
+								pages.map(key => <PageListRow key={key.uuid} item={key} />)
+							) : (
+								<tr>
+									<td colSpan={3}>No pages found</td>
+								</tr>
+							)
+						) : (
+							<tr>
+								<td colSpan={3}>Loading...</td>
+							</tr>
+						)}
+					</tbody>
+				</table>
+			</section>
+		</>
+	);
+};

@@ -1,14 +1,23 @@
 import React from "react";
-import {Link} from "react-router";
+import {Link, useParams} from "react-router";
 
 export const Navbar: React.FC = () => {
+	const {siteUuid} = useParams<{siteUuid?: string}>();
 	return (
 		<header className="navbar">
 			<nav aria-label="Sections">
 				<ul role="list">
 					<li>
+						<Link to="/">Dashboard</Link>
+					</li>
+					<li>
 						<Link to="/sites">Sites</Link>
 					</li>
+					{siteUuid !== undefined && (
+						<li>
+							<Link to={`/site/${siteUuid}/pages`}>Pages</Link>
+						</li>
+					)}
 				</ul>
 			</nav>
 			<nav aria-label="Account">

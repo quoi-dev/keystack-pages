@@ -1,0 +1,251 @@
+import React, {useCallback, useEffect, useState} from "react";
+import {useNavigate, useParams} from "react-router";
+import * as api from "../client";
+import {ErrorAlert} from "./ErrorAlert.tsx";
+import {useDialogRef} from "./DialogRefProvider.tsx";
+import {PAGE_DELETE_DIALOG_ID, PageDeleteDialog} from "./PageDeleteDialog.tsx";
+import {useForm} from "react-hook-form";
+import {SiteSelect} from "./SiteSelect.tsx";
+import {DateTimeView} from "./DateTimeView.tsx";
+
+interface PageDetailsFormData {
+	siteUuid: string | undefined;
+	path: string;
+	title: string;
+	text: string;
+}
+
+export const PageDetails: React.FC = () => {
+	const navigate = useNavigate();
+	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
+	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
+	const {control, register, handleSubmit, reset, watch} = useForm<PageDetailsFormData>({
+		defaultValues: {
+			siteUuid,
+			path: "",
+			title: "",
+			text: ""
+		}
+	});
+	const [error, setError] = useState<string | null>(null);
+	const [page, setPage] = useState<api.PageDetails | null>(null);
+	const [loading, setLoading] = useState(false);
+
+	useEffect(() => {
+		setError(null);
+		setPage(null);
+		if (uuid === undefined) {
+			return;
+		}
+		(async () => {
+			try {
+				setLoading(true);
+				const res = await api.getPageDetails({
+					path: {uuid}
+				});
+				if (res.error) {
+					setError(res.error.error ?? `Error ${res.response.status}`);
+					return;
+				}
+				setPage(res.data);
+			} catch (err: any) {
+				setError(err.message ?? err.toString());
+			} finally {
+				setLoading(false);
+			}
+		})();
+	}, [uuid]);
+
+	useEffect(() => {
+		if (uuid === undefined) {
+			setPage(null);
+		}
+	}, [uuid]);
+
+	useEffect(() => {
+		reset({
+			siteUuid: page?.site_uuid ?? siteUuid,
+			path: page?.path ?? "",
+			title: page?.title ?? "",
+			text: page?.text ?? ""
+		});
+	}, [page, siteUuid]);
+
+	const watchedSiteUuid = watch("siteUuid");
+
+	useEffect(() => {
+		if (uuid !== undefined) return;
+		if (watchedSiteUuid === undefined) return;
+		if (watchedSiteUuid === siteUuid) return;
+		navigate(`/site/${watchedSiteUuid}/page/create`, {replace: true});
+	}, [uuid, watchedSiteUuid, siteUuid]);
+
+	const handleUpdateComplete = useCallback(
+		(page: api.PageDetails) => {
+			setPage(page);
+			if (page.uuid !== uuid) {
+				navigate(`/page/${page.uuid}`, {replace: true});
+			}
+		},
+		[uuid]
+	);
+
+	const handleFormSubmit = useCallback(
+		(evt: React.FormEvent) => {
+			handleSubmit(async data => {
+				if (data.siteUuid === undefined) {
+					setError("Site is required");
+					return;
+				}
+				try {
+					setError(null);
+					setLoading(true);
+					const res =
+						uuid !== undefined
+							? await api.updatePage({
+									path: {uuid},
+									body: {
+										site_uuid: data.siteUuid,
+										path: data.path,
+										title: data.title,
+										text: data.text
+									}
+								})
+							: await api.createPage({
+									path: {site_uuid: data.siteUuid},
+									body: {
+										site_uuid: data.siteUuid,
+										path: data.path,
+										title: data.title,
+										text: data.text
+									}
+								});
+					if (res.error) {
+						setError(res.error.error ?? `Error ${res.response.status}`);
+						return;
+					}
+					handleUpdateComplete(res.data);
+				} catch (err: any) {
+					setError(err.message ?? err.toString());
+				} finally {
+					setLoading(false);
+				}
+			})(evt);
+		},
+		[uuid, handleUpdateComplete]
+	);
+
+	const handleDeleteClick = useCallback(() => {
+		deleteDialogRef.current?.showModal();
+	}, []);
+
+	const deleteTargetSiteUuid = page?.site_uuid ?? siteUuid;
+
+	const handleDeleteComplete = useCallback(() => {
+		if (deleteTargetSiteUuid) {
+			navigate(`/site/${deleteTargetSiteUuid}/pages`);
+			return;
+		}
+		navigate("/sites");
+	}, [deleteTargetSiteUuid]);
+
+	return (
+		<>
+			<h1>Page details</h1>
+			<ErrorAlert error={error} />
+			<form className="margin-block" onSubmit={handleFormSubmit}>
+				<p>
+					<label htmlFor="page-site">Site</label>
+					<SiteSelect
+						control={control}
+						name="siteUuid"
+						id="page-site"
+						className="width:100%"
+						disabled={loading}
+					/>
+				</p>
+				<p>
+					<label htmlFor="page-path">Path</label>
+					<input
+						id="page-path"
+						type="text"
+						className="width:100%"
+						disabled={loading}
+						required
+						{...register("path", {required: true})}
+					/>
+				</p>
+				<p>
+					<label htmlFor="page-title">Title</label>
+					<input
+						id="page-title"
+						type="text"
+						className="width:100%"
+						disabled={loading}
+						required
+						{...register("title", {required: true})}
+					/>
+				</p>
+				<p>
+					<label htmlFor="page-text">Text</label>
+					<textarea id="page-text" className="width:100%" rows={8} disabled={loading} {...register("text")} />
+				</p>
+				{uuid !== undefined && (
+					<>
+						<p>
+							<label htmlFor="page-uuid">UUID</label>
+							<input
+								id="page-uuid"
+								type="text"
+								className="width:100%"
+								value={page?.uuid ?? ""}
+								readOnly
+							/>
+						</p>
+						<p>
+							<label htmlFor="page-created-at">Created at</label>
+							<DateTimeView
+								value={page?.created_at}
+								render={text => (
+									<input
+										id="page-created-at"
+										type="text"
+										className="width:100%"
+										value={text}
+										readOnly
+									/>
+								)}
+							/>
+						</p>
+						<p>
+							<label htmlFor="page-updated-at">Updated at</label>
+							<DateTimeView
+								value={page?.updated_at}
+								render={text => (
+									<input
+										id="page-updated-at"
+										type="text"
+										className="width:100%"
+										value={text}
+										readOnly
+									/>
+								)}
+							/>
+						</p>
+					</>
+				)}
+				<section role="toolbar">
+					<button className="<big>" disabled={loading}>
+						{uuid !== undefined ? "Save" : "Create"}
+					</button>
+					{uuid !== undefined && (
+						<button type="button" className="<big> bad" disabled={loading} onClick={handleDeleteClick}>
+							Delete
+						</button>
+					)}
+				</section>
+			</form>
+			{page !== null && <PageDeleteDialog page={page} onComplete={handleDeleteComplete} />}
+		</>
+	);
+};

@@ -187,7 +187,194 @@ paths:
     delete:
       operationId: deleteSite
       summary: Delete site
-      tags: [ sites ]
+      tags: [sites]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        204:
+          description: Success
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+  /api/site/{site_uuid}/pages:
+    get:
+      operationId: getPagesBySiteUuid
+      summary: Get pages for site
+      tags: [pages]
+      security:
+        - oauth: []
+      parameters:
+        - name: site_uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Page" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+  /api/site/{site_uuid}/page:
+    post:
+      operationId: createPage
+      summary: Create new page
+      tags: [pages]
+      security:
+        - oauth: []
+      parameters:
+        - name: site_uuid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/PageCreateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PageDetails" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        409:
+          description: Conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+  /api/page/{uuid}:
+    get:
+      operationId: getPageDetails
+      summary: Get page details
+      tags: [pages]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PageDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+    put:
+      operationId: updatePage
+      summary: Update page
+      tags: [pages]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/PageUpdateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/PageDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        409:
+          description: Conflict
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+    delete:
+      operationId: deletePage
+      summary: Delete page
+      tags: [pages]
       security:
         - oauth: []
       parameters:
@@ -275,3 +462,44 @@ components:
       properties:
         domain: { type: string }
       required: [ domain ]
+
+    Page:
+      type: object
+      properties:
+        uuid: { type: string }
+        site_uuid: { type: string }
+        path: { type: string }
+        title: { type: string }
+        created_at: { type: string }
+        updated_at: { type: string }
+      required: [uuid, site_uuid, path, title, created_at, updated_at]
+
+    PageDetails:
+      type: object
+      properties:
+        uuid: { type: string }
+        site_uuid: { type: string }
+        path: { type: string }
+        title: { type: string }
+        text: { type: string }
+        created_at: { type: string }
+        updated_at: { type: string }
+      required: [uuid, site_uuid, path, title, text, created_at, updated_at]
+
+    PageCreateReq:
+      type: object
+      properties:
+        site_uuid: { type: string }
+        path: { type: string }
+        title: { type: string }
+        text: { type: string }
+      required: [site_uuid, path, title, text]
+
+    PageUpdateReq:
+      type: object
+      properties:
+        site_uuid: { type: string }
+        path: { type: string }
+        title: { type: string }
+        text: { type: string }
+      required: [site_uuid, path, title, text]
