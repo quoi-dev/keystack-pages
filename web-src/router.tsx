@@ -40,7 +40,7 @@ export const appRouter = createBrowserRouter([
 				element: <PageDetails />
 			},
 			{
-				path: "/page/:uuid",
+				path: "/site/:siteUuid/page/:uuid",
 				element: <PageDetails />
 			}
 		]

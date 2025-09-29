@@ -10,10 +10,11 @@ export interface PageListRowProps {
 export const PageListRow: React.FC<PageListRowProps> = ({item}) => {
 	const navigate = useNavigate();
 	const pageUuid = item.uuid;
+	const siteUuid = item.site_uuid;
 
 	const handleClick = useCallback(() => {
-		navigate(`/page/${pageUuid}`);
-	}, [pageUuid]);
+		navigate(`/site/${siteUuid}/page/${pageUuid}`);
+	}, [siteUuid, pageUuid]);
 
 	return (
 		<tr className="clickable" onClick={handleClick}>

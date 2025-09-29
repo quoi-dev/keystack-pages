@@ -65,8 +65,12 @@ export const PageDetails: React.FC = () => {
 	}, [uuid]);
 
 	useEffect(() => {
+		const nextSiteUuid =
+			page?.site_uuid !== undefined && (siteUuid === undefined || siteUuid === page.site_uuid)
+				? page.site_uuid
+				: siteUuid;
 		reset({
-			siteUuid: page?.site_uuid ?? siteUuid,
+			siteUuid: nextSiteUuid,
 			path: page?.path ?? "",
 			title: page?.title ?? "",
 			text: page?.text ?? "",
@@ -77,20 +81,23 @@ export const PageDetails: React.FC = () => {
 	const watchedSiteUuid = watch("siteUuid");
 
 	useEffect(() => {
-		if (uuid !== undefined) return;
 		if (watchedSiteUuid === undefined) return;
 		if (watchedSiteUuid === siteUuid) return;
-		navigate(`/site/${watchedSiteUuid}/page/create`, {replace: true});
+		if (uuid === undefined) {
+			navigate(`/site/${watchedSiteUuid}/page/create`, {replace: true});
+			return;
+		}
+		navigate(`/site/${watchedSiteUuid}/page/${uuid}`, {replace: true});
 	}, [uuid, watchedSiteUuid, siteUuid]);
 
 	const handleUpdateComplete = useCallback(
 		(page: api.PageDetails) => {
 			setPage(page);
-			if (page.uuid !== uuid) {
-				navigate(`/page/${page.uuid}`, {replace: true});
+			if (page.uuid !== uuid || page.site_uuid !== siteUuid) {
+				navigate(`/site/${page.site_uuid}/page/${page.uuid}`, {replace: true});
 			}
 		},
-		[uuid]
+		[uuid, siteUuid]
 	);
 
 	const isPublished = page?.published_at !== undefined;
