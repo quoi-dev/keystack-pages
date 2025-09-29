@@ -17,6 +17,9 @@ pub enum PageRepositoryError {
 
 	#[error("Page with site_uuid {0} and path {1:?} already exists")]
 	PathExists(Uuid, String),
+
+	#[error("Page with domain {0:?} and path {1:?} not found")]
+	SitePathNotFound(String, String),
 }
 
 pub async fn find_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
@@ -48,6 +51,39 @@ pub async fn find_page_by_uuid<'a, E: PgExecutor<'a>>(
 	.fetch_optional(executor)
 	.await?;
 	Ok(row)
+}
+
+pub async fn find_page_details_by_domain_and_page<'a, E: PgExecutor<'a>>(
+	executor: E,
+	domain: &'a str,
+	path: &'a str,
+) -> Result<Option<PageDetailsRow>, PageRepositoryError> {
+	let row = query_as::<_, PageDetailsRow>(
+		"SELECT p.uuid, p.site_uuid, p.path, p.title, p.text, p.created_at, p.updated_at, p.published_at \
+		FROM pages p \
+		INNER JOIN sites s ON s.uuid = p.site_uuid \
+		WHERE s.domain = $1 \
+			AND p.path = $2 \
+			AND p.published_at IS NOT NULL \
+			AND p.published_at <= CURRENT_TIMESTAMP",
+	)
+	.bind(domain)
+	.bind(path)
+	.fetch_optional(executor)
+	.await?;
+	Ok(row)
+}
+
+pub async fn find_details_by_domain_and_path<'a, E: PgExecutor<'a>>(
+	executor: E,
+	domain: &'a str,
+	path: &'a str,
+) -> Result<PageDetailsRow, PageRepositoryError> {
+	let row = find_page_details_by_domain_and_page(executor, domain, path).await?;
+	row.ok_or(PageRepositoryError::SitePathNotFound(
+		domain.to_owned(),
+		path.to_owned(),
+	))
 }
 
 pub async fn insert_page<'a, E: PgExecutor<'a>>(

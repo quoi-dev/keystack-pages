@@ -8,6 +8,7 @@ pub const INVALID_TEST_URL_PREFIX: &str = "https://auth.invalid";
 #[derive(Debug)]
 pub struct AppConfig {
 	pub bind_address: String,
+	pub admin_bind_address: String,
 	pub database_url: String,
 	pub oauth_client_id: String,
 	pub oauth_client_secret: String,
@@ -41,6 +42,7 @@ impl AppConfig {
 	pub fn load_from_env() -> Arc<Self> {
 		Arc::new(Self {
 			bind_address: env_or_default("BIND_ADDRESS", "127.0.0.1:8080"),
+			admin_bind_address: env_or_default("ADMIN_BIND_ADDRESS", "127.0.0.1:8081"),
 			database_url: env("DATABASE_URL"),
 			oauth_client_id: env("OAUTH_CLIENT_ID"),
 			oauth_client_secret: env("OAUTH_CLIENT_SECRET"),
@@ -56,6 +58,7 @@ impl AppConfig {
 
 		Arc::new(Self {
 			bind_address: "127.0.0.1:8080".into(),
+			admin_bind_address: "127.0.0.1:8081".into(),
 			database_url: get_test_pg_url().await,
 			oauth_client_id: "keystack".into(),
 			oauth_client_secret: "secret".into(),

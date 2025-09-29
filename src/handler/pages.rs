@@ -1,13 +1,36 @@
 use std::sync::Arc;
 use axum::extract::{Path, State};
+use axum::http::Uri;
 use axum::response::Html;
 use axum::Json;
-use axum_extra::extract::Form;
+use axum_extra::extract::{Form, Host};
 use reqwest::StatusCode;
 use uuid::Uuid;
 use crate::extractor::Auth;
 use crate::model::{ErrorResp, Page, PageCreateReq, PageDetails, PageUpdateReq};
 use crate::service::{AppState, PageServiceError};
+
+pub async fn get_page_html(
+	State(state): State<Arc<AppState>>,
+	Host(host): Host,
+	uri: Uri,
+) -> Result<Html<String>, ErrorResp> {
+	match state
+		.pages
+		.find_details_by_domain_and_path(&host, uri.path())
+		.await
+	{
+		Ok(page) => {
+			let html = state.templates.render_page(page.into())?;
+			Ok(Html(html))
+		}
+		Err(PageServiceError::SitePathNotFound(_, _)) => Err(ErrorResp::new_static(
+			StatusCode::NOT_FOUND,
+			"Page not found",
+		)),
+		Err(err) => Err(err.into()),
+	}
+}
 
 pub async fn get_admin_page(State(state): State<Arc<AppState>>) -> Result<Html<String>, ErrorResp> {
 	let oauth_ctx = state.auth.get_oauth_context();

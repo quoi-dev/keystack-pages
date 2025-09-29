@@ -10,17 +10,25 @@ export default defineConfig({
 	],
 	source: {
 		entry: {
-			index: "./web-src/index.tsx"
+			index: "./web-src/index.tsx",
+			page: "./web-src/page.tsx"
 		}
 	},
 	html: {
-		title: "Keystack Pages",
-		template: "./web-src/index.html",
-		favicon: "./public/favicon.ico"
+		title: ({entryName}) => ({
+			index: "Keystack Pages"
+		}[entryName]),
+		template: ({entryName}) => ({
+			index: "./web-src/index.html",
+			page: "./web-src/page.html"
+		}[entryName]),
+		favicon: ({entryName}) => ({
+			index: "./public/favicon.ico"
+		}[entryName])
 	},
 	server: {
 		proxy: {
-			"/api": "http://localhost:8080"
+			"/api": "http://localhost:8081"
 		}
 	},
 	tools: {

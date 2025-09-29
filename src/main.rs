@@ -1,7 +1,7 @@
 use log::info;
 use tokio::net::TcpListener;
 use crate::config::AppConfig;
-use crate::handler::build_router;
+use crate::handler::{build_admin_router, build_router};
 use crate::service::AppState;
 
 mod handler;
@@ -17,12 +17,26 @@ async fn main() {
 	env_logger::init_from_env(env_logger::Env::new().default_filter_or("info"));
 
 	let config = AppConfig::load_from_env();
-	let state = AppState::new(config).await;
+	let state = AppState::new(config.clone()).await;
 
 	let router = build_router(state.clone());
+	let admin_router = build_admin_router(state.clone());
 
-	info!("Listening on http://{}", state.config.bind_address);
-	let listener = TcpListener::bind(&state.config.bind_address)
+	tokio::spawn(async move {
+		info!(
+			"Listening on http://{} (admin)",
+			state.config.admin_bind_address
+		);
+		let listener = TcpListener::bind(&state.config.admin_bind_address)
+			.await
+			.expect("Unable to bind TCP listener");
+		axum::serve(listener, admin_router)
+			.await
+			.expect("Unable to start Axum server");
+	});
+
+	info!("Listening on http://{}", config.bind_address);
+	let listener = TcpListener::bind(&config.bind_address)
 		.await
 		.expect("Unable to bind TCP listener");
 	axum::serve(listener, router)

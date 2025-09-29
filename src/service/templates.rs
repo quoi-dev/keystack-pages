@@ -2,7 +2,7 @@ use std::sync::Arc;
 use handlebars::Handlebars;
 use serde_json::json;
 use thiserror::Error;
-use crate::model::OAuthContext;
+use crate::model::{OAuthContext, PageDetails};
 
 #[derive(Debug, Error)]
 pub enum TemplateServiceError {
@@ -26,6 +26,9 @@ impl TemplateService {
 		handlebars
 			.register_template_file("index", "./dist/index.html")
 			.expect("Unable to load index.html");
+		handlebars
+			.register_template_file("page", "./dist/page.html")
+			.expect("Unable to load page.html");
 		Arc::new(Self { handlebars })
 	}
 
@@ -37,6 +40,15 @@ impl TemplateService {
 			"oauth_ctx": serde_json::to_string(&oauth_context)?,
 		});
 		let html = self.handlebars.render("index", &params)?;
+		Ok(html)
+	}
+
+	pub fn render_page(&self, page: PageDetails) -> Result<String, TemplateServiceError> {
+		let params = json!({
+			"title": page.title,
+			"text": page.text,
+		});
+		let html = self.handlebars.render("page", &params)?;
 		Ok(html)
 	}
 }

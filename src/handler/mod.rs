@@ -12,7 +12,7 @@ use auth::*;
 use pages::*;
 use crate::handler::sites::{create_site, delete_site, get_all_sites, get_site_details, update_site};
 
-pub fn build_router(state: Arc<AppState>) -> Router {
+pub fn build_admin_router(state: Arc<AppState>) -> Router {
 	let spec: serde_json::Value = serde_yaml::from_str(include_str!("../../openapi.yaml"))
 		.expect("Unable to parse OpenAPI spec");
 
@@ -50,6 +50,16 @@ pub fn build_router(state: Arc<AppState>) -> Router {
 					utoipa_swagger_ui::oauth::Config::default()
 						.client_id(&state.config.oauth_client_id),
 				),
+		)
+		.with_state(state)
+}
+
+pub fn build_router(state: Arc<AppState>) -> Router {
+	Router::new()
+		.fallback(get(get_page_html))
+		.nest_service(
+			"/static",
+			ServeDir::new("./dist/static").precompressed_gzip(),
 		)
 		.with_state(state)
 }
