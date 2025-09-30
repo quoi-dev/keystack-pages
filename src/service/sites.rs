@@ -92,3 +92,7 @@ impl SiteService {
 		Ok(())
 	}
 }
+
+#[cfg(test)]
+#[path = "sites_tests.rs"]
+mod tests;

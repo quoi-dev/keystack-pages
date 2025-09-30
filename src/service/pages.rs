@@ -165,3 +165,7 @@ impl PageService {
 		Ok(row)
 	}
 }
+
+#[cfg(test)]
+#[path = "pages_tests.rs"]
+mod tests;
