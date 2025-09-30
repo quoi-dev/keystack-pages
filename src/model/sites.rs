@@ -14,6 +14,7 @@ pub struct SiteRow {
 pub struct SiteDetailsRow {
 	pub uuid: Uuid,
 	pub domain: String,
+	pub fallback_lang: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -28,27 +29,32 @@ pub struct Site {
 pub struct SiteDetails {
 	pub uuid: Uuid,
 	pub domain: String,
+	pub fallback_lang: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SiteCreateReq {
 	pub domain: String,
+	pub fallback_lang: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SiteUpdateReq {
 	pub domain: String,
+	pub fallback_lang: Option<String>,
 }
 
 #[derive(Debug, Copy, Clone)]
 pub struct SiteInsertParams<'a> {
 	pub domain: &'a str,
+	pub fallback_lang: Option<&'a str>,
 }
 
 #[derive(Debug, Copy, Clone)]
 pub struct SiteUpdateParams<'a> {
 	pub domain: &'a str,
+	pub fallback_lang: Option<&'a str>,
 }
 
 impl From<SiteRow> for Site {
@@ -66,6 +72,7 @@ impl From<SiteDetailsRow> for SiteDetails {
 		Self {
 			uuid: row.uuid,
 			domain: row.domain,
+			fallback_lang: row.fallback_lang,
 			created_at: row.created_at,
 		}
 	}

@@ -33,6 +33,7 @@ cipher = "0.4"
 urlencoding = "2"
 regex = "1"
 rustc-hash = "2"
+ahash = "0.8"
 
 [dev-dependencies]
 testcontainers-modules = { version = "0.13", features = ["postgres"] }

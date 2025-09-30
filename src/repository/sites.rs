@@ -29,11 +29,12 @@ pub async fn find_site_by_uuid<'a, E: PgExecutor<'a>>(
 	executor: E,
 	uuid: Uuid,
 ) -> Result<Option<SiteDetailsRow>, SiteRepositoryError> {
-	let row =
-		query_as::<_, SiteDetailsRow>("SELECT uuid, domain, created_at FROM sites WHERE uuid = $1")
-			.bind(uuid)
-			.fetch_optional(executor)
-			.await?;
+	let row = query_as::<_, SiteDetailsRow>(
+		"SELECT uuid, domain, fallback_lang, created_at FROM sites WHERE uuid = $1",
+	)
+	.bind(uuid)
+	.fetch_optional(executor)
+	.await?;
 	Ok(row)
 }
 
@@ -42,11 +43,12 @@ pub async fn insert_site<'a, E: PgExecutor<'a>>(
 	params: SiteInsertParams<'_>,
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
-		"INSERT INTO sites (domain) \
-		VALUES ($1) \
-		RETURNING uuid, domain, created_at",
+		"INSERT INTO sites (domain, fallback_lang) \
+		VALUES ($1, $2) \
+		RETURNING uuid, domain, fallback_lang, created_at",
 	)
 	.bind(params.domain)
+	.bind(params.fallback_lang)
 	.fetch_one(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
@@ -63,12 +65,13 @@ pub async fn update_site<'a, E: PgExecutor<'a>>(
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
 		"UPDATE sites \
-		SET domain = $2 \
+		SET domain = $2, fallback_lang = $3 \
 		WHERE uuid = $1 \
-		RETURNING uuid, domain, created_at",
+		RETURNING uuid, domain, fallback_lang, created_at",
 	)
 	.bind(uuid)
 	.bind(params.domain)
+	.bind(params.fallback_lang)
 	.fetch_optional(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {

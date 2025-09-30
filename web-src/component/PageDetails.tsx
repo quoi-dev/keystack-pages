@@ -12,6 +12,7 @@ import {PageEditor} from "./PageEditor.tsx";
 interface PageDetailsFormData {
 	siteUuid: string | undefined;
 	path: string;
+	lang: string;
 	title: string;
 	text: string;
 	published: boolean;
@@ -65,6 +66,7 @@ export const PageDetails: React.FC = () => {
 		reset({
 			siteUuid: nextSiteUuid,
 			path: page?.path ?? "",
+			lang: page?.lang ?? "",
 			title: page?.title ?? "",
 			text: page?.text ?? "",
 			published: page?.published_at !== undefined
@@ -112,6 +114,7 @@ export const PageDetails: React.FC = () => {
 									body: {
 										site_uuid: data.siteUuid,
 										path: data.path,
+										lang: data.lang,
 										title: data.title,
 										text: data.text
 									}
@@ -121,6 +124,7 @@ export const PageDetails: React.FC = () => {
 									body: {
 										site_uuid: data.siteUuid,
 										path: data.path,
+										lang: data.lang,
 										title: data.title,
 										text: data.text,
 										published: data.published
@@ -230,6 +234,10 @@ export const PageDetails: React.FC = () => {
 						rows={8}
 						disabled={loading}
 					/>
+				</p>
+				<p>
+					<label htmlFor="page-lang">Language</label>
+					<input id="page-lang" type="text" className="width:100%" {...register("lang")} />
 				</p>
 				{uuid === undefined && (
 					<p>

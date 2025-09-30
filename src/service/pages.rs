@@ -6,9 +6,10 @@ use crate::model::{
 	PageCreateReq, PageDetailsRow, PageInsertParams, PageRow, PageUpdateParams, PageUpdateReq,
 };
 use crate::repository::{
-	delete_page, delete_unused_page_files, find_details_by_domain_and_path, find_page_by_uuid,
-	find_pages_by_site_uuid, insert_page, insert_page_files, update_page, update_page_published_at,
-	PageFilesRepositoryError, PageRepositoryError,
+	delete_page, delete_unused_page_files, find_page_details_by_domain_path_and_lang,
+	find_page_by_uuid, find_pages_by_site_uuid, insert_page, insert_page_files, update_page,
+	update_page_published_at, PageFilesRepositoryError, PageRepositoryError,
+	find_all_page_details_by_domain_and_path,
 };
 use crate::service::FileService;
 
@@ -32,8 +33,8 @@ pub enum PageServiceError {
 	#[error("Page with site_uuid={site_uuid} and path={path:?} already exists")]
 	PathExists { site_uuid: Uuid, path: String },
 
-	#[error("Page with domain {0:?} and path {1:?} not found")]
-	SitePathNotFound(String, String),
+	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
+	SitePathNotFound(String, String, Option<String>),
 }
 
 impl From<PageRepositoryError> for PageServiceError {
@@ -46,8 +47,8 @@ impl From<PageRepositoryError> for PageServiceError {
 			PageRepositoryError::PathExists(site_uuid, path) => {
 				PageServiceError::PathExists { site_uuid, path }
 			}
-			PageRepositoryError::SitePathNotFound(domain, path) => {
-				PageServiceError::SitePathNotFound(domain, path)
+			PageRepositoryError::SitePathNotFound(domain, path, lang) => {
+				PageServiceError::SitePathNotFound(domain, path, lang)
 			}
 			_ => PageServiceError::PageRepositoryError(err),
 		}
@@ -77,13 +78,23 @@ impl PageService {
 		row.ok_or(PageServiceError::PageNotFound(uuid))
 	}
 
-	pub async fn find_details_by_domain_and_path(
+	pub async fn find_details_by_domain_path_and_lang(
 		&self,
 		domain: &str,
 		path: &str,
+		lang: Option<&str>,
 	) -> Result<PageDetailsRow, PageServiceError> {
-		let row = find_details_by_domain_and_path(&self.pool, domain, path).await?;
+		let row = find_page_details_by_domain_path_and_lang(&self.pool, domain, path, lang).await?;
 		Ok(row)
+	}
+
+	pub async fn find_all_details_by_domain_and_path(
+		&self,
+		domain: &str,
+		path: &str,
+	) -> Result<Vec<PageDetailsRow>, PageServiceError> {
+		let rows = find_all_page_details_by_domain_and_path(&self.pool, domain, path).await?;
+		Ok(rows)
 	}
 
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
@@ -93,6 +104,7 @@ impl PageService {
 			PageInsertParams {
 				site_uuid: req.site_uuid,
 				path: req.path.trim(),
+				lang: req.lang.as_deref().map(str::trim).filter(|s| !s.is_empty()),
 				title: req.title.trim(),
 				text: req.text.trim(),
 				published: req.published,
@@ -121,6 +133,7 @@ impl PageService {
 			PageUpdateParams {
 				site_uuid: req.site_uuid,
 				path: req.path.trim(),
+				lang: req.lang.as_deref().map(str::trim).filter(|s| !s.is_empty()),
 				title: req.title.trim(),
 				text: req.text.trim(),
 			},

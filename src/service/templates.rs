@@ -47,6 +47,8 @@ impl TemplateService {
 		let params = json!({
 			"title": page.title,
 			"text": page.text,
+			"lang": page.lang,
+			"fallback_lang": page.fallback_lang,
 		});
 		let html = self.handlebars.render("page", &params)?;
 		Ok(html)

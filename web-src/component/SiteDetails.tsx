@@ -9,6 +9,7 @@ import {DateTimeView} from "./DateTimeView.tsx";
 
 interface SiteDetailsFormData {
 	domain: string;
+	fallbackLang: string;
 }
 
 export const SiteDetails: React.FC = () => {
@@ -45,7 +46,8 @@ export const SiteDetails: React.FC = () => {
 
 	useEffect(() => {
 		reset({
-			domain: site?.domain ?? ""
+			domain: site?.domain ?? "",
+			fallbackLang: site?.fallback_lang ?? ""
 		});
 	}, [site]);
 
@@ -70,12 +72,14 @@ export const SiteDetails: React.FC = () => {
 							? await api.updateSite({
 									path: {uuid: siteUuid},
 									body: {
-										domain: data.domain
+										domain: data.domain,
+										fallback_lang: data.fallbackLang
 									}
 								})
 							: await api.createSite({
 									body: {
-										domain: data.domain
+										domain: data.domain,
+										fallback_lang: data.fallbackLang
 									}
 								});
 					if (res.error) {
@@ -144,6 +148,16 @@ export const SiteDetails: React.FC = () => {
 						disabled={loading}
 						required
 						{...register("domain", {required: true})}
+					/>
+				</p>
+				<p>
+					<label htmlFor="site-fallback-lang">Fallback language</label>
+					<input
+						id="site-fallback-lang"
+						type="text"
+						className="width:100%"
+						disabled={loading}
+						{...register("fallbackLang")}
 					/>
 				</p>
 				<section role="toolbar">

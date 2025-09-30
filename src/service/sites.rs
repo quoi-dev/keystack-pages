@@ -55,6 +55,11 @@ impl SiteService {
 			&self.pool,
 			SiteInsertParams {
 				domain: req.domain.trim(),
+				fallback_lang: req
+					.fallback_lang
+					.as_deref()
+					.map(str::trim)
+					.filter(|s| !s.is_empty()),
 			},
 		)
 		.await?;
@@ -71,6 +76,11 @@ impl SiteService {
 			uuid,
 			SiteUpdateParams {
 				domain: req.domain.trim(),
+				fallback_lang: req
+					.fallback_lang
+					.as_deref()
+					.map(str::trim)
+					.filter(|s| !s.is_empty()),
 			},
 		)
 		.await?;

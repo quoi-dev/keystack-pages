@@ -541,6 +541,7 @@ components:
       properties:
         uuid: { type: string }
         domain: { type: string }
+        fallback_lang: { type: string }
         created_at: { type: string }
       required: [ uuid, domain, created_at ]
 
@@ -548,12 +549,14 @@ components:
       type: object
       properties:
         domain: { type: string }
+        fallback_lang: { type: string }
       required: [domain]
     
     SiteUpdateReq:
       type: object
       properties:
         domain: { type: string }
+        fallback_lang: { type: string }
       required: [ domain ]
 
     Page:
@@ -562,6 +565,7 @@ components:
         uuid: { type: string }
         site_uuid: { type: string }
         path: { type: string }
+        lang: { type: string }
         title: { type: string }
         created_at: { type: string }
         updated_at: { type: string }
@@ -574,6 +578,7 @@ components:
         uuid: { type: string }
         site_uuid: { type: string }
         path: { type: string }
+        lang: { type: string }
         title: { type: string }
         text: { type: string }
         created_at: { type: string }
@@ -586,6 +591,7 @@ components:
       properties:
         site_uuid: { type: string }
         path: { type: string }
+        lang: { type: string }
         title: { type: string }
         text: { type: string }
         published: { type: boolean }
@@ -596,6 +602,7 @@ components:
       properties:
         site_uuid: { type: string }
         path: { type: string }
+        lang: { type: string }
         title: { type: string }
         text: { type: string }
       required: [site_uuid, path, title, text]
