@@ -113,7 +113,7 @@ pub async fn create_page(
 			StatusCode::NOT_FOUND,
 			"Site not found",
 		)),
-		Err(PageServiceError::PathExists { .. }) => Err(ErrorResp::new_static(
+		Err(PageServiceError::PathExists(_, _, _)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
 			"Page path already exists",
 		)),
@@ -167,7 +167,7 @@ pub async fn update_page(
 			StatusCode::NOT_FOUND,
 			"Site not found",
 		)),
-		Err(PageServiceError::PathExists { .. }) => Err(ErrorResp::new_static(
+		Err(PageServiceError::PathExists(_, _, _)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
 			"Page path already exists",
 		)),

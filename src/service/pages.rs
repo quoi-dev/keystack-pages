@@ -30,8 +30,8 @@ pub enum PageServiceError {
 	#[error("Site with uuid={0} not found")]
 	SiteNotFound(Uuid),
 
-	#[error("Page with site_uuid={site_uuid} and path={path:?} already exists")]
-	PathExists { site_uuid: Uuid, path: String },
+	#[error("Page with site_uuid={0}, path={1:?} and lang {2:?} already exists")]
+	PathExists(Uuid, String, Option<String>),
 
 	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
 	SitePathNotFound(String, String, Option<String>),
@@ -44,8 +44,8 @@ impl From<PageRepositoryError> for PageServiceError {
 			PageRepositoryError::SiteUuidNotFound(site_uuid) => {
 				PageServiceError::SiteNotFound(site_uuid)
 			}
-			PageRepositoryError::PathExists(site_uuid, path) => {
-				PageServiceError::PathExists { site_uuid, path }
+			PageRepositoryError::PathExists(site_uuid, path, lang) => {
+				PageServiceError::PathExists(site_uuid, path, lang)
 			}
 			PageRepositoryError::SitePathNotFound(domain, path, lang) => {
 				PageServiceError::SitePathNotFound(domain, path, lang)

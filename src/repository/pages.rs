@@ -15,8 +15,8 @@ pub enum PageRepositoryError {
 	#[error("Site with uuid {0} not found")]
 	SiteUuidNotFound(Uuid),
 
-	#[error("Page with site_uuid {0} and path {1:?} already exists")]
-	PathExists(Uuid, String),
+	#[error("Page with site_uuid {0}, path {1:?} and lang {2:?} already exists")]
+	PathExists(Uuid, String, Option<String>),
 
 	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
 	SitePathNotFound(String, String, Option<String>),
@@ -123,8 +123,12 @@ pub async fn insert_page<'a, E: PgExecutor<'a>>(
 	.fetch_one(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
-		Some("pages_site_uuid_path") => {
-			PageRepositoryError::PathExists(params.site_uuid, params.path.into())
+		Some("pages_site_uuid_path") | Some("pages_site_uuid_path_lang") => {
+			PageRepositoryError::PathExists(
+				params.site_uuid,
+				params.path.into(),
+				params.lang.map(str::to_owned),
+			)
 		}
 		Some("pages_site_uuid_fkey") => PageRepositoryError::SiteUuidNotFound(params.site_uuid),
 		_ => err.into(),
@@ -154,7 +158,11 @@ pub async fn update_page<'a, E: PgExecutor<'a>>(
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
 		Some("pages_site_uuid_path") | Some("pages_site_uuid_path_lang") => {
-			PageRepositoryError::PathExists(params.site_uuid, params.path.into())
+			PageRepositoryError::PathExists(
+				params.site_uuid,
+				params.path.into(),
+				params.lang.map(str::to_owned),
+			)
 		}
 		Some("pages_site_uuid_fkey") => PageRepositoryError::SiteUuidNotFound(params.site_uuid),
 		_ => err.into(),
