@@ -121,7 +121,7 @@ impl FileService {
 
 	fn filename_suffix(filename: Option<&str>) -> &str {
 		filename
-			.and_then(|s| s.find('.').map(|i| &s[i..]))
+			.and_then(|s| s.rfind('.').map(|i| &s[i..]))
 			.map(|s| s.split_once('/').map(|(s, _)| s).unwrap_or(s))
 			.map(|s| s.split_once('?').map(|(s, _)| s).unwrap_or(s))
 			.map(|s| s.split_once('#').map(|(s, _)| s).unwrap_or(s))

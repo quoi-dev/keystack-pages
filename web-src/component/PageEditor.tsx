@@ -72,7 +72,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					console.error(res.error.error ?? `Error ${res.response.status}`);
 					return;
 				}
-				insertTextAtCursor(`<img src="${res.data.url}">`);
+				insertTextAtCursor(`<img src="${encodeURI(res.data.url)}">`);
 			} catch (err) {
 				console.error(err);
 			} finally {
