@@ -186,7 +186,14 @@ impl FileService {
 	}
 
 	fn bucket_upload_path(uuid: Uuid, suffix: &str) -> String {
-		format!("/uploads/{uuid}{suffix}")
+		let encoded_uuid = BASE64_URL_SAFE_NO_PAD.encode(uuid.as_bytes());
+		format!(
+			"/uploads/{}/{}/{}{}",
+			&encoded_uuid[encoded_uuid.len() - 2..],
+			&encoded_uuid[encoded_uuid.len() - 4..encoded_uuid.len() - 2],
+			&encoded_uuid,
+			suffix
+		)
 	}
 
 	fn create_hasher() -> Arc<Mutex<Sha256>> {
