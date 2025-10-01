@@ -204,7 +204,7 @@ export const PageDetails: React.FC = () => {
 			evt.preventDefault();
 		};
 		window.addEventListener("beforeunload", handler);
-		return () => window.addEventListener("beforeunload", handler);
+		return () => window.removeEventListener("beforeunload", handler);
 	}, [formState.isDirty]);
 
 	return (
