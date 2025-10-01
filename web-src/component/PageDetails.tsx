@@ -224,17 +224,10 @@ export const PageDetails: React.FC = () => {
 						{...register("title", {required: true})}
 					/>
 				</p>
-				<p>
+				<div className="margin-block">
 					<label htmlFor="page-text">Text</label>
-					<PageEditor
-						control={control}
-						name="text"
-						id="page-text"
-						className="width:100%"
-						rows={8}
-						disabled={loading}
-					/>
-				</p>
+					<PageEditor control={control} name="text" id="page-text" disabled={loading} />
+				</div>
 				<p>
 					<label htmlFor="page-lang">Language</label>
 					<input id="page-lang" type="text" className="width:100%" {...register("lang")} />

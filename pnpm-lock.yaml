@@ -11,6 +11,9 @@ importers:
       classnames:
         specifier: ^2.5.1
         version: 2.5.1
+      jodit-react:
+        specifier: ^5.2.26
+        version: 5.2.26(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
       missing.css:
         specifier: ^1.2.0
         version: 1.2.0
@@ -411,6 +414,10 @@ packages:
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
 
+  autobind-decorator@2.4.0:
+    resolution: {integrity: sha512-OGYhWUO72V6DafbF8PM8rm3EPbfuyMZcJhtm5/n26IDwO18pohE4eNazLoCGhPiXOCD0gEGmrbU3849QvM8bbw==}
+    engines: {node: '>=8.10', npm: '>=6.4.1'}
+
   baseline-browser-mapping@2.8.10:
     resolution: {integrity: sha512-uLfgBi+7IBNay8ECBO2mVMGZAc1VgZWEChxm4lv+TobGdG82LnXMjuNGo/BSSZZL4UmkWhxEHP2f5ziLNwGWMA==}
     hasBin: true
@@ -647,6 +654,15 @@ packages:
   jiti@2.6.0:
     resolution: {integrity: sha512-VXe6RjJkBPj0ohtqaO8vSWP3ZhAKo66fKrFNCll4BTcwljPLz03pCbaNKfzGP5MbrCYcbJ7v0nOYYwUzTEIdXQ==}
     hasBin: true
+
+  jodit-react@5.2.26:
+    resolution: {integrity: sha512-tso49emLe7WlOWMtVbvvhJCIWYe5ZjPFcDImEpuGlk6Oeb2CXfG+vGQgTrPPx5UTBxADnZMOUAzsTHYBTgWTIw==}
+    peerDependencies:
+      react: ~0.14 || ^15 || ^16 || ^17 || ^18 || ^19
+      react-dom: ~0.14 || ^15 || ^16 || ^17 || ^18 || ^19
+
+  jodit@4.6.13:
+    resolution: {integrity: sha512-kCuf1ksHcOXkfYrhabfZDHQPlNzHH/RCScr5kpia/mvPta1Xz3A+OGVt/qyEXWLuUJorkx+B9TwFeuJdq/MFPA==}
 
   js-yaml@4.1.0:
     resolution: {integrity: sha512-wpxZs9NoxZaJESJGIZTyDEaYpl0FKSA+FB9aJiyemKhMwkxQg63h4T1KJgUGHpTqPDNRcmmYLugrRjJlBtWvRA==}
@@ -1461,6 +1477,8 @@ snapshots:
 
   argparse@2.0.1: {}
 
+  autobind-decorator@2.4.0: {}
+
   baseline-browser-mapping@2.8.10: {}
 
   big.js@5.2.2: {}
@@ -1663,6 +1681,16 @@ snapshots:
       supports-color: 8.1.1
 
   jiti@2.6.0: {}
+
+  jodit-react@5.2.26(react-dom@19.1.1(react@19.1.1))(react@19.1.1):
+    dependencies:
+      jodit: 4.6.13
+      react: 19.1.1
+      react-dom: 19.1.1(react@19.1.1)
+
+  jodit@4.6.13:
+    dependencies:
+      autobind-decorator: 2.4.0
 
   js-yaml@4.1.0:
     dependencies:

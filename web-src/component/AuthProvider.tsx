@@ -11,8 +11,8 @@ import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
 import {client} from "../client/client.gen.ts";
 
-const OAUTH_REFRESH_TOKEN_KEY = "keystack-oauth-refresh-token";
-const OAUTH_ACCESS_TOKEN_KEY = "keystack-oauth-access-token";
+export const OAUTH_REFRESH_TOKEN_KEY = "keystack-oauth-refresh-token";
+export const OAUTH_ACCESS_TOKEN_KEY = "keystack-oauth-access-token";
 const OAUTH_CODE_VERIFIER_KEY = "keystack-oauth-code-verifier";
 
 interface OAuthTokenResp {
