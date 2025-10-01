@@ -35,6 +35,9 @@ pub enum PageServiceError {
 
 	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
 	SitePathNotFound(String, String, Option<String>),
+
+	#[error("Invalid page path: {0}")]
+	InvalidPath(String),
 }
 
 impl From<PageRepositoryError> for PageServiceError {
@@ -98,12 +101,16 @@ impl PageService {
 	}
 
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
+		let path = req.path.trim();
+		if !path.starts_with('/') {
+			return Err(PageServiceError::InvalidPath(path.into()));
+		}
 		let mut tx = self.pool.begin().await?;
 		let row = insert_page(
 			&mut *tx,
 			PageInsertParams {
 				site_uuid: req.site_uuid,
-				path: req.path.trim(),
+				path,
 				lang: req.lang.as_deref().map(str::trim).filter(|s| !s.is_empty()),
 				title: req.title.trim(),
 				text: req.text.trim(),
@@ -126,13 +133,17 @@ impl PageService {
 		uuid: Uuid,
 		req: PageUpdateReq,
 	) -> Result<PageDetailsRow, PageServiceError> {
+		let path = req.path.trim();
+		if !path.starts_with('/') {
+			return Err(PageServiceError::InvalidPath(path.into()));
+		}
 		let mut tx = self.pool.begin().await?;
 		let row = update_page(
 			&mut *tx,
 			uuid,
 			PageUpdateParams {
 				site_uuid: req.site_uuid,
-				path: req.path.trim(),
+				path,
 				lang: req.lang.as_deref().map(str::trim).filter(|s| !s.is_empty()),
 				title: req.title.trim(),
 				text: req.text.trim(),

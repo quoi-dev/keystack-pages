@@ -117,6 +117,10 @@ pub async fn create_page(
 			StatusCode::CONFLICT,
 			"Page path already exists",
 		)),
+		Err(PageServiceError::InvalidPath(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid page path",
+		)),
 		Err(err) => Err(err.into()),
 	}
 }
@@ -170,6 +174,10 @@ pub async fn update_page(
 		Err(PageServiceError::PathExists(_, _, _)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
 			"Page path already exists",
+		)),
+		Err(PageServiceError::InvalidPath(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid page path",
 		)),
 		Err(err) => Err(err.into()),
 	}
