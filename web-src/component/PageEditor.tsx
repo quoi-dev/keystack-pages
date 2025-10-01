@@ -1,5 +1,7 @@
-import {useMemo} from "react";
+import {useCallback, useEffect, useMemo, useRef} from "react";
 import {useController, type Control, type FieldValues, type Path} from "react-hook-form";
+import type {DeepPartial, IJodit} from "jodit/types/types";
+import type {Config} from "jodit/config";
 import JoditEditor from "jodit-react";
 import * as api from "../client";
 import {OAUTH_ACCESS_TOKEN_KEY} from "./AuthProvider.tsx";
@@ -17,11 +19,11 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 	id,
 	disabled
 }: PageEditorProps<TFieldValues>) => {
+	const editorRef = useRef<IJodit>(null);
 	const {field} = useController({control, name});
 
 	const config = useMemo(
-		() => ({
-			readonly: disabled,
+		(): DeepPartial<Config> => ({
 			uploader: {
 				url: "/api/upload",
 				headers: async () => {
@@ -41,15 +43,29 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				})
 			}
 		}),
+		[]
+	);
+
+	const handleEditorRef = useCallback(
+		(editor: IJodit) => {
+			editorRef.current = editor;
+			editor.events.fire("change"); // Trigger placeholder hiding and word count recalculation
+			editor.setReadOnly(disabled ?? false);
+		},
 		[disabled]
 	);
 
+	useEffect(() => {
+		editorRef?.current?.setReadOnly(disabled ?? false);
+	}, [disabled]);
+
 	return (
 		<JoditEditor
+			editorRef={handleEditorRef}
 			id={id}
-			config={config}
+			config={config as any /* Avoid infinite type recursion */}
 			tabIndex={1}
-			value={field.value}
+			value={field.value ?? ""}
 			onChange={field.onChange}
 			onBlur={field.onBlur}
 		/>
