@@ -1,4 +1,4 @@
-import {useCallback, useMemo} from "react";
+import {useMemo} from "react";
 import {useController, type Control, type FieldValues, type Path} from "react-hook-form";
 import JoditEditor from "jodit-react";
 import * as api from "../client";
@@ -44,13 +44,14 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 		[disabled]
 	);
 
-	const handleBlur = useCallback(
-		(newContent: string) => {
-			field.onChange(newContent);
-			field.onBlur();
-		},
-		[field]
+	return (
+		<JoditEditor
+			id={id}
+			config={config}
+			tabIndex={1}
+			value={field.value}
+			onChange={field.onChange}
+			onBlur={field.onBlur}
+		/>
 	);
-
-	return <JoditEditor id={id} config={config} tabIndex={1} value={field.value} onBlur={handleBlur} />;
 };

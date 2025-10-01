@@ -1,5 +1,5 @@
 import React, {useCallback, useEffect, useState} from "react";
-import {useNavigate, useParams} from "react-router";
+import {useBlocker, useNavigate, useParams} from "react-router";
 import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
 import {useDialogRef} from "./DialogRefProvider.tsx";
@@ -22,7 +22,7 @@ export const PageDetails: React.FC = () => {
 	const navigate = useNavigate();
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
 	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
-	const {control, register, handleSubmit, reset, watch} = useForm<PageDetailsFormData>();
+	const {control, register, handleSubmit, reset, watch, formState} = useForm<PageDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [page, setPage] = useState<api.PageDetails | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -187,6 +187,26 @@ export const PageDetails: React.FC = () => {
 		navigate("/sites");
 	}, [deleteTargetSiteUuid]);
 
+	const blocker = useBlocker(formState.isDirty);
+
+	useEffect(() => {
+		if (blocker.state !== "blocked") return;
+		if (!formState.isDirty || confirm("You're going to leave this page without saving changes. Are you sure?")) {
+			blocker.proceed();
+		} else {
+			blocker.reset();
+		}
+	}, [blocker.state]);
+
+	useEffect(() => {
+		const handler = (evt: Event) => {
+			if (!formState.isDirty) return;
+			evt.preventDefault();
+		};
+		window.addEventListener("beforeunload", handler);
+		return () => window.addEventListener("beforeunload", handler);
+	}, [formState.isDirty]);
+
 	return (
 		<>
 			<h1>Page details</h1>
@@ -308,7 +328,12 @@ export const PageDetails: React.FC = () => {
 						{uuid !== undefined ? "Save" : "Create"}
 					</button>
 					{uuid !== undefined && (
-						<button type="button" className="<big>" disabled={loading} onClick={handlePublishToggle}>
+						<button
+							type="button"
+							className="<big>"
+							disabled={loading || formState.isDirty}
+							onClick={handlePublishToggle}
+						>
 							{isPublished ? "Unpublish" : "Publish"}
 						</button>
 					)}
