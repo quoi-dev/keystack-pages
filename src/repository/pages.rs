@@ -1,4 +1,4 @@
-use sqlx::{query, query_as, PgExecutor};
+use sqlx::{query, query_as, query_scalar, PgExecutor};
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{PageDetailsRow, PageInsertParams, PageRow, PageUpdateParams};
@@ -99,6 +99,24 @@ pub async fn find_all_page_details_by_domain_and_path<'a, E: PgExecutor<'a>>(
 		ORDER BY lang",
 	)
 	.bind(domain)
+	.bind(path)
+	.fetch_all(executor)
+	.await?;
+	Ok(rows)
+}
+
+pub async fn find_all_page_langs<'a, E: PgExecutor<'a>>(
+	executor: E,
+	site_uuid: Uuid,
+	path: &str,
+) -> Result<Vec<Option<String>>, PageRepositoryError> {
+	let rows = query_scalar::<_, Option<String>>(
+		"SELECT DISTINCT lang \
+		FROM pages \
+		WHERE site_uuid = $1 AND path = $2 AND \
+		published_at IS NOT NULL AND published_at <= CURRENT_TIMESTAMP",
+	)
+	.bind(site_uuid)
 	.bind(path)
 	.fetch_all(executor)
 	.await?;

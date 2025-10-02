@@ -12,6 +12,7 @@
 		"format": "prettier --write \"web-src/**/*.{ts,tsx}\""
 	},
 	"dependencies": {
+		"@picocss/pico": "^2.1.1",
 		"classnames": "^2.5.1",
 		"jodit": "^4.6.13",
 		"jodit-react": "^5.2.26",

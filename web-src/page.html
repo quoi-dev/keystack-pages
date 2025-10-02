@@ -4,8 +4,26 @@
 	<title>{{title}}</title>
 </head>
 <body>
-	<main class="margin-block">
-		<h1>{{title}}</h1>
+	<main class="container">
+		<div class="page-header">
+			<h1>{{title}}</h1>
+			{{#if has_multiple_langs}}
+			<details class="dropdown">
+				<summary>
+					{{#if lang}}{{lang}}{{else}}🌍{{/if}}
+				</summary>
+				<ul>
+					{{#each available_langs}}
+					<li>
+						<a href="{{#if this}}/{{this}}{{../path}}{{else}}{{../path}}{{/if}}">
+							{{#if this}}{{this}}{{else}}🌍{{/if}}
+						</a>
+					</li>
+					{{/each}}
+				</ul>
+			</details>
+			{{/if}}
+		</div>
 		{{{text}}}
 	</main>
 	<div id="<%= mountId %>"></div>

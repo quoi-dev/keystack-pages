@@ -45,10 +45,15 @@ impl TemplateService {
 
 	pub fn render_page(&self, page: PageDetails) -> Result<String, TemplateServiceError> {
 		let params = json!({
-			"title": page.title,
-			"text": page.text,
-			"lang": page.lang,
-			"fallback_lang": page.fallback_lang,
+			"path": &page.path,
+			"title": &page.title,
+			"text": &page.text,
+			"lang": &page.lang,
+			"fallback_lang": &page.fallback_lang,
+			"available_langs": page.available_langs.iter()
+				.filter(|s| s.as_deref() != page.lang.as_deref())
+				.collect::<Vec<_>>(),
+			"has_multiple_langs": page.available_langs.len() > 1,
 		});
 		let html = self.handlebars.render("page", &params)?;
 		Ok(html)

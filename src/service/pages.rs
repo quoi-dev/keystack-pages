@@ -9,7 +9,7 @@ use crate::repository::{
 	delete_page, delete_unused_page_files, find_page_details_by_domain_path_and_lang,
 	find_page_by_uuid, find_pages_by_site_uuid, insert_page, insert_page_files, update_page,
 	update_page_published_at, PageFilesRepositoryError, PageRepositoryError,
-	find_all_page_details_by_domain_and_path,
+	find_all_page_details_by_domain_and_path, find_all_page_langs,
 };
 use crate::service::FileService;
 
@@ -87,7 +87,10 @@ impl PageService {
 		path: &str,
 		lang: Option<&str>,
 	) -> Result<PageDetailsRow, PageServiceError> {
-		let row = find_page_details_by_domain_path_and_lang(&self.pool, domain, path, lang).await?;
+		let mut tx = self.pool.begin().await?;
+		let mut row =
+			find_page_details_by_domain_path_and_lang(&mut *tx, domain, path, lang).await?;
+		row.available_langs = find_all_page_langs(&mut *tx, row.site_uuid, &row.path).await?;
 		Ok(row)
 	}
 
@@ -96,7 +99,11 @@ impl PageService {
 		domain: &str,
 		path: &str,
 	) -> Result<Vec<PageDetailsRow>, PageServiceError> {
-		let rows = find_all_page_details_by_domain_and_path(&self.pool, domain, path).await?;
+		let mut rows = find_all_page_details_by_domain_and_path(&self.pool, domain, path).await?;
+		let langs: Vec<_> = rows.iter().map(|row| row.lang.clone()).collect();
+		for row in &mut rows {
+			row.available_langs = langs.clone();
+		}
 		Ok(rows)
 	}
 

@@ -28,6 +28,8 @@ pub struct PageDetailsRow {
 	pub published_at: Option<DateTime<Utc>>,
 	#[sqlx(default)]
 	pub fallback_lang: Option<String>,
+	#[sqlx(default)]
+	pub available_langs: Vec<Option<String>>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -57,6 +59,8 @@ pub struct PageDetails {
 	pub published_at: Option<DateTime<Utc>>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub fallback_lang: Option<String>,
+	#[serde(skip_serializing_if = "Vec::is_empty")]
+	pub available_langs: Vec<Option<String>>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -126,6 +130,7 @@ impl From<PageDetailsRow> for PageDetails {
 			updated_at: row.updated_at,
 			published_at: row.published_at,
 			fallback_lang: row.fallback_lang,
+			available_langs: row.available_langs,
 		}
 	}
 }
