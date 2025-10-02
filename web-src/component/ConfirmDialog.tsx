@@ -1,18 +1,12 @@
 import React, {type PropsWithChildren, useCallback, useState} from "react";
-import classNames from "classnames";
-import {Dialog, type DialogColorVariant} from "./Dialog.tsx";
+import {Dialog} from "./Dialog.tsx";
 import {useDialogRef} from "./DialogRefProvider.tsx";
-
-export type ButtonColorVariant = "info" | "ok" | "warn" | "bad";
 
 export interface ConfirmDialogProps extends PropsWithChildren {
 	id: string;
 	title: string;
-	color?: DialogColorVariant;
 	confirmText: string;
-	confirmColor?: ButtonColorVariant;
 	cancelText?: string;
-	cancelColor?: ButtonColorVariant;
 	onOpen?: () => void;
 	onConfirm: () => PromiseLike<void> | void;
 	onClose?: () => void;
@@ -21,12 +15,9 @@ export interface ConfirmDialogProps extends PropsWithChildren {
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 	id,
 	title,
-	color,
 	children,
 	confirmText,
-	confirmColor,
 	cancelText,
-	cancelColor,
 	onOpen,
 	onConfirm,
 	onClose
@@ -53,16 +44,16 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 	}, []);
 
 	return (
-		<Dialog id={id} title={title} error={error} color={color} onOpen={onOpen} onClose={onClose}>
+		<Dialog id={id} title={title} error={error} onOpen={onOpen} onClose={onClose}>
 			{children}
-			<section className="tool-bar">
-				<button className={classNames("<big>", confirmColor)} disabled={loading} onClick={handleConfirmClick}>
+			<footer>
+				<button disabled={loading} aria-busy={loading} onClick={handleConfirmClick}>
 					{confirmText}
 				</button>
-				<button className={classNames("<big>", cancelColor)} disabled={loading} onClick={handleCancelClick}>
+				<button className="secondary" disabled={loading} onClick={handleCancelClick}>
 					{cancelText ?? "Cancel"}
 				</button>
-			</section>
+			</footer>
 		</Dialog>
 	);
 };

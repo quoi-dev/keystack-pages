@@ -282,7 +282,7 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 				(user ? (
 					children
 				) : (
-					<main>
+					<main className="container">
 						<ErrorAlert error={error} />
 					</main>
 				))}

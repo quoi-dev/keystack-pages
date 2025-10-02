@@ -22,13 +22,7 @@ export const PageDeleteDialog: React.FC<PageDeleteDialogProps> = ({page, onCompl
 	}, [pageUuid, onComplete]);
 
 	return (
-		<ConfirmDialog
-			id={PAGE_DELETE_DIALOG_ID}
-			title="Delete page"
-			confirmText="Delete"
-			confirmColor="bad"
-			onConfirm={handleConfirm}
-		>
+		<ConfirmDialog id={PAGE_DELETE_DIALOG_ID} title="Delete page" confirmText="Delete" onConfirm={handleConfirm}>
 			<p>
 				You're going to delete page <strong>{page.title}</strong> ({page.path}).
 			</p>

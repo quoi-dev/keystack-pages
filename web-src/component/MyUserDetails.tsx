@@ -12,23 +12,29 @@ export const MyUserDetails: React.FC = () => {
 	return (
 		<>
 			<h1>My user details</h1>
-			<section>
-				<dl className="table rows" style={{width: "auto"}}>
-					<div>
-						<dt>ID</dt>
-						<dd>{user.id}</dd>
-					</div>
-					<div>
-						<dt>E-mail</dt>
-						<dd>{user.email}</dd>
-					</div>
-				</dl>
-			</section>
-			<section role="toolbar">
-				<button className="<big> bad" onClick={handleLogoutClick}>
+			<div className="overflow-auto">
+				<table>
+					<tbody>
+						<tr>
+							<td>ID</td>
+							<td>
+								<strong>{user.id}</strong>
+							</td>
+						</tr>
+						<tr>
+							<td>E-mail</td>
+							<td>
+								<strong>{user.email}</strong>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+			</div>
+			<div className="grid">
+				<button className="contrast" onClick={handleLogoutClick}>
 					Logout
 				</button>
-			</section>
+			</div>
 		</>
 	);
 };

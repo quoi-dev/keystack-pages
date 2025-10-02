@@ -109,67 +109,46 @@ export const SiteDetails: React.FC = () => {
 		<>
 			<h1>Site details</h1>
 			<ErrorAlert error={error} />
-			<form className="margin-block" onSubmit={handleFormSubmit}>
+			<form onSubmit={handleFormSubmit}>
 				{siteUuid !== undefined && (
 					<>
-						<p>
+						<fieldset>
 							<label htmlFor="site-uuid">UUID</label>
-							<input
-								id="site-uuid"
-								type="text"
-								className="width:100%"
-								value={site?.uuid ?? ""}
-								readOnly
-							/>
-						</p>
-						<p>
+							<input id="site-uuid" type="text" value={site?.uuid ?? ""} readOnly />
+						</fieldset>
+						<fieldset>
 							<label htmlFor="site-created-at">Created at</label>
 							<DateTimeView
 								value={site?.created_at}
-								render={text => (
-									<input
-										id="site-created-at"
-										type="text"
-										className="width:100%"
-										value={text}
-										readOnly
-									/>
-								)}
+								render={text => <input id="site-created-at" type="text" value={text} readOnly />}
 							/>
-						</p>
+						</fieldset>
 					</>
 				)}
-				<p>
+				<fieldset>
 					<label htmlFor="site-domain">Domain</label>
 					<input
 						id="site-domain"
 						type="text"
-						className="width:100%"
 						disabled={loading}
 						required
 						{...register("domain", {required: true})}
 					/>
-				</p>
-				<p>
+				</fieldset>
+				<fieldset>
 					<label htmlFor="site-fallback-lang">Fallback language</label>
-					<input
-						id="site-fallback-lang"
-						type="text"
-						className="width:100%"
-						disabled={loading}
-						{...register("fallbackLang")}
-					/>
-				</p>
-				<section role="toolbar">
-					<button className="<big>" disabled={loading}>
+					<input id="site-fallback-lang" type="text" disabled={loading} {...register("fallbackLang")} />
+				</fieldset>
+				<div className="grid">
+					<button type="submit" disabled={loading} aria-busy={loading}>
 						{siteUuid !== undefined ? "Save" : "Create"}
 					</button>
 					{siteUuid !== undefined && (
-						<button type="button" className="<big> bad" disabled={loading} onClick={handleDeleteClick}>
+						<button type="button" className="contrast" disabled={loading} onClick={handleDeleteClick}>
 							Delete
 						</button>
 					)}
-				</section>
+				</div>
 			</form>
 			{site !== null && <SiteDeleteDialog site={site} onComplete={handleDeleteComplete} />}
 		</>

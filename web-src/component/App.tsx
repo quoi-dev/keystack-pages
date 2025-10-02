@@ -6,8 +6,10 @@ import {LogoutDialog} from "./LogoutDialog.tsx";
 export const App: React.FC = () => {
 	return (
 		<>
-			<Navbar />
-			<main>
+			<header className="container">
+				<Navbar />
+			</header>
+			<main className="container">
 				<Outlet />
 			</main>
 

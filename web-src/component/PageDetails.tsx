@@ -95,8 +95,6 @@ export const PageDetails: React.FC = () => {
 		[uuid, siteUuid]
 	);
 
-	const isPublished = page?.published_at !== undefined;
-
 	const handleFormSubmit = useCallback(
 		(evt: React.FormEvent) => {
 			handleSubmit(async data => {
@@ -153,13 +151,14 @@ export const PageDetails: React.FC = () => {
 			try {
 				setError(null);
 				setLoading(true);
-				const res = isPublished
-					? await api.unpublishPage({
-							path: {uuid}
-						})
-					: await api.publishPage({
-							path: {uuid}
-						});
+				const res =
+					page?.published_at !== undefined
+						? await api.unpublishPage({
+								path: {uuid}
+							})
+						: await api.publishPage({
+								path: {uuid}
+							});
 				if (res.error) {
 					setError(res.error.error ?? `Error ${res.response.status}`);
 					return;
@@ -171,7 +170,7 @@ export const PageDetails: React.FC = () => {
 				setLoading(false);
 			}
 		})();
-	}, [uuid, isPublished, handleUpdateComplete]);
+	}, [uuid, page, handleUpdateComplete]);
 
 	const handleDeleteClick = useCallback(() => {
 		deleteDialogRef.current?.showModal();
@@ -211,138 +210,106 @@ export const PageDetails: React.FC = () => {
 		<>
 			<h1>Page details</h1>
 			<ErrorAlert error={error} />
-			<form className="margin-block" onSubmit={handleFormSubmit}>
-				<p>
-					<label htmlFor="page-site">Site</label>
-					<SiteSelect
-						control={control}
-						name="siteUuid"
-						id="page-site"
-						className="width:100%"
-						disabled={loading}
-					/>
-				</p>
-				<p>
-					<label htmlFor="page-path">Path</label>
-					<input
-						id="page-path"
-						type="text"
-						className="width:100%"
-						disabled={loading}
-						required
-						{...register("path", {required: true})}
-					/>
-				</p>
-				<p>
+			<form onSubmit={handleFormSubmit}>
+				<div className="grid">
+					<fieldset>
+						<label htmlFor="page-site">Site</label>
+						<SiteSelect control={control} name="siteUuid" id="page-site" disabled={loading} />
+					</fieldset>
+					<fieldset>
+						<label htmlFor="page-path">Path</label>
+						<input
+							id="page-path"
+							type="text"
+							disabled={loading}
+							required
+							{...register("path", {required: true})}
+						/>
+					</fieldset>
+				</div>
+				<fieldset>
 					<label htmlFor="page-title">Title</label>
 					<input
 						id="page-title"
 						type="text"
-						className="width:100%"
 						disabled={loading}
 						required
 						{...register("title", {required: true})}
 					/>
-				</p>
-				<div className="margin-block">
+				</fieldset>
+				<fieldset>
 					<label htmlFor="page-text">Text</label>
 					<PageEditor control={control} name="text" id="page-text" disabled={loading} />
-				</div>
-				<p>
-					<label htmlFor="page-lang">Language</label>
-					<input id="page-lang" type="text" className="width:100%" {...register("lang")} />
-				</p>
-				{uuid === undefined && (
-					<p>
-						<label htmlFor="page-published">Published</label>
-						<input
-							id="page-published"
-							type="checkbox"
-							role="switch"
-							disabled={loading}
-							{...register("published")}
-						/>
-					</p>
-				)}
-				{uuid !== undefined && (
-					<>
-						<p>
-							<label htmlFor="page-uuid">UUID</label>
+				</fieldset>
+				<div className="grid">
+					<fieldset>
+						<label htmlFor="page-lang">Language</label>
+						<input id="page-lang" type="text" {...register("lang")} />
+					</fieldset>
+					{uuid === undefined && (
+						<fieldset>
+							<label htmlFor="page-published">Published</label>
 							<input
-								id="page-uuid"
-								type="text"
-								className="width:100%"
-								value={page?.uuid ?? ""}
-								readOnly
+								id="page-published"
+								type="checkbox"
+								role="switch"
+								disabled={loading}
+								{...register("published")}
 							/>
-						</p>
-						<p>
+						</fieldset>
+					)}
+					{uuid !== undefined && (
+						<fieldset>
+							<label htmlFor="page-uuid">UUID</label>
+							<input id="page-uuid" type="text" value={page?.uuid ?? ""} readOnly />
+						</fieldset>
+					)}
+				</div>
+				{uuid !== undefined && (
+					<div className="grid">
+						<fieldset>
 							<label htmlFor="page-created-at">Created at</label>
 							<DateTimeView
 								value={page?.created_at}
-								render={text => (
-									<input
-										id="page-created-at"
-										type="text"
-										className="width:100%"
-										value={text}
-										readOnly
-									/>
-								)}
+								render={text => <input id="page-created-at" type="text" value={text} readOnly />}
 							/>
-						</p>
-						<p>
+						</fieldset>
+						<fieldset>
 							<label htmlFor="page-updated-at">Updated at</label>
 							<DateTimeView
 								value={page?.updated_at}
-								render={text => (
-									<input
-										id="page-updated-at"
-										type="text"
-										className="width:100%"
-										value={text}
-										readOnly
-									/>
-								)}
+								render={text => <input id="page-updated-at" type="text" value={text} readOnly />}
 							/>
-						</p>
-						<p>
+						</fieldset>
+						<fieldset>
 							<label htmlFor="page-published-at">Published at</label>
 							<DateTimeView
 								value={page?.published_at}
-								render={text => (
-									<input
-										id="page-published-at"
-										type="text"
-										className="width:100%"
-										value={text}
-										readOnly
-									/>
-								)}
+								render={text => <input id="page-published-at" type="text" value={text} readOnly />}
 							/>
-						</p>
-					</>
+						</fieldset>
+					</div>
 				)}
-				<section role="toolbar">
-					<button className="<big>" disabled={loading}>
+				<div className="grid">
+					<button type="submit" disabled={loading} aria-busy={loading}>
 						{uuid !== undefined ? "Save" : "Create"}
 					</button>
 					{uuid !== undefined && (
 						<button
 							type="button"
-							className="<big>"
+							className="secondary"
 							disabled={loading || formState.isDirty}
 							onClick={handlePublishToggle}
 						>
-							{isPublished ? "Unpublish" : "Publish"}
+							{page?.published_at !== undefined ? "Unpublish" : "Publish"}
 						</button>
 					)}
 					{uuid !== undefined && (
-						<button type="button" className="<big> bad" disabled={loading} onClick={handleDeleteClick}>
+						<button type="button" className="contrast" disabled={loading} onClick={handleDeleteClick}>
 							Delete
 						</button>
 					)}
-				</section>
+				</div>
 			</form>
 			{page !== null && <PageDeleteDialog page={page} onComplete={handleDeleteComplete} />}
 		</>

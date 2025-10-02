@@ -20,9 +20,6 @@ importers:
       jodit-react:
         specifier: ^5.2.26
         version: 5.2.26(react-dom@19.1.1(react@19.1.1))(react@19.1.1)
-      missing.css:
-        specifier: ^1.2.0
-        version: 1.2.0
       react:
         specifier: ^19.1.1
         version: 19.1.1
@@ -728,9 +725,6 @@ packages:
   minizlib@2.1.2:
     resolution: {integrity: sha512-bAxsR8BVfj60DWXHE3u30oHzfl4G7khkSuPW+qvpd7jFRHm7dLxOjUk1EHACJ/hxLY8phGJ0YhYHZo7jil7Qdg==}
     engines: {node: '>= 8'}
-
-  missing.css@1.2.0:
-    resolution: {integrity: sha512-TMEd84heDF6GzaegqgYoX2jLnQY4xLGqJm61/CeYVJG539YblbngfgwrELUanqI3XPrwaNFXe7n3hixv+1TX1g==}
 
   mkdirp@1.0.4:
     resolution: {integrity: sha512-vVqVZQyf3WLx2Shd0qJ9xuvqgAyKPLAiqITEtqW0oIUjzo3PePDd6fW9iFz30ef7Ysp/oiWqbhszeGWW2T6Gzw==}
@@ -1749,8 +1743,6 @@ snapshots:
     dependencies:
       minipass: 3.3.6
       yallist: 4.0.0
-
-  missing.css@1.2.0: {}
 
   mkdirp@1.0.4: {}
 

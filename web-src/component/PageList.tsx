@@ -46,13 +46,15 @@ export const PageList: React.FC = () => {
 		<>
 			<h1>Pages</h1>
 			<ErrorAlert error={error} />
-			<section role="toolbar">
-				<button onClick={handleRefreshClick}>Refresh</button>
+			<div role="group">
 				<button onClick={handleCreateClick} disabled={siteUuid === undefined}>
 					Create
 				</button>
-			</section>
-			<section className="overflow-x:auto">
+				<button onClick={handleRefreshClick} className="secondary">
+					Refresh
+				</button>
+			</div>
+			<div className="overflow-auto">
 				<table>
 					<thead>
 						<tr>
@@ -79,7 +81,7 @@ export const PageList: React.FC = () => {
 						)}
 					</tbody>
 				</table>
-			</section>
+			</div>
 		</>
 	);
 };

@@ -42,19 +42,22 @@ export const Dashboard: React.FC = () => {
 			{sites === null ? (
 				<p>Loading...</p>
 			) : sites.length ? (
-				<ul role="list" className="display:flex;flex-direction:column;gap:var(--size-2)">
-					{sites.map(site => (
-						<li key={site.uuid}>
-							<button className="<big> width:100%" data-uuid={site.uuid} onClick={handleSitePagesClick}>
-								{site.domain} pages
+				sites.map(site => (
+					<article key={site.uuid}>
+						<header>{site.domain}</header>
+						<div style={{display: "flex", justifyContent: "end"}}>
+							<button data-uuid={site.uuid} onClick={handleSitePagesClick}>
+								Pages
 							</button>
-						</li>
-					))}
-				</ul>
+						</div>
+					</article>
+				))
 			) : (
-				<button className="<big> width:100%" onClick={handleCreateClick}>
-					Create site
-				</button>
+				<article>
+					<div style={{display: "flex", justifyContent: "center"}}>
+						<button onClick={handleCreateClick}>Create site</button>
+					</div>
+				</article>
 			)}
 		</>
 	);

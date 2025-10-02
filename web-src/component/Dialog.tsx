@@ -1,21 +1,17 @@
 import React, {type PropsWithChildren, useEffect} from "react";
 import {createPortal} from "react-dom";
-import classNames from "classnames";
 import {useDialogRef} from "./DialogRefProvider.tsx";
 import {ErrorAlert} from "./ErrorAlert.tsx";
-
-export type DialogColorVariant = "info" | "ok" | "warn" | "bad";
 
 export interface DialogProps extends PropsWithChildren {
 	id: string;
 	title: string;
-	color?: DialogColorVariant;
 	error?: string | null;
 	onOpen?: () => void;
 	onClose?: () => void;
 }
 
-export const Dialog: React.FC<DialogProps> = ({id, title, color, error, children, onOpen, onClose}) => {
+export const Dialog: React.FC<DialogProps> = ({id, title, error, children, onOpen, onClose}) => {
 	const ref = useDialogRef(id);
 
 	useEffect(() => {
@@ -50,10 +46,12 @@ export const Dialog: React.FC<DialogProps> = ({id, title, color, error, children
 	}, [onOpen, onClose]);
 
 	return createPortal(
-		<dialog ref={ref} className={classNames("box", "flex-column", color)} onClose={onClose}>
-			<h3>{title}</h3>
-			<ErrorAlert error={error} />
-			{children}
+		<dialog ref={ref} onClose={onClose}>
+			<article>
+				<header>{title}</header>
+				<ErrorAlert error={error} />
+				{children}
+			</article>
 		</dialog>,
 		document.body,
 		id

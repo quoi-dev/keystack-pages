@@ -8,7 +8,7 @@ export const LogoutDialog: React.FC = () => {
 	const logout = useLogout();
 
 	return (
-		<ConfirmDialog id={LOGOUT_DIALOG_ID} title="Logout" confirmText="Logout" confirmColor="bad" onConfirm={logout}>
+		<ConfirmDialog id={LOGOUT_DIALOG_ID} title="Logout" confirmText="Logout" onConfirm={logout}>
 			You're going to logout. Are you sure?
 		</ConfirmDialog>
 	);

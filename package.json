@@ -16,7 +16,6 @@
 		"classnames": "^2.5.1",
 		"jodit": "^4.6.13",
 		"jodit-react": "^5.2.26",
-		"missing.css": "^1.2.0",
 		"react": "^19.1.1",
 		"react-dom": "^19.1.1",
 		"react-hook-form": "^7.63.0",

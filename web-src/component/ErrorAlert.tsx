@@ -5,5 +5,5 @@ export interface ErrorAlertProps {
 }
 
 export const ErrorAlert: React.FC<ErrorAlertProps> = ({error}) => {
-	return error !== null && error !== undefined ? <div className="box bad">{error}</div> : null;
+	return error !== null && error !== undefined ? <div className="error">{error}</div> : null;
 };

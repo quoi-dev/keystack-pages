@@ -21,13 +21,7 @@ export const SiteDeleteDialog: React.FC<SiteDeleteDialogProps> = ({site, onCompl
 	}, [site, onComplete]);
 
 	return (
-		<ConfirmDialog
-			id={SITE_DELETE_DIALOG_ID}
-			title="Delete site"
-			confirmText="Delete"
-			confirmColor="bad"
-			onConfirm={handleConfirm}
-		>
+		<ConfirmDialog id={SITE_DELETE_DIALOG_ID} title="Delete site" confirmText="Delete" onConfirm={handleConfirm}>
 			<p>
 				You're going to delete site <strong>{site.domain}</strong>.
 			</p>

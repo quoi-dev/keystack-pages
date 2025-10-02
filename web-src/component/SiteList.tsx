@@ -36,11 +36,13 @@ export const SiteList: React.FC = () => {
 		<>
 			<h1>Sites</h1>
 			<ErrorAlert error={error} />
-			<section role="toolbar">
-				<button onClick={handleRefreshClick}>Refresh</button>
+			<div role="group">
 				<button onClick={handleCreateClick}>Create</button>
-			</section>
-			<section className="overflow-x:auto">
+				<button onClick={handleRefreshClick} className="secondary">
+					Refresh
+				</button>
+			</div>
+			<div className="overflow-auto">
 				<table>
 					<thead>
 						<tr>
@@ -64,7 +66,7 @@ export const SiteList: React.FC = () => {
 						)}
 					</tbody>
 				</table>
-			</section>
+			</div>
 		</>
 	);
 };

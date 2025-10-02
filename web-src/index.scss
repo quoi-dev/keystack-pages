@@ -1,30 +1,28 @@
-button {
-	cursor: pointer !important;
-	
-	&:disabled {
-		cursor: not-allowed !important;
-	}
-}
+@use "@picocss/pico/scss/pico.scss";
 
-dialog {
-	max-width: 90vw;
-	width: 600px;
-}
-
-table {
-	width: 100%;
-}
-
-.overflow-x\:auto {
-	overflow-x: auto;
+dialog > article > footer > button {
+	margin-bottom: 0 !important;
 }
 
 .clickable {
 	cursor: pointer;
 }
 
-.jodit-toolbar__box {
-	z-index: 10 !important;
+.jodit-toolbar-button__button, .jodit-ui-block > button, .jodit-tabs__buttons > button {
+	margin-bottom: 0;
+}
+
+.jodit-add-new-line {
+	background: unset;
+	padding: 0;
+}
+
+.jodit-xpath__item {
+	a[role=button] {
+		background-color: unset;
+		border: unset;
+		line-height: unset;
+	}
 }
 
 .jodit-wysiwyg {
@@ -36,4 +34,12 @@ table {
 	display: flex;
 	flex-direction: row;
 	justify-content: space-between;
+}
+
+.error {
+	color: white;
+	background-color: #ff8076;
+	border-radius: var(--pico-border-radius);
+	padding: var(--pico-spacing);
+	margin-bottom: var(--pico-spacing);
 }
