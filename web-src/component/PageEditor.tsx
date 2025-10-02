@@ -12,6 +12,7 @@ interface PageEditorProps<TFieldValues extends FieldValues> {
 	id?: string;
 	disabled?: boolean;
 	syncFnRef?: RefObject<(() => boolean) | null>;
+	resetFnRef?: RefObject<((value: string) => void) | null>;
 }
 
 export const PageEditor = <TFieldValues extends FieldValues>({
@@ -19,7 +20,8 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 	name,
 	id,
 	disabled,
-	syncFnRef
+	syncFnRef,
+	resetFnRef
 }: PageEditorProps<TFieldValues>) => {
 	const editorRef = useRef<IJodit>(null);
 	const {field} = useController({control, name});
@@ -83,13 +85,21 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 		field.onBlur();
 	}, [field, sync]);
 
+	const reset = useCallback((value: string) => {
+		editorRef.current?.setEditorValue(value);
+		editorRef.current?.history.clear();
+	}, []);
+
+	if (resetFnRef) {
+		resetFnRef.current = reset;
+	}
+
 	return (
 		<JoditEditor
 			editorRef={handleEditorRef}
 			id={id}
 			config={config as any /* Avoid infinite type recursion */}
 			tabIndex={1}
-			value={field.value ?? ""}
 			onBlur={handleBlur}
 		/>
 	);

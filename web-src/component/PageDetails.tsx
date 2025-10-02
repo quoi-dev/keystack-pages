@@ -27,6 +27,7 @@ export const PageDetails: React.FC = () => {
 	const [page, setPage] = useState<api.PageDetails | null>(null);
 	const [loading, setLoading] = useState(false);
 	const editorSyncFnRef = useRef<() => boolean>(null);
+	const editorResetFnRef = useRef<(value: string) => void>(null);
 
 	useEffect(() => {
 		setError(null);
@@ -80,6 +81,7 @@ export const PageDetails: React.FC = () => {
 			text: page?.text ?? "",
 			published: page?.published_at !== undefined
 		});
+		editorResetFnRef.current?.(page?.text ?? "");
 	}, [page, siteUuid]);
 
 	const watchedSiteUuid = watch("siteUuid");
@@ -290,6 +292,7 @@ export const PageDetails: React.FC = () => {
 						id="page-text"
 						disabled={loading}
 						syncFnRef={editorSyncFnRef}
+						resetFnRef={editorResetFnRef}
 					/>
 				</fieldset>
 				<div className="grid">
