@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useMemo, useRef} from "react";
+import {type RefObject, useCallback, useEffect, useMemo, useRef} from "react";
 import {useController, type Control, type FieldValues, type Path} from "react-hook-form";
 import type {DeepPartial, IJodit} from "jodit/types/types";
 import type {Config} from "jodit/config";
@@ -11,13 +11,15 @@ interface PageEditorProps<TFieldValues extends FieldValues> {
 	name: Path<TFieldValues>;
 	id?: string;
 	disabled?: boolean;
+	syncFnRef?: RefObject<(() => boolean) | null>;
 }
 
 export const PageEditor = <TFieldValues extends FieldValues>({
 	control,
 	name,
 	id,
-	disabled
+	disabled,
+	syncFnRef
 }: PageEditorProps<TFieldValues>) => {
 	const editorRef = useRef<IJodit>(null);
 	const {field} = useController({control, name});
@@ -56,8 +58,30 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 	);
 
 	useEffect(() => {
-		editorRef?.current?.setReadOnly(disabled ?? false);
+		editorRef.current?.setReadOnly(disabled ?? false);
 	}, [disabled]);
+
+	const sync = useCallback((): boolean => {
+		let value = editorRef.current?.value ?? "";
+		if (value === "<p><br></p>") {
+			value = "";
+		}
+		if (field.value !== value) {
+			field.onChange(value);
+			return true;
+		} else {
+			return false;
+		}
+	}, [field]);
+
+	if (syncFnRef) {
+		syncFnRef.current = sync;
+	}
+
+	const handleBlur = useCallback(() => {
+		sync();
+		field.onBlur();
+	}, [field, sync]);
 
 	return (
 		<JoditEditor
@@ -66,8 +90,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 			config={config as any /* Avoid infinite type recursion */}
 			tabIndex={1}
 			value={field.value ?? ""}
-			onChange={field.onChange}
-			onBlur={field.onBlur}
+			onBlur={handleBlur}
 		/>
 	);
 };

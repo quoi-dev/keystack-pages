@@ -1,4 +1,4 @@
-import React, {useCallback, useEffect, useMemo, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useBlocker, useNavigate, useParams} from "react-router";
 import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
@@ -26,6 +26,7 @@ export const PageDetails: React.FC = () => {
 	const [error, setError] = useState<string | null>(null);
 	const [page, setPage] = useState<api.PageDetails | null>(null);
 	const [loading, setLoading] = useState(false);
+	const editorSyncFnRef = useRef<() => boolean>(null);
 
 	useEffect(() => {
 		setError(null);
@@ -105,6 +106,7 @@ export const PageDetails: React.FC = () => {
 
 	const handleFormSubmit = useCallback(
 		(evt: React.FormEvent) => {
+			editorSyncFnRef.current?.();
 			handleSubmit(async data => {
 				if (data.siteUuid === undefined) {
 					setError("Site is required");
@@ -155,6 +157,9 @@ export const PageDetails: React.FC = () => {
 		if (uuid === undefined) {
 			return;
 		}
+		if (formState.isDirty || editorSyncFnRef.current?.()) {
+			return;
+		}
 		(async () => {
 			try {
 				setError(null);
@@ -198,7 +203,8 @@ export const PageDetails: React.FC = () => {
 
 	useEffect(() => {
 		if (blocker.state !== "blocked") return;
-		if (!formState.isDirty || confirm("You're going to leave this page without saving changes. Are you sure?")) {
+		const isDirty = formState.isDirty || editorSyncFnRef.current?.();
+		if (!isDirty || confirm("You're going to leave this page without saving changes. Are you sure?")) {
 			blocker.proceed();
 		} else {
 			blocker.reset();
@@ -207,7 +213,8 @@ export const PageDetails: React.FC = () => {
 
 	useEffect(() => {
 		const handler = (evt: Event) => {
-			if (!formState.isDirty) return;
+			const isDirty = formState.isDirty || editorSyncFnRef.current?.();
+			if (!isDirty) return;
 			evt.preventDefault();
 		};
 		window.addEventListener("beforeunload", handler);
@@ -241,7 +248,12 @@ export const PageDetails: React.FC = () => {
 				<div className="grid">
 					<fieldset>
 						<label htmlFor="page-site">Site</label>
-						<select id="page-site" disabled={loading || sites === null || sites.length === 0} required>
+						<select
+							id="page-site"
+							disabled={loading || sites === null || sites.length === 0}
+							required
+							{...register("siteUuid")}
+						>
 							{sites?.map(site => (
 								<option key={site.uuid} value={site.uuid}>
 									{site.domain}
@@ -272,7 +284,13 @@ export const PageDetails: React.FC = () => {
 				</fieldset>
 				<fieldset>
 					<label htmlFor="page-text">Text</label>
-					<PageEditor control={control} name="text" id="page-text" disabled={loading} />
+					<PageEditor
+						control={control}
+						name="text"
+						id="page-text"
+						disabled={loading}
+						syncFnRef={editorSyncFnRef}
+					/>
 				</fieldset>
 				<div className="grid">
 					<fieldset>
