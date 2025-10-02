@@ -1,11 +1,10 @@
-import React, {useCallback, useEffect, useState} from "react";
+import React, {useCallback, useEffect, useMemo, useState} from "react";
 import {useBlocker, useNavigate, useParams} from "react-router";
 import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
 import {useDialogRef} from "./DialogRefProvider.tsx";
 import {PAGE_DELETE_DIALOG_ID, PageDeleteDialog} from "./PageDeleteDialog.tsx";
 import {useForm} from "react-hook-form";
-import {SiteSelect} from "./SiteSelect.tsx";
 import {DateTimeView} from "./DateTimeView.tsx";
 import {PageEditor} from "./PageEditor.tsx";
 
@@ -20,6 +19,7 @@ interface PageDetailsFormData {
 
 export const PageDetails: React.FC = () => {
 	const navigate = useNavigate();
+	const [sites, setSites] = useState<api.Site[] | null>(null);
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
 	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
 	const {control, register, handleSubmit, reset, watch, formState} = useForm<PageDetailsFormData>();
@@ -30,12 +30,20 @@ export const PageDetails: React.FC = () => {
 	useEffect(() => {
 		setError(null);
 		setPage(null);
-		if (uuid === undefined) {
-			return;
-		}
 		(async () => {
 			try {
 				setLoading(true);
+				if (sites === null) {
+					const sitesRes = await api.getAllSites();
+					if (sitesRes.error) {
+						setError(sitesRes.error.error ?? `Error ${sitesRes.response.status}`);
+						return;
+					}
+					setSites(sitesRes.data);
+				}
+				if (uuid === undefined) {
+					return;
+				}
 				const res = await api.getPageDetails({
 					path: {uuid}
 				});
@@ -206,15 +214,40 @@ export const PageDetails: React.FC = () => {
 		return () => window.removeEventListener("beforeunload", handler);
 	}, [formState.isDirty]);
 
+	const publicUrl = useMemo(() => {
+		if (page?.published_at === undefined) return null;
+		const site = sites?.find(site => site.uuid === page?.site_uuid);
+		if (site === undefined) return null;
+		const origin =
+			/^localhost(:[0-9]+)?$/.test(site.domain) ||
+			/^[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}(:[0-9]+)?$/.test(site.domain)
+				? `http://${site.domain}`
+				: `https://${site.domain}`;
+		return page.lang === undefined ? `${origin}${page.path}` : `${origin}/${page.lang}${page.path}`;
+	}, [sites, page]);
+
 	return (
 		<>
-			<h1>Page details</h1>
+			<hgroup>
+				<h1>Page details</h1>
+				{publicUrl && (
+					<p>
+						<a href={publicUrl}>{publicUrl}</a>
+					</p>
+				)}
+			</hgroup>
 			<ErrorAlert error={error} />
 			<form onSubmit={handleFormSubmit}>
 				<div className="grid">
 					<fieldset>
 						<label htmlFor="page-site">Site</label>
-						<SiteSelect control={control} name="siteUuid" id="page-site" disabled={loading} />
+						<select id="page-site" disabled={loading || sites === null || sites.length === 0} required>
+							{sites?.map(site => (
+								<option key={site.uuid} value={site.uuid}>
+									{site.domain}
+								</option>
+							))}
+						</select>
 					</fieldset>
 					<fieldset>
 						<label htmlFor="page-path">Path</label>

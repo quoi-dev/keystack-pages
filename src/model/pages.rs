@@ -37,6 +37,7 @@ pub struct Page {
 	pub uuid: Uuid,
 	pub site_uuid: Uuid,
 	pub path: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
 	pub lang: Option<String>,
 	pub title: String,
 	pub created_at: DateTime<Utc>,
@@ -50,6 +51,7 @@ pub struct PageDetails {
 	pub uuid: Uuid,
 	pub site_uuid: Uuid,
 	pub path: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
 	pub lang: Option<String>,
 	pub title: String,
 	pub text: String,
