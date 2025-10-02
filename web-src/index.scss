@@ -12,6 +12,12 @@ dialog > article > footer > button {
 	margin-bottom: 0;
 }
 
+.jodit-toolbar-button__trigger {
+	:where(svg:not([fill])) {
+		fill: black;
+	}
+}
+
 .jodit-add-new-line {
 	background: unset;
 	padding: 0;
@@ -28,6 +34,15 @@ dialog > article > footer > button {
 .jodit-wysiwyg {
 	cursor: text;
 	color: black;
+	
+	address, blockquote, dl, ol, p, pre, table, ul {
+		color: black;
+	}
+	
+	th, td {
+		background: none;
+		color: black;
+	}
 }
 
 .page-header {
