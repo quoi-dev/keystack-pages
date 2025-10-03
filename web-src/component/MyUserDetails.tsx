@@ -7,6 +7,11 @@ export const MyUserDetails: React.FC = () => {
 	const user = useAuth();
 	const logoutDialogRef = useDialogRef(LOGOUT_DIALOG_ID);
 
+	const handleEditClick = useCallback(() => {
+		if (user.profile_url === undefined) return;
+		location.href = user.profile_url;
+	}, [user.profile_url]);
+
 	const handleLogoutClick = useCallback(() => logoutDialogRef.current?.showModal(), []);
 
 	return (
@@ -31,6 +36,11 @@ export const MyUserDetails: React.FC = () => {
 				</table>
 			</div>
 			<div className="grid">
+				{user.profile_url !== undefined && (
+					<button className="secondary" onClick={handleEditClick}>
+						Edit
+					</button>
+				)}
 				<button className="contrast" onClick={handleLogoutClick}>
 					Logout
 				</button>

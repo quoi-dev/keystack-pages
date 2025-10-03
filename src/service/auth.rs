@@ -109,7 +109,11 @@ impl AuthService {
 		let email = token_info
 			.email
 			.ok_or(AuthServiceError::MissingResponseField("email"))?;
-		Ok(UserDetails { id, email })
+		Ok(UserDetails {
+			id,
+			email,
+			profile_url: self.config.oauth_user_profile_url.clone(),
+		})
 	}
 }
 

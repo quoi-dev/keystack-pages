@@ -13,6 +13,7 @@ async fn test_mock_tokens() {
 			UserDetails {
 				id: "user1".into(),
 				email: "test@example.com".into(),
+				profile_url: None,
 			},
 		)
 		.await;

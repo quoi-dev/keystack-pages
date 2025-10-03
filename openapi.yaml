@@ -526,6 +526,7 @@ components:
       properties:
         id: { type: string }
         email: { type: string }
+        profile_url: { type: string }
       required: [id, email]
     
     Site:
