@@ -19,6 +19,10 @@ pub async fn get_page_html(
 ) -> Result<Response, ErrorResp> {
 	let trimmed_path = uri.path().trim_start_matches('/');
 	let (lang, subpath) = trimmed_path.split_once('/').unwrap_or((trimmed_path, ""));
+	let query_suffix = uri
+		.query()
+		.map(|value| format!("?{}", value))
+		.unwrap_or_else(String::new);
 	let row = match state
 		.pages
 		.find_details_by_domain_path_and_lang(&host, &format!("/{subpath}"), Some(lang))
@@ -52,11 +56,16 @@ pub async fn get_page_html(
 		let Some(page) = pages.remove(&Some(lang.clone())) else {
 			continue;
 		};
-		return Ok(Redirect::to(&format!("/{}{}", lang, page.path)).into_response());
+		return Ok(
+			Redirect::to(&format!("/{}{}{}", lang, page.path, query_suffix)).into_response(),
+		);
 	}
 	if let Some(fallback_lang) = fallback_lang {
 		if let Some(page) = pages.remove(&Some(fallback_lang.clone())) {
-			return Ok(Redirect::to(&format!("/{}{}", fallback_lang, page.path)).into_response());
+			return Ok(
+				Redirect::to(&format!("/{}{}{}", fallback_lang, page.path, query_suffix))
+					.into_response(),
+			);
 		}
 	}
 	Err(ErrorResp::new_static(
