@@ -115,7 +115,7 @@ export const SiteDetails: React.FC = () => {
 			<ErrorAlert error={error} />
 			<form onSubmit={handleFormSubmit}>
 				{siteUuid !== undefined && (
-					<>
+					<div className="grid">
 						<fieldset>
 							<label htmlFor="site-uuid">UUID</label>
 							<input id="site-uuid" type="text" value={site?.uuid ?? ""} readOnly />
@@ -127,7 +127,7 @@ export const SiteDetails: React.FC = () => {
 								render={text => <input id="site-created-at" type="text" value={text} readOnly />}
 							/>
 						</fieldset>
-					</>
+					</div>
 				)}
 				<fieldset>
 					<label htmlFor="site-domain">Domain</label>
@@ -139,14 +139,16 @@ export const SiteDetails: React.FC = () => {
 						{...register("domain", {required: true})}
 					/>
 				</fieldset>
-				<fieldset>
-					<label htmlFor="site-fallback-lang">Fallback language</label>
-					<input id="site-fallback-lang" type="text" disabled={loading} {...register("fallbackLang")} />
-				</fieldset>
-				<fieldset>
-					<label htmlFor="site-google-tag-id">Google Tag ID</label>
-					<input id="site-google-tag-id" type="text" disabled={loading} {...register("googleTagId")} />
-				</fieldset>
+				<div className="grid">
+					<fieldset>
+						<label htmlFor="site-fallback-lang">Fallback language</label>
+						<input id="site-fallback-lang" type="text" disabled={loading} {...register("fallbackLang")} />
+					</fieldset>
+					<fieldset>
+						<label htmlFor="site-google-tag-id">Google Tag ID</label>
+						<input id="site-google-tag-id" type="text" disabled={loading} {...register("googleTagId")} />
+					</fieldset>
+				</div>
 				<div className="grid">
 					<button type="submit" disabled={loading} aria-busy={loading}>
 						{siteUuid !== undefined ? "Save" : "Create"}
