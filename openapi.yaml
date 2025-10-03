@@ -542,6 +542,7 @@ components:
         uuid: { type: string }
         domain: { type: string }
         fallback_lang: { type: string }
+        google_tag_id: { type: string }
         created_at: { type: string }
       required: [ uuid, domain, created_at ]
 
@@ -550,6 +551,7 @@ components:
       properties:
         domain: { type: string }
         fallback_lang: { type: string }
+        google_tag_id: { type: string }
       required: [domain]
     
     SiteUpdateReq:
@@ -557,6 +559,7 @@ components:
       properties:
         domain: { type: string }
         fallback_lang: { type: string }
+        google_tag_id: { type: string }
       required: [ domain ]
 
     Page:

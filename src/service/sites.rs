@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use regex::Regex;
 use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
@@ -19,6 +20,9 @@ pub enum SiteServiceError {
 
 	#[error("Site with domain={0:?} already exists")]
 	DomainExists(String),
+
+	#[error("Invalid Google Tag Id: {0}")]
+	InvalidGoogleTagId(String),
 }
 
 impl From<SiteRepositoryError> for SiteServiceError {
@@ -33,11 +37,18 @@ impl From<SiteRepositoryError> for SiteServiceError {
 
 pub struct SiteService {
 	pool: PgPool,
+	google_tag_id_pattern: Regex,
 }
 
 impl SiteService {
 	pub fn new(pool: PgPool) -> Arc<Self> {
-		Arc::new(Self { pool })
+		let google_tag_id_pattern =
+			Regex::new("^G-[A-Z0-9]+$").expect("Unable to compile Google Tag ID pattern");
+
+		Arc::new(Self {
+			pool,
+			google_tag_id_pattern,
+		})
 	}
 
 	pub async fn find_all(&self) -> Result<Vec<SiteRow>, SiteServiceError> {
@@ -50,16 +61,29 @@ impl SiteService {
 		row.ok_or(SiteServiceError::SiteNotFound(uuid))
 	}
 
+	fn normalize_google_tag_id<'a>(
+		&self,
+		id: Option<&'a str>,
+	) -> Result<Option<&'a str>, SiteServiceError> {
+		let Some(id) = id else { return Ok(None) };
+		let id = id.trim();
+		if id.is_empty() {
+			return Ok(None);
+		};
+		if !self.google_tag_id_pattern.is_match(id) {
+			return Err(SiteServiceError::InvalidGoogleTagId(id.into()));
+		}
+		Ok(Some(id))
+	}
+
 	pub async fn create(&self, req: SiteCreateReq) -> Result<SiteDetailsRow, SiteServiceError> {
+		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
 				domain: req.domain.trim(),
-				fallback_lang: req
-					.fallback_lang
-					.as_deref()
-					.map(str::trim)
-					.filter(|s| !s.is_empty()),
+				fallback_lang: req.fallback_lang.as_deref().map(str::trim),
+				google_tag_id,
 			},
 		)
 		.await?;
@@ -71,6 +95,7 @@ impl SiteService {
 		uuid: Uuid,
 		req: SiteUpdateReq,
 	) -> Result<SiteDetailsRow, SiteServiceError> {
+		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let row = update_site(
 			&self.pool,
 			uuid,
@@ -81,6 +106,7 @@ impl SiteService {
 					.as_deref()
 					.map(str::trim)
 					.filter(|s| !s.is_empty()),
+				google_tag_id,
 			},
 		)
 		.await?;

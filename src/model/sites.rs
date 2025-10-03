@@ -15,6 +15,7 @@ pub struct SiteDetailsRow {
 	pub uuid: Uuid,
 	pub domain: String,
 	pub fallback_lang: Option<String>,
+	pub google_tag_id: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -29,7 +30,10 @@ pub struct Site {
 pub struct SiteDetails {
 	pub uuid: Uuid,
 	pub domain: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
 	pub fallback_lang: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub google_tag_id: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -37,24 +41,28 @@ pub struct SiteDetails {
 pub struct SiteCreateReq {
 	pub domain: String,
 	pub fallback_lang: Option<String>,
+	pub google_tag_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct SiteUpdateReq {
 	pub domain: String,
 	pub fallback_lang: Option<String>,
+	pub google_tag_id: Option<String>,
 }
 
 #[derive(Debug, Copy, Clone)]
 pub struct SiteInsertParams<'a> {
 	pub domain: &'a str,
 	pub fallback_lang: Option<&'a str>,
+	pub google_tag_id: Option<&'a str>,
 }
 
 #[derive(Debug, Copy, Clone)]
 pub struct SiteUpdateParams<'a> {
 	pub domain: &'a str,
 	pub fallback_lang: Option<&'a str>,
+	pub google_tag_id: Option<&'a str>,
 }
 
 impl From<SiteRow> for Site {
@@ -73,6 +81,7 @@ impl From<SiteDetailsRow> for SiteDetails {
 			uuid: row.uuid,
 			domain: row.domain,
 			fallback_lang: row.fallback_lang,
+			google_tag_id: row.google_tag_id,
 			created_at: row.created_at,
 		}
 	}

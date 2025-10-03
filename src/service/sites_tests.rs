@@ -13,6 +13,7 @@ async fn creating_site_with_existing_domain_returns_error() {
 		.create(SiteCreateReq {
 			domain: domain.clone(),
 			fallback_lang: None,
+			google_tag_id: None,
 		})
 		.await
 		.unwrap();
@@ -22,6 +23,7 @@ async fn creating_site_with_existing_domain_returns_error() {
 		.create(SiteCreateReq {
 			domain: domain.clone(),
 			fallback_lang: None,
+			google_tag_id: None,
 		})
 		.await;
 
@@ -39,6 +41,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 		.create(SiteCreateReq {
 			domain: domain_one.clone(),
 			fallback_lang: None,
+			google_tag_id: None,
 		})
 		.await
 		.unwrap();
@@ -48,6 +51,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 		.create(SiteCreateReq {
 			domain: domain_two,
 			fallback_lang: None,
+			google_tag_id: None,
 		})
 		.await
 		.unwrap();
@@ -59,6 +63,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 			SiteUpdateReq {
 				domain: site_one.domain.clone(),
 				fallback_lang: None,
+				google_tag_id: None,
 			},
 		)
 		.await;

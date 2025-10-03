@@ -61,7 +61,7 @@ pub async fn find_page_details_by_domain_path_and_lang<'a, E: PgExecutor<'a>>(
 ) -> Result<PageDetailsRow, PageRepositoryError> {
 	let row = query_as::<_, PageDetailsRow>(
 		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.text, \
-		p.created_at, p.updated_at, p.published_at, s.fallback_lang \
+		p.created_at, p.updated_at, p.published_at, s.fallback_lang, s.google_tag_id \
 		FROM pages p \
 		INNER JOIN sites s ON s.uuid = p.site_uuid \
 		WHERE s.domain = $1 \
@@ -89,7 +89,7 @@ pub async fn find_all_page_details_by_domain_and_path<'a, E: PgExecutor<'a>>(
 ) -> Result<Vec<PageDetailsRow>, PageRepositoryError> {
 	let rows = query_as::<_, PageDetailsRow>(
 		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.text, \
-		p.created_at, p.updated_at, p.published_at, s.fallback_lang \
+		p.created_at, p.updated_at, p.published_at, s.fallback_lang, s.google_tag_id \
 		FROM pages p \
 		INNER JOIN sites s ON s.uuid = p.site_uuid \
 		WHERE s.domain = $1 \

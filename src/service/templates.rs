@@ -54,6 +54,7 @@ impl TemplateService {
 				.filter(|s| s.as_deref() != page.lang.as_deref())
 				.collect::<Vec<_>>(),
 			"has_multiple_langs": page.available_langs.len() > 1,
+			"google_tag_id": &page.google_tag_id,
 		});
 		let html = self.handlebars.render("page", &params)?;
 		Ok(html)

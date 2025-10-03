@@ -38,6 +38,10 @@ pub async fn create_site(
 ) -> Result<Json<SiteDetails>, ErrorResp> {
 	match state.sites.create(req).await {
 		Ok(row) => Ok(Json(row.into())),
+		Err(SiteServiceError::InvalidGoogleTagId(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid Google Tag ID format",
+		)),
 		Err(SiteServiceError::DomainExists(_)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
 			"Site domain already exists",
@@ -54,6 +58,10 @@ pub async fn update_site(
 ) -> Result<Json<SiteDetails>, ErrorResp> {
 	match state.sites.update(uuid, req).await {
 		Ok(row) => Ok(Json(row.into())),
+		Err(SiteServiceError::InvalidGoogleTagId(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid Google Tag ID format",
+		)),
 		Err(SiteServiceError::SiteNotFound(_)) => Err(ErrorResp::new_static(
 			StatusCode::NOT_FOUND,
 			"Site not found",

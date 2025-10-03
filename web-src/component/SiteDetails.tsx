@@ -10,6 +10,7 @@ import {DateTimeView} from "./DateTimeView.tsx";
 interface SiteDetailsFormData {
 	domain: string;
 	fallbackLang: string;
+	googleTagId: string;
 }
 
 export const SiteDetails: React.FC = () => {
@@ -47,7 +48,8 @@ export const SiteDetails: React.FC = () => {
 	useEffect(() => {
 		reset({
 			domain: site?.domain ?? "",
-			fallbackLang: site?.fallback_lang ?? ""
+			fallbackLang: site?.fallback_lang ?? "",
+			googleTagId: site?.google_tag_id ?? ""
 		});
 	}, [site]);
 
@@ -73,13 +75,15 @@ export const SiteDetails: React.FC = () => {
 									path: {uuid: siteUuid},
 									body: {
 										domain: data.domain,
-										fallback_lang: data.fallbackLang
+										fallback_lang: data.fallbackLang,
+										google_tag_id: data.googleTagId
 									}
 								})
 							: await api.createSite({
 									body: {
 										domain: data.domain,
-										fallback_lang: data.fallbackLang
+										fallback_lang: data.fallbackLang,
+										google_tag_id: data.googleTagId
 									}
 								});
 					if (res.error) {
@@ -138,6 +142,10 @@ export const SiteDetails: React.FC = () => {
 				<fieldset>
 					<label htmlFor="site-fallback-lang">Fallback language</label>
 					<input id="site-fallback-lang" type="text" disabled={loading} {...register("fallbackLang")} />
+				</fieldset>
+				<fieldset>
+					<label htmlFor="site-google-tag-id">Google Tag ID</label>
+					<input id="site-google-tag-id" type="text" disabled={loading} {...register("googleTagId")} />
 				</fieldset>
 				<div className="grid">
 					<button type="submit" disabled={loading} aria-busy={loading}>
