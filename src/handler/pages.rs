@@ -130,6 +130,10 @@ pub async fn create_page(
 			StatusCode::BAD_REQUEST,
 			"Invalid page path",
 		)),
+		Err(PageServiceError::InvalidLang(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid page lang",
+		)),
 		Err(err) => Err(err.into()),
 	}
 }
@@ -187,6 +191,10 @@ pub async fn update_page(
 		Err(PageServiceError::InvalidPath(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
 			"Invalid page path",
+		)),
+		Err(PageServiceError::InvalidLang(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid page lang",
 		)),
 		Err(err) => Err(err.into()),
 	}

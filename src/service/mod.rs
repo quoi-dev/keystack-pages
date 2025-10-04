@@ -33,9 +33,9 @@ impl AppState {
 		let client = reqwest::Client::new();
 		let auth = AuthService::new(config.clone(), client.clone());
 		let templates = TemplateService::new();
-		let sites = SiteService::new(pool.clone());
 		let files = FileService::new(config.clone(), pool.clone());
 		let pages = PageService::new(pool.clone(), files.clone());
+		let sites = SiteService::new(pool.clone(), pages.clone());
 
 		Arc::new(AppState {
 			config,

@@ -9,6 +9,7 @@ use crate::model::{
 use crate::repository::{
 	delete_site, find_all_sites, find_site_by_uuid, insert_site, update_site, SiteRepositoryError,
 };
+use super::{PageService, PageServiceError};
 
 #[derive(Debug, Error)]
 pub enum SiteServiceError {
@@ -23,6 +24,9 @@ pub enum SiteServiceError {
 
 	#[error("Invalid Google Tag Id: {0}")]
 	InvalidGoogleTagId(String),
+
+	#[error("Invalid fallback lang: {0}")]
+	InvalidFallbackLang(String),
 }
 
 impl From<SiteRepositoryError> for SiteServiceError {
@@ -38,16 +42,18 @@ impl From<SiteRepositoryError> for SiteServiceError {
 pub struct SiteService {
 	pool: PgPool,
 	google_tag_id_pattern: Regex,
+	pages: Arc<PageService>,
 }
 
 impl SiteService {
-	pub fn new(pool: PgPool) -> Arc<Self> {
+	pub fn new(pool: PgPool, pages: Arc<PageService>) -> Arc<Self> {
 		let google_tag_id_pattern =
 			Regex::new("^G-[A-Z0-9]+$").expect("Unable to compile Google Tag ID pattern");
 
 		Arc::new(Self {
 			pool,
 			google_tag_id_pattern,
+			pages,
 		})
 	}
 
@@ -76,13 +82,27 @@ impl SiteService {
 		Ok(Some(id))
 	}
 
+	fn normalize_fallback_lang<'a>(
+		&self,
+		lang: Option<&'a str>,
+	) -> Result<Option<&'a str>, SiteServiceError> {
+		match self.pages.normalize_lang(lang) {
+			Ok(lang) => Ok(lang),
+			Err(PageServiceError::InvalidLang(lang)) => {
+				Err(SiteServiceError::InvalidFallbackLang(lang))
+			}
+			Err(_) => unreachable!(),
+		}
+	}
+
 	pub async fn create(&self, req: SiteCreateReq) -> Result<SiteDetailsRow, SiteServiceError> {
 		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
+		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
 				domain: req.domain.trim(),
-				fallback_lang: req.fallback_lang.as_deref().map(str::trim),
+				fallback_lang,
 				google_tag_id,
 			},
 		)
@@ -96,16 +116,13 @@ impl SiteService {
 		req: SiteUpdateReq,
 	) -> Result<SiteDetailsRow, SiteServiceError> {
 		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
+		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
 		let row = update_site(
 			&self.pool,
 			uuid,
 			SiteUpdateParams {
 				domain: req.domain.trim(),
-				fallback_lang: req
-					.fallback_lang
-					.as_deref()
-					.map(str::trim)
-					.filter(|s| !s.is_empty()),
+				fallback_lang,
 				google_tag_id,
 			},
 		)

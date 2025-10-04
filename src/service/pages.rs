@@ -1,4 +1,5 @@
 use std::sync::Arc;
+use regex::Regex;
 use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
@@ -38,6 +39,9 @@ pub enum PageServiceError {
 
 	#[error("Invalid page path: {0}")]
 	InvalidPath(String),
+
+	#[error("Invalid lang: {0}")]
+	InvalidLang(String),
 }
 
 impl From<PageRepositoryError> for PageServiceError {
@@ -61,11 +65,33 @@ impl From<PageRepositoryError> for PageServiceError {
 pub struct PageService {
 	pool: PgPool,
 	files: Arc<FileService>,
+	lang_pattern: Regex,
 }
 
 impl PageService {
 	pub fn new(pool: PgPool, files: Arc<FileService>) -> Arc<Self> {
-		Arc::new(Self { pool, files })
+		let lang_pattern = Regex::new("^[^/]+$").expect("Unable to compile page lang pattern");
+
+		Arc::new(Self {
+			pool,
+			files,
+			lang_pattern,
+		})
+	}
+
+	pub(crate) fn normalize_lang<'a>(
+		&self,
+		lang: Option<&'a str>,
+	) -> Result<Option<&'a str>, PageServiceError> {
+		let Some(lang) = lang else { return Ok(None) };
+		let lang = lang.trim();
+		if lang.is_empty() {
+			return Ok(None);
+		}
+		if !self.lang_pattern.is_match(lang) {
+			return Err(PageServiceError::InvalidLang(lang.into()));
+		}
+		Ok(Some(lang))
 	}
 
 	pub async fn find_all_by_site_uuid(
@@ -112,13 +138,14 @@ impl PageService {
 		if !path.starts_with('/') {
 			return Err(PageServiceError::InvalidPath(path.into()));
 		}
+		let lang = self.normalize_lang(req.lang.as_deref())?;
 		let mut tx = self.pool.begin().await?;
 		let row = insert_page(
 			&mut *tx,
 			PageInsertParams {
 				site_uuid: req.site_uuid,
 				path,
-				lang: req.lang.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+				lang,
 				title: req.title.trim(),
 				text: req.text.trim(),
 				published: req.published,
@@ -144,6 +171,7 @@ impl PageService {
 		if !path.starts_with('/') {
 			return Err(PageServiceError::InvalidPath(path.into()));
 		}
+		let lang = self.normalize_lang(req.lang.as_deref())?;
 		let mut tx = self.pool.begin().await?;
 		let row = update_page(
 			&mut *tx,
@@ -151,7 +179,7 @@ impl PageService {
 			PageUpdateParams {
 				site_uuid: req.site_uuid,
 				path,
-				lang: req.lang.as_deref().map(str::trim).filter(|s| !s.is_empty()),
+				lang,
 				title: req.title.trim(),
 				text: req.text.trim(),
 			},

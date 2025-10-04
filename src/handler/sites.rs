@@ -42,6 +42,10 @@ pub async fn create_site(
 			StatusCode::BAD_REQUEST,
 			"Invalid Google Tag ID format",
 		)),
+		Err(SiteServiceError::InvalidFallbackLang(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid fallback lang",
+		)),
 		Err(SiteServiceError::DomainExists(_)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
 			"Site domain already exists",
@@ -61,6 +65,10 @@ pub async fn update_site(
 		Err(SiteServiceError::InvalidGoogleTagId(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
 			"Invalid Google Tag ID format",
+		)),
+		Err(SiteServiceError::InvalidFallbackLang(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid fallback lang",
 		)),
 		Err(SiteServiceError::SiteNotFound(_)) => Err(ErrorResp::new_static(
 			StatusCode::NOT_FOUND,
