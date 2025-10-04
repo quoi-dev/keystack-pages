@@ -433,6 +433,19 @@ impl FileService {
 			.collect()
 	}
 
+	pub fn extract_file_uuid(&self, url: &str) -> Option<Uuid> {
+		let Some(cap) = self.upload_url_pattern.captures(url) else {
+			return None;
+		};
+		if !url.starts_with(&cap[0]) {
+			return None;
+		}
+		let Some((uuid, _)) = self.decode_upload_filename(&cap[1]) else {
+			return None;
+		};
+		Some(uuid)
+	}
+
 	pub async fn delete_unused_files(&self) -> Result<(), FileServiceError> {
 		loop {
 			let rows = find_unused_files(&self.pool, Duration::days(1), 1024).await?;
@@ -467,3 +480,7 @@ impl FileService {
 		});
 	}
 }
+
+#[cfg(test)]
+#[path = "files_tests.rs"]
+mod tests;

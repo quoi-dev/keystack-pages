@@ -121,8 +121,7 @@ impl SiteService {
 			.as_deref()
 			.map(str::trim)
 			.filter(|s| !s.is_empty());
-		let favicon_file_uuid =
-			favicon_url.and_then(|s| self.files.extract_file_uuids(s).iter().copied().next());
+		let favicon_file_uuid = favicon_url.and_then(|s| self.files.extract_file_uuid(s));
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
@@ -155,8 +154,7 @@ impl SiteService {
 			.as_deref()
 			.map(str::trim)
 			.filter(|s| !s.is_empty());
-		let favicon_file_uuid =
-			favicon_url.and_then(|s| self.files.extract_file_uuids(s).iter().copied().next());
+		let favicon_file_uuid = favicon_url.and_then(|s| self.files.extract_file_uuid(s));
 		let row = update_site(
 			&self.pool,
 			uuid,
