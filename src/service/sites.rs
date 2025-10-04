@@ -22,6 +22,9 @@ pub enum SiteServiceError {
 	#[error("Site with domain={0:?} already exists")]
 	DomainExists(String),
 
+	#[error("Invalid domain: {0}")]
+	InvalidDomain(String),
+
 	#[error("Invalid Google Tag Id: {0}")]
 	InvalidGoogleTagId(String),
 
@@ -67,6 +70,14 @@ impl SiteService {
 		row.ok_or(SiteServiceError::SiteNotFound(uuid))
 	}
 
+	fn normalize_domain<'a>(&self, domain: &'a str) -> Result<&'a str, SiteServiceError> {
+		let domain = domain.trim();
+		if domain.is_empty() {
+			return Err(SiteServiceError::InvalidDomain(domain.into()));
+		}
+		Ok(domain)
+	}
+
 	fn normalize_fallback_lang<'a>(
 		&self,
 		lang: Option<&'a str>,
@@ -96,12 +107,13 @@ impl SiteService {
 	}
 
 	pub async fn create(&self, req: SiteCreateReq) -> Result<SiteDetailsRow, SiteServiceError> {
+		let domain = self.normalize_domain(&req.domain)?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
 		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
-				domain: req.domain.trim(),
+				domain,
 				fallback_lang,
 				google_tag_id,
 			},
@@ -115,13 +127,14 @@ impl SiteService {
 		uuid: Uuid,
 		req: SiteUpdateReq,
 	) -> Result<SiteDetailsRow, SiteServiceError> {
+		let domain = self.normalize_domain(&req.domain)?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
 		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let row = update_site(
 			&self.pool,
 			uuid,
 			SiteUpdateParams {
-				domain: req.domain.trim(),
+				domain,
 				fallback_lang,
 				google_tag_id,
 			},

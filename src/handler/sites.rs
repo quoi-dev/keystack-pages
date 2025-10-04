@@ -38,6 +38,10 @@ pub async fn create_site(
 ) -> Result<Json<SiteDetails>, ErrorResp> {
 	match state.sites.create(req).await {
 		Ok(row) => Ok(Json(row.into())),
+		Err(SiteServiceError::InvalidDomain(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid domain",
+		)),
 		Err(SiteServiceError::InvalidGoogleTagId(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
 			"Invalid Google Tag ID format",
@@ -62,6 +66,10 @@ pub async fn update_site(
 ) -> Result<Json<SiteDetails>, ErrorResp> {
 	match state.sites.update(uuid, req).await {
 		Ok(row) => Ok(Json(row.into())),
+		Err(SiteServiceError::InvalidDomain(_)) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid domain",
+		)),
 		Err(SiteServiceError::InvalidGoogleTagId(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
 			"Invalid Google Tag ID format",
