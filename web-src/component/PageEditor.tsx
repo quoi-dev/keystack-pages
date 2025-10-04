@@ -38,7 +38,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				},
 				filesVariableName: () => "file",
 				isSuccess: (res: any) => res.url !== undefined,
-				getMessage: (res: any) => (res.error !== undefined ? res.error.message : undefined),
+				getMessage: (res: any) => (res.error !== undefined ? res.error : undefined),
 				process: (res: any) => ({
 					messages: res.error !== undefined ? [res.error] : undefined,
 					files: res.url !== undefined ? [res.url] : [],
