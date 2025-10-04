@@ -2,6 +2,9 @@
 <html lang="{{#if lang}}{{lang}}{{else}}{{#if fallback_lang}}{{fallback_lang}}{{else}}en{{/if}}{{/if}}">
 <head>
 	<title>{{title}}</title>
+	{{#if privacy_policy_url}}{{#if google_tag_id}}
+	<meta name="privacy-policy-url" content="{{privacy_policy_url}}">
+	{{/if}}{{/if}}
 </head>
 <body>
 	{{#if google_tag_id}}
@@ -10,9 +13,18 @@
 	<script>
 		window.dataLayer = window.dataLayer || [];
 		function gtag(){dataLayer.push(arguments);}
-		gtag('js', new Date());
+		gtag("js", new Date());
 		
-		gtag('config', '{{google_tag_id}}');
+		{{#if privacy_policy_url}}
+		gtag("consent", "default", {
+			"ad_user_data": "denied",
+			"ad_personalization": "denied",
+			"ad_storage": "denied",
+			"analytics_storage": "denied",
+			"wait_for_update": 500,
+		});
+		{{/if}}
+		gtag("config", "{{google_tag_id}}");
 	</script>
 
 	{{/if}}

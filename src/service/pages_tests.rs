@@ -13,6 +13,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			domain: domain,
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -76,6 +77,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			domain: domain,
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();

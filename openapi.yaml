@@ -565,6 +565,7 @@ components:
         domain: { type: string }
         fallback_lang: { type: string }
         google_tag_id: { type: string }
+        privacy_policy_url: { type: string }
         created_at: { type: string }
       required: [ uuid, domain, created_at ]
 
@@ -574,6 +575,7 @@ components:
         domain: { type: string }
         fallback_lang: { type: string }
         google_tag_id: { type: string }
+        privacy_policy_url: { type: string }
       required: [domain]
     
     SiteUpdateReq:
@@ -582,6 +584,7 @@ components:
         domain: { type: string }
         fallback_lang: { type: string }
         google_tag_id: { type: string }
+        privacy_policy_url: { type: string }
       required: [ domain ]
 
     Page:

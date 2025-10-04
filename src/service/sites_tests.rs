@@ -14,6 +14,7 @@ async fn creating_site_with_existing_domain_returns_error() {
 			domain: domain.clone(),
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -24,6 +25,7 @@ async fn creating_site_with_existing_domain_returns_error() {
 			domain: domain.clone(),
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await;
 
@@ -40,6 +42,7 @@ async fn creating_site_with_empty_domain_returns_error() {
 			domain: "  	  ".into(),
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await;
 
@@ -61,6 +64,7 @@ async fn creating_site_normalizes_domain() {
 			domain: format!("  {}  ", domain),
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -80,6 +84,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 			domain: domain_one.clone(),
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -90,6 +95,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 			domain: domain_two,
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -102,6 +108,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 				domain: site_one.domain.clone(),
 				fallback_lang: None,
 				google_tag_id: None,
+				privacy_policy_url: None,
 			},
 		)
 		.await;
@@ -123,6 +130,7 @@ async fn updating_site_with_empty_domain_returns_error() {
 			domain,
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -135,6 +143,7 @@ async fn updating_site_with_empty_domain_returns_error() {
 				domain: " 	 ".into(),
 				fallback_lang: None,
 				google_tag_id: None,
+				privacy_policy_url: None,
 			},
 		)
 		.await;
@@ -156,6 +165,7 @@ async fn updating_site_normalizes_domain() {
 			domain,
 			fallback_lang: None,
 			google_tag_id: None,
+			privacy_policy_url: None,
 		})
 		.await
 		.unwrap();
@@ -171,6 +181,7 @@ async fn updating_site_normalizes_domain() {
 				domain: format!("  {}  ", updated_domain),
 				fallback_lang: None,
 				google_tag_id: None,
+				privacy_policy_url: None,
 			},
 		)
 		.await

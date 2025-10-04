@@ -11,6 +11,7 @@ interface SiteDetailsFormData {
 	domain: string;
 	fallbackLang: string;
 	googleTagId: string;
+	privacyPolicyUrl: string;
 }
 
 export const SiteDetails: React.FC = () => {
@@ -49,7 +50,8 @@ export const SiteDetails: React.FC = () => {
 		reset({
 			domain: site?.domain ?? "",
 			fallbackLang: site?.fallback_lang ?? "",
-			googleTagId: site?.google_tag_id ?? ""
+			googleTagId: site?.google_tag_id ?? "",
+			privacyPolicyUrl: site?.privacy_policy_url ?? ""
 		});
 	}, [site]);
 
@@ -76,14 +78,16 @@ export const SiteDetails: React.FC = () => {
 									body: {
 										domain: data.domain,
 										fallback_lang: data.fallbackLang,
-										google_tag_id: data.googleTagId
+										google_tag_id: data.googleTagId,
+										privacy_policy_url: data.privacyPolicyUrl
 									}
 								})
 							: await api.createSite({
 									body: {
 										domain: data.domain,
 										fallback_lang: data.fallbackLang,
-										google_tag_id: data.googleTagId
+										google_tag_id: data.googleTagId,
+										privacy_policy_url: data.privacyPolicyUrl
 									}
 								});
 					if (res.error) {
@@ -147,6 +151,18 @@ export const SiteDetails: React.FC = () => {
 					<fieldset>
 						<label htmlFor="site-google-tag-id">Google Tag ID</label>
 						<input id="site-google-tag-id" type="text" disabled={loading} {...register("googleTagId")} />
+					</fieldset>
+				</div>
+				<div className="grid">
+					<fieldset>
+						<label htmlFor="site-privacy-policy-url">Privacy policy URL</label>
+						<input
+							id="site-privacy-policy-url"
+							type="text"
+							disabled={loading}
+							{...register("privacyPolicyUrl")}
+						/>
+						<small>Recommended if you've specified Google Tag ID. Can be a relative path.</small>
 					</fieldset>
 				</div>
 				<div className="grid">

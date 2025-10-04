@@ -116,6 +116,11 @@ impl SiteService {
 				domain: &domain,
 				fallback_lang,
 				google_tag_id,
+				privacy_policy_url: req
+					.privacy_policy_url
+					.as_deref()
+					.map(str::trim)
+					.filter(|s| !s.is_empty()),
 			},
 		)
 		.await?;
@@ -137,6 +142,11 @@ impl SiteService {
 				domain: &domain,
 				fallback_lang,
 				google_tag_id,
+				privacy_policy_url: req
+					.privacy_policy_url
+					.as_deref()
+					.map(str::trim)
+					.filter(|s| !s.is_empty()),
 			},
 		)
 		.await?;

@@ -16,6 +16,7 @@ pub struct SiteDetailsRow {
 	pub domain: String,
 	pub fallback_lang: Option<String>,
 	pub google_tag_id: Option<String>,
+	pub privacy_policy_url: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -34,6 +35,8 @@ pub struct SiteDetails {
 	pub fallback_lang: Option<String>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub google_tag_id: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub privacy_policy_url: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -42,6 +45,7 @@ pub struct SiteCreateReq {
 	pub domain: String,
 	pub fallback_lang: Option<String>,
 	pub google_tag_id: Option<String>,
+	pub privacy_policy_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -49,6 +53,7 @@ pub struct SiteUpdateReq {
 	pub domain: String,
 	pub fallback_lang: Option<String>,
 	pub google_tag_id: Option<String>,
+	pub privacy_policy_url: Option<String>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -56,6 +61,7 @@ pub struct SiteInsertParams<'a> {
 	pub domain: &'a str,
 	pub fallback_lang: Option<&'a str>,
 	pub google_tag_id: Option<&'a str>,
+	pub privacy_policy_url: Option<&'a str>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -63,6 +69,7 @@ pub struct SiteUpdateParams<'a> {
 	pub domain: &'a str,
 	pub fallback_lang: Option<&'a str>,
 	pub google_tag_id: Option<&'a str>,
+	pub privacy_policy_url: Option<&'a str>,
 }
 
 impl From<SiteRow> for Site {
@@ -82,6 +89,7 @@ impl From<SiteDetailsRow> for SiteDetails {
 			domain: row.domain,
 			fallback_lang: row.fallback_lang,
 			google_tag_id: row.google_tag_id,
+			privacy_policy_url: row.privacy_policy_url,
 			created_at: row.created_at,
 		}
 	}

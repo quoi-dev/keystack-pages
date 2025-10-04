@@ -30,7 +30,9 @@ pub async fn find_site_by_uuid<'a, E: PgExecutor<'a>>(
 	uuid: Uuid,
 ) -> Result<Option<SiteDetailsRow>, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
-		"SELECT uuid, domain, fallback_lang, google_tag_id, created_at FROM sites WHERE uuid = $1",
+		"SELECT uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, created_at \
+		FROM sites \
+		WHERE uuid = $1",
 	)
 	.bind(uuid)
 	.fetch_optional(executor)
@@ -43,13 +45,14 @@ pub async fn insert_site<'a, E: PgExecutor<'a>>(
 	params: SiteInsertParams<'_>,
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
-		"INSERT INTO sites (domain, fallback_lang, google_tag_id) \
-		VALUES ($1, $2, $3) \
-		RETURNING uuid, domain, fallback_lang, google_tag_id, created_at",
+		"INSERT INTO sites (domain, fallback_lang, google_tag_id, privacy_policy_url) \
+		VALUES ($1, $2, $3, $4) \
+		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, created_at",
 	)
 	.bind(params.domain)
 	.bind(params.fallback_lang)
 	.bind(params.google_tag_id)
+	.bind(params.privacy_policy_url)
 	.fetch_one(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
@@ -66,14 +69,15 @@ pub async fn update_site<'a, E: PgExecutor<'a>>(
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
 		"UPDATE sites \
-		SET domain = $2, fallback_lang = $3, google_tag_id = $4 \
+		SET domain = $2, fallback_lang = $3, google_tag_id = $4, privacy_policy_url = $5 \
 		WHERE uuid = $1 \
-		RETURNING uuid, domain, fallback_lang, google_tag_id, created_at",
+		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, created_at",
 	)
 	.bind(uuid)
 	.bind(params.domain)
 	.bind(params.fallback_lang)
 	.bind(params.google_tag_id)
+	.bind(params.privacy_policy_url)
 	.fetch_optional(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {

@@ -32,6 +32,8 @@ pub struct PageDetailsRow {
 	pub available_langs: Vec<Option<String>>,
 	#[sqlx(default)]
 	pub google_tag_id: Option<String>,
+	#[sqlx(default)]
+	pub privacy_policy_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -67,6 +69,8 @@ pub struct PageDetails {
 	pub available_langs: Vec<Option<String>>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub google_tag_id: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub privacy_policy_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -138,6 +142,7 @@ impl From<PageDetailsRow> for PageDetails {
 			fallback_lang: row.fallback_lang,
 			available_langs: row.available_langs,
 			google_tag_id: row.google_tag_id,
+			privacy_policy_url: row.privacy_policy_url,
 		}
 	}
 }

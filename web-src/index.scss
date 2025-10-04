@@ -58,3 +58,25 @@ dialog > article > footer > button {
 	padding: var(--pico-spacing);
 	margin-bottom: var(--pico-spacing);
 }
+
+.privacy-banner {
+	position: fixed;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	padding: 1rem;
+	background-color: rgba(0, 0, 0, 75%);
+	color: white;
+	display: flex;
+	gap: 1rem;
+	align-items: center;
+	justify-content: space-between;
+	
+	a {
+		color: white;
+		
+		&:hover {
+			color: white;
+		}
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"en": {
+		"privacy_msg": "This site uses cookies (<a href=\"%s\" target=\"_blank\">privacy policy</a>).",
+		"ok": "OK"
+	},
+	"ru": {
+		"privacy_msg": "Этот сайт использует файлы cookie (<a href=\"%s\" target=\"_blank\">политика конфиденциальности</a>).",
+		"ok": "ОК"
+	},
+	"fr": {
+		"privacy_msg": "Ce site utilise des cookies (<a href=\"%s\" target=\"_blank\">politique de confidentialité</a>).",
+		"ok": "OK"
+	},
+	"de": {
+		"privacy_msg": "Diese Website verwendet Cookies (<a href=\"%s\" target=\"_blank\">Datenschutzerklärung</a>).",
+		"ok": "OK"
+	},
+	"it": {
+		"privacy_msg": "Questo sito utilizza i cookie (<a href=\"%s\" target=\"_blank\">informativa sulla privacy</a>).",
+		"ok": "OK"
+	},
+	"es": {
+		"privacy_msg": "Este sitio utiliza cookies (<a href=\"%s\" target=\"_blank\">política de privacidad</a>).",
+		"ok": "Aceptar"
+	},
+	"pt": {
+		"privacy_msg": "Este site utiliza cookies (<a href=\"%s\" target=\"_blank\">política de privacidade</a>).",
+		"ok": "Aceitar"
+	}
+}
