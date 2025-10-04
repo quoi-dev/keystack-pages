@@ -7,7 +7,7 @@ import {SiteListRow} from "./SiteListRow.tsx";
 export const SiteList: React.FC = () => {
 	const navigate = useNavigate();
 	const [error, setError] = useState<string | null>(null);
-	const [sites, setSites] = useState<api.SiteDetails[] | null>(null);
+	const [sites, setSites] = useState<api.Site[] | null>(null);
 	const [refreshCount, setRefreshCount] = useState(0);
 
 	useEffect(() => {

@@ -5,7 +5,7 @@ import {ErrorAlert} from "./ErrorAlert.tsx";
 
 export const Dashboard: React.FC = () => {
 	const navigate = useNavigate();
-	const [sites, setSites] = useState<api.SiteDetails[] | null>(null);
+	const [sites, setSites] = useState<api.Site[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
 	useEffect(() => {
