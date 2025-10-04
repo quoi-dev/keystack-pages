@@ -65,18 +65,29 @@ impl From<PageRepositoryError> for PageServiceError {
 pub struct PageService {
 	pool: PgPool,
 	files: Arc<FileService>,
+	path_pattern: Regex,
 	lang_pattern: Regex,
 }
 
 impl PageService {
 	pub fn new(pool: PgPool, files: Arc<FileService>) -> Arc<Self> {
+		let path_pattern = Regex::new("^/.*$").expect("Unable to compile page path pattern");
 		let lang_pattern = Regex::new("^[^/]+$").expect("Unable to compile page language pattern");
 
 		Arc::new(Self {
 			pool,
 			files,
+			path_pattern,
 			lang_pattern,
 		})
+	}
+
+	pub fn normalize_path<'a>(&self, path: &'a str) -> Result<&'a str, PageServiceError> {
+		let path = path.trim();
+		if !self.path_pattern.is_match(path) {
+			return Err(PageServiceError::InvalidPath(path.into()));
+		}
+		Ok(path)
 	}
 
 	pub fn normalize_lang<'a>(
@@ -134,10 +145,7 @@ impl PageService {
 	}
 
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
-		let path = req.path.trim();
-		if !path.starts_with('/') {
-			return Err(PageServiceError::InvalidPath(path.into()));
-		}
+		let path = self.normalize_path(&req.path)?;
 		let lang = self.normalize_lang(req.lang.as_deref())?;
 		let mut tx = self.pool.begin().await?;
 		let row = insert_page(
@@ -167,10 +175,7 @@ impl PageService {
 		uuid: Uuid,
 		req: PageUpdateReq,
 	) -> Result<PageDetailsRow, PageServiceError> {
-		let path = req.path.trim();
-		if !path.starts_with('/') {
-			return Err(PageServiceError::InvalidPath(path.into()));
-		}
+		let path = self.normalize_path(&req.path)?;
 		let lang = self.normalize_lang(req.lang.as_deref())?;
 		let mut tx = self.pool.begin().await?;
 		let row = update_page(

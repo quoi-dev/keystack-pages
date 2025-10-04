@@ -67,6 +67,19 @@ impl SiteService {
 		row.ok_or(SiteServiceError::SiteNotFound(uuid))
 	}
 
+	fn normalize_fallback_lang<'a>(
+		&self,
+		lang: Option<&'a str>,
+	) -> Result<Option<&'a str>, SiteServiceError> {
+		match self.pages.normalize_lang(lang) {
+			Ok(lang) => Ok(lang),
+			Err(PageServiceError::InvalidLang(lang)) => {
+				Err(SiteServiceError::InvalidFallbackLang(lang))
+			}
+			Err(_) => unreachable!(),
+		}
+	}
+
 	fn normalize_google_tag_id<'a>(
 		&self,
 		id: Option<&'a str>,
@@ -82,22 +95,9 @@ impl SiteService {
 		Ok(Some(id))
 	}
 
-	fn normalize_fallback_lang<'a>(
-		&self,
-		lang: Option<&'a str>,
-	) -> Result<Option<&'a str>, SiteServiceError> {
-		match self.pages.normalize_lang(lang) {
-			Ok(lang) => Ok(lang),
-			Err(PageServiceError::InvalidLang(lang)) => {
-				Err(SiteServiceError::InvalidFallbackLang(lang))
-			}
-			Err(_) => unreachable!(),
-		}
-	}
-
 	pub async fn create(&self, req: SiteCreateReq) -> Result<SiteDetailsRow, SiteServiceError> {
-		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
+		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
@@ -115,8 +115,8 @@ impl SiteService {
 		uuid: Uuid,
 		req: SiteUpdateReq,
 	) -> Result<SiteDetailsRow, SiteServiceError> {
-		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
+		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
 		let row = update_site(
 			&self.pool,
 			uuid,
