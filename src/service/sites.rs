@@ -25,7 +25,7 @@ pub enum SiteServiceError {
 	#[error("Invalid Google Tag Id: {0}")]
 	InvalidGoogleTagId(String),
 
-	#[error("Invalid fallback lang: {0}")]
+	#[error("Invalid site fallback language: {0}")]
 	InvalidFallbackLang(String),
 }
 
@@ -41,8 +41,8 @@ impl From<SiteRepositoryError> for SiteServiceError {
 
 pub struct SiteService {
 	pool: PgPool,
-	google_tag_id_pattern: Regex,
 	pages: Arc<PageService>,
+	google_tag_id_pattern: Regex,
 }
 
 impl SiteService {
@@ -52,8 +52,8 @@ impl SiteService {
 
 		Arc::new(Self {
 			pool,
-			google_tag_id_pattern,
 			pages,
+			google_tag_id_pattern,
 		})
 	}
 

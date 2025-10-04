@@ -31,16 +31,16 @@ pub enum PageServiceError {
 	#[error("Site with uuid={0} not found")]
 	SiteNotFound(Uuid),
 
-	#[error("Page with site_uuid={0}, path={1:?} and lang {2:?} already exists")]
+	#[error("Page with site_uuid={0}, path={1:?} and page language {2:?} already exists")]
 	PathExists(Uuid, String, Option<String>),
 
-	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
+	#[error("Page with domain {0:?}, path {1:?} and page language {2:?} not found")]
 	SitePathNotFound(String, String, Option<String>),
 
 	#[error("Invalid page path: {0}")]
 	InvalidPath(String),
 
-	#[error("Invalid lang: {0}")]
+	#[error("Invalid page language: {0}")]
 	InvalidLang(String),
 }
 
@@ -70,7 +70,7 @@ pub struct PageService {
 
 impl PageService {
 	pub fn new(pool: PgPool, files: Arc<FileService>) -> Arc<Self> {
-		let lang_pattern = Regex::new("^[^/]+$").expect("Unable to compile page lang pattern");
+		let lang_pattern = Regex::new("^[^/]+$").expect("Unable to compile page language pattern");
 
 		Arc::new(Self {
 			pool,

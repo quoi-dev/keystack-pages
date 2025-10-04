@@ -44,7 +44,7 @@ pub async fn create_site(
 		)),
 		Err(SiteServiceError::InvalidFallbackLang(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
-			"Invalid fallback lang",
+			"Invalid site fallback language",
 		)),
 		Err(SiteServiceError::DomainExists(_)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
@@ -68,7 +68,7 @@ pub async fn update_site(
 		)),
 		Err(SiteServiceError::InvalidFallbackLang(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
-			"Invalid fallback lang",
+			"Invalid site fallback language",
 		)),
 		Err(SiteServiceError::SiteNotFound(_)) => Err(ErrorResp::new_static(
 			StatusCode::NOT_FOUND,

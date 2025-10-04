@@ -132,7 +132,7 @@ pub async fn create_page(
 		)),
 		Err(PageServiceError::InvalidLang(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
-			"Invalid page lang",
+			"Invalid page language",
 		)),
 		Err(err) => Err(err.into()),
 	}
@@ -194,7 +194,7 @@ pub async fn update_page(
 		)),
 		Err(PageServiceError::InvalidLang(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
-			"Invalid page lang",
+			"Invalid page language",
 		)),
 		Err(err) => Err(err.into()),
 	}
