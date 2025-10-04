@@ -50,9 +50,10 @@ async fn creating_site_with_empty_domain_returns_error() {
 }
 
 #[tokio::test]
-async fn creating_site_trims_domain() {
+async fn creating_site_normalizes_domain() {
 	let state = AppState::new_test().await;
-	let domain = format!("{}.example.com", Uuid::now_v7());
+	let domain = format!("{}.Example.COM", Uuid::now_v7());
+	let expected_domain = domain.to_ascii_lowercase();
 
 	let site = state
 		.sites
@@ -64,7 +65,7 @@ async fn creating_site_trims_domain() {
 		.await
 		.unwrap();
 
-	assert_eq!(site.domain, domain);
+	assert_eq!(site.domain, expected_domain);
 }
 
 #[tokio::test]
@@ -145,7 +146,7 @@ async fn updating_site_with_empty_domain_returns_error() {
 }
 
 #[tokio::test]
-async fn updating_site_trims_domain() {
+async fn updating_site_normalizes_domain() {
 	let state = AppState::new_test().await;
 	let domain = format!("{}.example.com", Uuid::now_v7());
 
@@ -159,7 +160,8 @@ async fn updating_site_trims_domain() {
 		.await
 		.unwrap();
 
-	let updated_domain = format!("{}.example.com", Uuid::now_v7());
+	let updated_domain = format!("{}.Example.COM", Uuid::now_v7());
+	let expected_domain = updated_domain.to_ascii_lowercase();
 
 	let site = state
 		.sites
@@ -174,5 +176,5 @@ async fn updating_site_trims_domain() {
 		.await
 		.unwrap();
 
-	assert_eq!(site.domain, updated_domain);
+	assert_eq!(site.domain, expected_domain);
 }

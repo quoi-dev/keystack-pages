@@ -70,12 +70,12 @@ impl SiteService {
 		row.ok_or(SiteServiceError::SiteNotFound(uuid))
 	}
 
-	fn normalize_domain<'a>(&self, domain: &'a str) -> Result<&'a str, SiteServiceError> {
+	fn normalize_domain(&self, domain: &str) -> Result<String, SiteServiceError> {
 		let domain = domain.trim();
 		if domain.is_empty() {
 			return Err(SiteServiceError::InvalidDomain(domain.into()));
 		}
-		Ok(domain)
+		Ok(domain.to_ascii_lowercase())
 	}
 
 	fn normalize_fallback_lang<'a>(
@@ -113,7 +113,7 @@ impl SiteService {
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
-				domain,
+				domain: &domain,
 				fallback_lang,
 				google_tag_id,
 			},
@@ -134,7 +134,7 @@ impl SiteService {
 			&self.pool,
 			uuid,
 			SiteUpdateParams {
-				domain,
+				domain: &domain,
 				fallback_lang,
 				google_tag_id,
 			},
