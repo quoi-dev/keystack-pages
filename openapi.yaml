@@ -91,6 +91,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SiteDetails" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
         401:
           description: Unauthorized
           content:
@@ -163,6 +168,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/SiteDetails" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
         401:
           description: Unauthorized
           content:
@@ -350,6 +360,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/PageDetails" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
         401:
           description: Unauthorized
           content:
@@ -483,6 +498,11 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/UploadResp" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
         401:
           description: Unauthorized
           content:
