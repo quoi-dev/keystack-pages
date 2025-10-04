@@ -1,4 +1,4 @@
-use axum::extract::{Multipart, Path, State};
+use axum::extract::{multipart::MultipartError, Multipart, Path, State};
 use axum::http::StatusCode;
 use axum::Json;
 use std::sync::Arc;
@@ -12,7 +12,24 @@ pub async fn upload_file(
 	Auth(_): Auth,
 	mut multipart: Multipart,
 ) -> Result<Json<UploadResp>, ErrorResp> {
-	while let Some(field) = multipart.next_field().await? {
+	loop {
+		let field = match multipart.next_field().await {
+			Ok(Some(field)) => field,
+			Ok(None) => break,
+			Err(err) => {
+				let status = err.status();
+				return Err(match status {
+					StatusCode::PAYLOAD_TOO_LARGE => ErrorResp::new_static(
+						StatusCode::PAYLOAD_TOO_LARGE,
+						"Uploaded file too large",
+					),
+					StatusCode::BAD_REQUEST => {
+						ErrorResp::new_static(StatusCode::BAD_REQUEST, "Invalid multipart payload")
+					}
+					_ => err.into(),
+				});
+			}
+		};
 		if field.name() == Some("file") {
 			let res = state.files.upload(field).await?;
 			return Ok(Json(res));
