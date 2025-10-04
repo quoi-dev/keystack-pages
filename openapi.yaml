@@ -555,6 +555,7 @@ components:
       properties:
         uuid: { type: string }
         domain: { type: string }
+        favicon_url: { type: string }
         created_at: { type: string }
       required: [uuid, domain, created_at]
     
@@ -566,6 +567,7 @@ components:
         fallback_lang: { type: string }
         google_tag_id: { type: string }
         privacy_policy_url: { type: string }
+        favicon_url: { type: string }
         created_at: { type: string }
       required: [ uuid, domain, created_at ]
 
@@ -576,6 +578,7 @@ components:
         fallback_lang: { type: string }
         google_tag_id: { type: string }
         privacy_policy_url: { type: string }
+        favicon_url: { type: string }
       required: [domain]
     
     SiteUpdateReq:
@@ -585,6 +588,7 @@ components:
         fallback_lang: { type: string }
         google_tag_id: { type: string }
         privacy_policy_url: { type: string }
+        favicon_url: { type: string }
       required: [ domain ]
 
     Page:

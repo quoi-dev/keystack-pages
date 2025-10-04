@@ -34,6 +34,8 @@ pub struct PageDetailsRow {
 	pub google_tag_id: Option<String>,
 	#[sqlx(default)]
 	pub privacy_policy_url: Option<String>,
+	#[sqlx(default)]
+	pub favicon_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -71,6 +73,8 @@ pub struct PageDetails {
 	pub google_tag_id: Option<String>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub privacy_policy_url: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub favicon_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -143,6 +147,7 @@ impl From<PageDetailsRow> for PageDetails {
 			available_langs: row.available_langs,
 			google_tag_id: row.google_tag_id,
 			privacy_policy_url: row.privacy_policy_url,
+			favicon_url: row.favicon_url,
 		}
 	}
 }

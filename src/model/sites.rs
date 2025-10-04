@@ -7,6 +7,7 @@ use uuid::Uuid;
 pub struct SiteRow {
 	pub uuid: Uuid,
 	pub domain: String,
+	pub favicon_url: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -17,6 +18,7 @@ pub struct SiteDetailsRow {
 	pub fallback_lang: Option<String>,
 	pub google_tag_id: Option<String>,
 	pub privacy_policy_url: Option<String>,
+	pub favicon_url: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -24,6 +26,8 @@ pub struct SiteDetailsRow {
 pub struct Site {
 	pub uuid: Uuid,
 	pub domain: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub favicon_url: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -37,6 +41,8 @@ pub struct SiteDetails {
 	pub google_tag_id: Option<String>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub privacy_policy_url: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub favicon_url: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -46,6 +52,7 @@ pub struct SiteCreateReq {
 	pub fallback_lang: Option<String>,
 	pub google_tag_id: Option<String>,
 	pub privacy_policy_url: Option<String>,
+	pub favicon_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -54,6 +61,7 @@ pub struct SiteUpdateReq {
 	pub fallback_lang: Option<String>,
 	pub google_tag_id: Option<String>,
 	pub privacy_policy_url: Option<String>,
+	pub favicon_url: Option<String>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -62,6 +70,8 @@ pub struct SiteInsertParams<'a> {
 	pub fallback_lang: Option<&'a str>,
 	pub google_tag_id: Option<&'a str>,
 	pub privacy_policy_url: Option<&'a str>,
+	pub favicon_url: Option<&'a str>,
+	pub favicon_file_uuid: Option<Uuid>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -70,6 +80,8 @@ pub struct SiteUpdateParams<'a> {
 	pub fallback_lang: Option<&'a str>,
 	pub google_tag_id: Option<&'a str>,
 	pub privacy_policy_url: Option<&'a str>,
+	pub favicon_url: Option<&'a str>,
+	pub favicon_file_uuid: Option<Uuid>,
 }
 
 impl From<SiteRow> for Site {
@@ -77,6 +89,7 @@ impl From<SiteRow> for Site {
 		Self {
 			uuid: row.uuid,
 			domain: row.domain,
+			favicon_url: row.favicon_url,
 			created_at: row.created_at,
 		}
 	}
@@ -90,6 +103,7 @@ impl From<SiteDetailsRow> for SiteDetails {
 			fallback_lang: row.fallback_lang,
 			google_tag_id: row.google_tag_id,
 			privacy_policy_url: row.privacy_policy_url,
+			favicon_url: row.favicon_url,
 			created_at: row.created_at,
 		}
 	}

@@ -130,6 +130,7 @@ pub async fn find_unused_files<'a, E: PgExecutor<'a>>(
 		"SELECT f.uuid, f.path_suffix, f.size, f.hash, f.name, f.mimetype, f.created_at \
 		FROM files f \
 		WHERE NOT EXISTS (SELECT 1 FROM page_files pf WHERE pf.file_uuid = f.uuid) AND \
+		NOT EXISTS (SELECT 1 FROM sites s WHERE s.favicon_file_uuid = f.uuid) AND \
 		f.created_at < NOW() - ($1 * INTERVAL '1 second') \
 		LIMIT $2",
 	)

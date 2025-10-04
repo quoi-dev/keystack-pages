@@ -9,7 +9,7 @@ use crate::model::{
 use crate::repository::{
 	delete_site, find_all_sites, find_site_by_uuid, insert_site, update_site, SiteRepositoryError,
 };
-use super::{PageService, PageServiceError};
+use super::{FileService, PageService, PageServiceError};
 
 #[derive(Debug, Error)]
 pub enum SiteServiceError {
@@ -30,6 +30,9 @@ pub enum SiteServiceError {
 
 	#[error("Invalid site fallback language: {0}")]
 	InvalidFallbackLang(String),
+
+	#[error("Favicon file not found")]
+	FaviconNotFound,
 }
 
 impl From<SiteRepositoryError> for SiteServiceError {
@@ -37,6 +40,7 @@ impl From<SiteRepositoryError> for SiteServiceError {
 		match err {
 			SiteRepositoryError::UuidNotFound(uuid) => SiteServiceError::SiteNotFound(uuid),
 			SiteRepositoryError::DomainExists(domain) => SiteServiceError::DomainExists(domain),
+			SiteRepositoryError::FaviconFileNotFound => SiteServiceError::FaviconNotFound,
 			_ => SiteServiceError::SiteRepositoryError(err),
 		}
 	}
@@ -44,17 +48,19 @@ impl From<SiteRepositoryError> for SiteServiceError {
 
 pub struct SiteService {
 	pool: PgPool,
+	files: Arc<FileService>,
 	pages: Arc<PageService>,
 	google_tag_id_pattern: Regex,
 }
 
 impl SiteService {
-	pub fn new(pool: PgPool, pages: Arc<PageService>) -> Arc<Self> {
+	pub fn new(pool: PgPool, files: Arc<FileService>, pages: Arc<PageService>) -> Arc<Self> {
 		let google_tag_id_pattern =
 			Regex::new("^G-[A-Z0-9]+$").expect("Unable to compile Google Tag ID pattern");
 
 		Arc::new(Self {
 			pool,
+			files,
 			pages,
 			google_tag_id_pattern,
 		})
@@ -110,6 +116,13 @@ impl SiteService {
 		let domain = self.normalize_domain(&req.domain)?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
 		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
+		let favicon_url = req
+			.favicon_url
+			.as_deref()
+			.map(str::trim)
+			.filter(|s| !s.is_empty());
+		let favicon_file_uuid =
+			favicon_url.and_then(|s| self.files.extract_file_uuids(s).iter().copied().next());
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
@@ -121,6 +134,8 @@ impl SiteService {
 					.as_deref()
 					.map(str::trim)
 					.filter(|s| !s.is_empty()),
+				favicon_url,
+				favicon_file_uuid,
 			},
 		)
 		.await?;
@@ -135,6 +150,13 @@ impl SiteService {
 		let domain = self.normalize_domain(&req.domain)?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
 		let google_tag_id = self.normalize_google_tag_id(req.google_tag_id.as_deref())?;
+		let favicon_url = req
+			.favicon_url
+			.as_deref()
+			.map(str::trim)
+			.filter(|s| !s.is_empty());
+		let favicon_file_uuid =
+			favicon_url.and_then(|s| self.files.extract_file_uuids(s).iter().copied().next());
 		let row = update_site(
 			&self.pool,
 			uuid,
@@ -147,6 +169,8 @@ impl SiteService {
 					.as_deref()
 					.map(str::trim)
 					.filter(|s| !s.is_empty()),
+				favicon_url,
+				favicon_file_uuid,
 			},
 		)
 		.await?;

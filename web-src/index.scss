@@ -80,3 +80,10 @@ dialog > article > footer > button {
 		}
 	}
 }
+
+.site-domain {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: calc(var(--pico-spacing) / 2);
+}

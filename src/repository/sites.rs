@@ -14,14 +14,19 @@ pub enum SiteRepositoryError {
 
 	#[error("Site with domain {0:?} already exists")]
 	DomainExists(String),
+
+	#[error("Site favicon file not found")]
+	FaviconFileNotFound,
 }
 
 pub async fn find_all_sites<'a, E: PgExecutor<'a>>(
 	executor: E,
 ) -> Result<Vec<SiteRow>, SiteRepositoryError> {
-	let rows = query_as::<_, SiteRow>("SELECT uuid, domain, created_at FROM sites ORDER BY domain")
-		.fetch_all(executor)
-		.await?;
+	let rows = query_as::<_, SiteRow>(
+		"SELECT uuid, domain, favicon_url, created_at FROM sites ORDER BY domain",
+	)
+	.fetch_all(executor)
+	.await?;
 	Ok(rows)
 }
 
@@ -30,7 +35,8 @@ pub async fn find_site_by_uuid<'a, E: PgExecutor<'a>>(
 	uuid: Uuid,
 ) -> Result<Option<SiteDetailsRow>, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
-		"SELECT uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, created_at \
+		"SELECT uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
+		favicon_url, created_at \
 		FROM sites \
 		WHERE uuid = $1",
 	)
@@ -45,18 +51,23 @@ pub async fn insert_site<'a, E: PgExecutor<'a>>(
 	params: SiteInsertParams<'_>,
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
-		"INSERT INTO sites (domain, fallback_lang, google_tag_id, privacy_policy_url) \
-		VALUES ($1, $2, $3, $4) \
-		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, created_at",
+		"INSERT INTO sites \
+		(domain, fallback_lang, google_tag_id, privacy_policy_url, favicon_url, favicon_file_uuid) \
+		VALUES ($1, $2, $3, $4, $5, $6) \
+		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
+		favicon_url, created_at",
 	)
 	.bind(params.domain)
 	.bind(params.fallback_lang)
 	.bind(params.google_tag_id)
 	.bind(params.privacy_policy_url)
+	.bind(params.favicon_url)
+	.bind(params.favicon_file_uuid)
 	.fetch_one(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
 		Some("sites_domain_key") => SiteRepositoryError::DomainExists(params.domain.into()),
+		Some("sites_favicon_file_uuid_fkey") => SiteRepositoryError::FaviconFileNotFound,
 		_ => err.into(),
 	})?;
 	Ok(row)
@@ -69,19 +80,24 @@ pub async fn update_site<'a, E: PgExecutor<'a>>(
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
 		"UPDATE sites \
-		SET domain = $2, fallback_lang = $3, google_tag_id = $4, privacy_policy_url = $5 \
+		SET domain = $2, fallback_lang = $3, google_tag_id = $4, privacy_policy_url = $5, \
+		favicon_url = $6, favicon_file_uuid = $7 \
 		WHERE uuid = $1 \
-		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, created_at",
+		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
+		favicon_url, created_at",
 	)
 	.bind(uuid)
 	.bind(params.domain)
 	.bind(params.fallback_lang)
 	.bind(params.google_tag_id)
 	.bind(params.privacy_policy_url)
+	.bind(params.favicon_url)
+	.bind(params.favicon_file_uuid)
 	.fetch_optional(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
 		Some("sites_domain_key") => SiteRepositoryError::DomainExists(params.domain.into()),
+		Some("sites_favicon_file_uuid_fkey") => SiteRepositoryError::FaviconFileNotFound,
 		_ => err.into(),
 	})?;
 	row.ok_or(SiteRepositoryError::UuidNotFound(uuid))

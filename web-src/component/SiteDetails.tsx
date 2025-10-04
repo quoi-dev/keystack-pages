@@ -12,13 +12,15 @@ interface SiteDetailsFormData {
 	fallbackLang: string;
 	googleTagId: string;
 	privacyPolicyUrl: string;
+	faviconUrl: string;
+	favicon: File[];
 }
 
 export const SiteDetails: React.FC = () => {
 	const navigate = useNavigate();
 	const {siteUuid} = useParams<"siteUuid">();
 	const deleteDialogRef = useDialogRef(SITE_DELETE_DIALOG_ID);
-	const {register, handleSubmit, reset} = useForm<SiteDetailsFormData>();
+	const {register, handleSubmit, reset, setValue} = useForm<SiteDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [site, setSite] = useState<api.SiteDetails | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -51,7 +53,9 @@ export const SiteDetails: React.FC = () => {
 			domain: site?.domain ?? "",
 			fallbackLang: site?.fallback_lang ?? "",
 			googleTagId: site?.google_tag_id ?? "",
-			privacyPolicyUrl: site?.privacy_policy_url ?? ""
+			privacyPolicyUrl: site?.privacy_policy_url ?? "",
+			faviconUrl: site?.favicon_url ?? "",
+			favicon: []
 		});
 	}, [site]);
 
@@ -71,6 +75,16 @@ export const SiteDetails: React.FC = () => {
 				try {
 					setError(null);
 					setLoading(true);
+					if (data.favicon.length > 0) {
+						const res = await api.uploadFile({
+							body: {file: data.favicon[0]}
+						});
+						if (res.error) {
+							setError(res.error.error ?? `Error ${res.response.status}`);
+							return;
+						}
+						data.faviconUrl = res.data.url;
+					}
 					const res =
 						siteUuid !== undefined
 							? await api.updateSite({
@@ -79,7 +93,8 @@ export const SiteDetails: React.FC = () => {
 										domain: data.domain,
 										fallback_lang: data.fallbackLang,
 										google_tag_id: data.googleTagId,
-										privacy_policy_url: data.privacyPolicyUrl
+										privacy_policy_url: data.privacyPolicyUrl,
+										favicon_url: data.faviconUrl
 									}
 								})
 							: await api.createSite({
@@ -87,7 +102,8 @@ export const SiteDetails: React.FC = () => {
 										domain: data.domain,
 										fallback_lang: data.fallbackLang,
 										google_tag_id: data.googleTagId,
-										privacy_policy_url: data.privacyPolicyUrl
+										privacy_policy_url: data.privacyPolicyUrl,
+										favicon_url: data.faviconUrl
 									}
 								});
 					if (res.error) {
@@ -104,6 +120,11 @@ export const SiteDetails: React.FC = () => {
 		},
 		[siteUuid, handleUpdateComplete]
 	);
+
+	const handleFaviconReset = useCallback(() => {
+		setValue("favicon", []);
+		setValue("faviconUrl", "");
+	}, []);
 
 	const handleDeleteClick = useCallback(() => {
 		deleteDialogRef.current?.showModal();
@@ -153,18 +174,34 @@ export const SiteDetails: React.FC = () => {
 						<input id="site-google-tag-id" type="text" disabled={loading} {...register("googleTagId")} />
 					</fieldset>
 				</div>
-				<div className="grid">
-					<fieldset>
-						<label htmlFor="site-privacy-policy-url">Privacy policy URL</label>
+				<fieldset>
+					<label htmlFor="site-privacy-policy-url">Privacy policy URL</label>
+					<input
+						id="site-privacy-policy-url"
+						type="text"
+						disabled={loading}
+						{...register("privacyPolicyUrl")}
+					/>
+					<small>Recommended if you've specified Google Tag ID. Can be a relative path.</small>
+				</fieldset>
+				<fieldset>
+					<label htmlFor="site-favicon-url">Favicon</label>
+					<div className="grid">
+						<div role="group">
+							<input id="site-favicon-url" type="text" disabled={loading} {...register("faviconUrl")} />
+							<button type="button" className="secondary" disabled={loading} onClick={handleFaviconReset}>
+								Reset
+							</button>
+						</div>
 						<input
-							id="site-privacy-policy-url"
-							type="text"
+							id="site-favicon"
+							type="file"
+							accept="image/x-icon,image/vnd.microsoft.icon"
 							disabled={loading}
-							{...register("privacyPolicyUrl")}
+							{...register("favicon")}
 						/>
-						<small>Recommended if you've specified Google Tag ID. Can be a relative path.</small>
-					</fieldset>
-				</div>
+					</div>
+				</fieldset>
 				<div className="grid">
 					<button type="submit" disabled={loading} aria-busy={loading}>
 						{siteUuid !== undefined ? "Save" : "Create"}

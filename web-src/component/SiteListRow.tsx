@@ -16,7 +16,12 @@ export const SiteListRow: React.FC<SiteListRowProps> = ({item}) => {
 
 	return (
 		<tr className="clickable" onClick={handleClick}>
-			<td>{item.domain}</td>
+			<td>
+				<div className="site-domain">
+					{item.favicon_url && <img alt="Favicon" src={item.favicon_url} width={32} height={32} />}
+					<div>{item.domain}</div>
+				</div>
+			</td>
 			<td>
 				<DateTimeView value={item.created_at} />
 			</td>

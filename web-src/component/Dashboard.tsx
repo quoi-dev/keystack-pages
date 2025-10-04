@@ -44,7 +44,14 @@ export const Dashboard: React.FC = () => {
 			) : sites.length ? (
 				sites.map(site => (
 					<article key={site.uuid}>
-						<header>{site.domain}</header>
+						<header>
+							<div className="site-domain">
+								{site.favicon_url && (
+									<img alt="Favicon" src={site.favicon_url} width={32} height={32} />
+								)}
+								<div>{site.domain}</div>
+							</div>
+						</header>
 						<div style={{display: "flex", justifyContent: "end"}}>
 							<button data-uuid={site.uuid} onClick={handleSitePagesClick}>
 								Pages

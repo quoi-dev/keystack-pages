@@ -35,7 +35,7 @@ impl AppState {
 		let templates = TemplateService::new();
 		let files = FileService::new(config.clone(), pool.clone());
 		let pages = PageService::new(pool.clone(), files.clone());
-		let sites = SiteService::new(pool.clone(), pages.clone());
+		let sites = SiteService::new(pool.clone(), files.clone(), pages.clone());
 
 		Arc::new(AppState {
 			config,

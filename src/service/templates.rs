@@ -56,6 +56,7 @@ impl TemplateService {
 			"has_multiple_langs": page.available_langs.len() > 1,
 			"google_tag_id": &page.google_tag_id,
 			"privacy_policy_url": &page.privacy_policy_url,
+			"favicon_url": &page.favicon_url,
 		});
 		let html = self.handlebars.render("page", &params)?;
 		Ok(html)
