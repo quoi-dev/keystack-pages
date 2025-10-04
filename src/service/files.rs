@@ -255,7 +255,13 @@ impl FileService {
 			Ok(res) => res,
 			Err(err) => {
 				self.cleanup_failed_upload(uuid, &upload_path).await;
-				return Err(err.into());
+				return Err(match err {
+					S3Error::Io(err) => match err.downcast::<MultipartError>() {
+						Ok(err) => err.into(),
+						Err(err) => S3Error::Io(err).into(),
+					},
+					_ => err.into(),
+				});
 			}
 		};
 		drop(reader);

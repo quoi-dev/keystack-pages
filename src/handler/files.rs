@@ -7,32 +7,22 @@ use crate::extractor::Auth;
 use crate::model::{ErrorResp, UploadResp};
 use crate::service::{AppState, FileServiceError};
 
+fn map_multipart_error(err: MultipartError) -> ErrorResp {
+	ErrorResp::new(err.status(), err.body_text())
+}
+
 pub async fn upload_file(
 	State(state): State<Arc<AppState>>,
 	Auth(_): Auth,
 	mut multipart: Multipart,
 ) -> Result<Json<UploadResp>, ErrorResp> {
-	loop {
-		let field = match multipart.next_field().await {
-			Ok(Some(field)) => field,
-			Ok(None) => break,
-			Err(err) => {
-				let status = err.status();
-				return Err(match status {
-					StatusCode::PAYLOAD_TOO_LARGE => ErrorResp::new_static(
-						StatusCode::PAYLOAD_TOO_LARGE,
-						"Uploaded file too large",
-					),
-					StatusCode::BAD_REQUEST => {
-						ErrorResp::new_static(StatusCode::BAD_REQUEST, "Invalid multipart payload")
-					}
-					_ => err.into(),
-				});
-			}
-		};
+	while let Some(field) = multipart.next_field().await.map_err(map_multipart_error)? {
 		if field.name() == Some("file") {
-			let res = state.files.upload(field).await?;
-			return Ok(Json(res));
+			return match state.files.upload(field).await {
+				Ok(res) => Ok(Json(res)),
+				Err(FileServiceError::Multipart(err)) => Err(map_multipart_error(err)),
+				Err(err) => Err(err.into()),
+			};
 		}
 	}
 	Err(ErrorResp::new_static(
