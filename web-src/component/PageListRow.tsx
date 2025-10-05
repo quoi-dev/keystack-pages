@@ -23,7 +23,7 @@ export const PageListRow: React.FC<PageListRowProps> = ({item}) => {
 			<td>{item.title}</td>
 			<td>{item.published_at !== undefined ? "✔" : ""}</td>
 			<td>
-				<DateTimeView value={item.updated_at} />
+				<DateTimeView value={item.created_at} />
 			</td>
 		</tr>
 	);

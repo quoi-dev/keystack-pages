@@ -62,7 +62,7 @@ export const PageList: React.FC = () => {
 							<th>Language</th>
 							<th>Title</th>
 							<th>Published</th>
-							<th>Updated at</th>
+							<th>Created at</th>
 						</tr>
 					</thead>
 					<tbody>
