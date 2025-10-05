@@ -19,7 +19,11 @@ pub async fn get_page_html(
 	uri: Uri,
 ) -> Result<Response, ErrorResp> {
 	let langs = languages.iter().map(String::as_str).collect::<Vec<_>>();
-	match state.pages.lookup(&host, uri.path(), &langs).await? {
+	match state
+		.pages
+		.lookup(&host.to_ascii_lowercase(), uri.path(), &langs)
+		.await?
+	{
 		PageLookupOutcome::PageFound {
 			page,
 			site,
@@ -31,7 +35,10 @@ pub async fn get_page_html(
 				Ok(Html(html).into_response())
 			}
 		},
-		PageLookupOutcome::Redirect { url, .. } => Ok(Redirect::to(&url).into_response()),
+		PageLookupOutcome::Redirect { url, .. } => {
+			let query = uri.query().map(|q| format!("?{q}")).unwrap_or_default();
+			Ok(Redirect::to(&format!("{url}{query}")).into_response())
+		}
 		PageLookupOutcome::PageNotFound {
 			page: Some(page),
 			site,
