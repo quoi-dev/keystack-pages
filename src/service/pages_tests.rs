@@ -1,6 +1,6 @@
 use assert_matches::assert_matches;
 use uuid::Uuid;
-use crate::model::{PageCreateReq, PageLookupOutcome, PageUpdateReq, SiteCreateReq};
+use crate::model::{PageCreateReq, PageLookupOutcome, PageType, PageUpdateReq, SiteCreateReq};
 use crate::service::{AppState, PageServiceError};
 
 #[tokio::test]
@@ -27,6 +27,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			path: "/first".into(),
 			lang: None,
 			title: "First".into(),
+			ty: PageType::Text,
 			text: "First text".into(),
 			published: false,
 		})
@@ -40,6 +41,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			path: "/second".into(),
 			lang: None,
 			title: "Second".into(),
+			ty: PageType::Text,
 			text: "Second text".into(),
 			published: false,
 		})
@@ -57,6 +59,7 @@ async fn updating_page_to_existing_path_returns_error() {
 				path: existing_path.clone(),
 				lang: existing_lang.clone(),
 				title: page_two.title.clone(),
+				ty: PageType::Text,
 				text: page_two.text.clone(),
 			},
 		)
@@ -93,6 +96,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			path: "/shared".into(),
 			lang: Some("en".into()),
 			title: "English".into(),
+			ty: PageType::Text,
 			text: "English text".into(),
 			published: false,
 		})
@@ -106,6 +110,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			path: "/shared".into(),
 			lang: Some("de".into()),
 			title: "German".into(),
+			ty: PageType::Text,
 			text: "German text".into(),
 			published: false,
 		})
@@ -123,6 +128,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 				path: existing_path.clone(),
 				lang: existing_lang.clone(),
 				title: page_two.title.clone(),
+				ty: PageType::Text,
 				text: page_two.text.clone(),
 			},
 		)
@@ -159,6 +165,7 @@ async fn test_page_lookup() {
 			path: "/foo".into(),
 			lang: Some("en".into()),
 			title: "English".into(),
+			ty: PageType::Text,
 			text: "".into(),
 			published: true,
 		})
@@ -172,6 +179,7 @@ async fn test_page_lookup() {
 			path: "/foo".into(),
 			lang: Some("fr".into()),
 			title: "French".into(),
+			ty: PageType::Text,
 			text: "".into(),
 			published: true,
 		})
@@ -185,6 +193,7 @@ async fn test_page_lookup() {
 			path: "/bar".into(),
 			lang: None,
 			title: "Neutral".into(),
+			ty: PageType::Text,
 			text: "".into(),
 			published: true,
 		})
@@ -271,6 +280,7 @@ async fn test_not_found_page_lookup() {
 			path: "/foo".into(),
 			lang: Some("en".into()),
 			title: "English".into(),
+			ty: PageType::Text,
 			text: "".into(),
 			published: true,
 		})
@@ -284,6 +294,7 @@ async fn test_not_found_page_lookup() {
 			path: "/foo".into(),
 			lang: Some("fr".into()),
 			title: "French".into(),
+			ty: PageType::Text,
 			text: "".into(),
 			published: true,
 		})

@@ -13,6 +13,7 @@ interface PageDetailsFormData {
 	path: string;
 	lang: string;
 	title: string;
+	type: api.PageType;
 	text: string;
 	published: boolean;
 }
@@ -22,12 +23,14 @@ export const PageDetails: React.FC = () => {
 	const [sites, setSites] = useState<api.Site[] | null>(null);
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
 	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
-	const {control, register, handleSubmit, reset, watch, formState} = useForm<PageDetailsFormData>();
+	const {control, register, handleSubmit, reset, watch, formState, getValues} = useForm<PageDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [page, setPage] = useState<api.PageDetails | null>(null);
 	const [loading, setLoading] = useState(false);
 	const editorSyncFnRef = useRef<() => boolean>(null);
 	const editorResetFnRef = useRef<(value: string) => void>(null);
+	const pageSiteUuid = watch("siteUuid");
+	const pageType = watch("type");
 
 	useEffect(() => {
 		setError(null);
@@ -78,23 +81,27 @@ export const PageDetails: React.FC = () => {
 			path: page?.path ?? "",
 			lang: page?.lang ?? "",
 			title: page?.title ?? "",
+			type: page?.type ?? "HTML",
 			text: page?.text ?? "",
 			published: page?.published_at !== undefined
 		});
-		editorResetFnRef.current?.(page?.text ?? "");
+		if ((page?.type ?? "HTML") === "HTML") {
+			editorResetFnRef.current?.(page?.text ?? "");
+		} else {
+			editorSyncFnRef.current = null;
+			editorResetFnRef.current = null;
+		}
 	}, [page, siteUuid]);
 
-	const watchedSiteUuid = watch("siteUuid");
-
 	useEffect(() => {
-		if (watchedSiteUuid === undefined) return;
-		if (watchedSiteUuid === siteUuid) return;
+		if (pageSiteUuid === undefined) return;
+		if (pageSiteUuid === siteUuid) return;
 		if (uuid === undefined) {
-			navigate(`/site/${watchedSiteUuid}/page/create`, {replace: true});
+			navigate(`/site/${pageSiteUuid}/page/create`, {replace: true});
 			return;
 		}
-		navigate(`/site/${watchedSiteUuid}/page/${uuid}`, {replace: true});
-	}, [uuid, watchedSiteUuid, siteUuid]);
+		navigate(`/site/${pageSiteUuid}/page/${uuid}`, {replace: true});
+	}, [uuid, pageSiteUuid, siteUuid]);
 
 	const handleUpdateComplete = useCallback(
 		(page: api.PageDetails) => {
@@ -126,6 +133,7 @@ export const PageDetails: React.FC = () => {
 										path: data.path,
 										lang: data.lang,
 										title: data.title,
+										type: data.type,
 										text: data.text
 									}
 								})
@@ -136,6 +144,7 @@ export const PageDetails: React.FC = () => {
 										path: data.path,
 										lang: data.lang,
 										title: data.title,
+										type: data.type,
 										text: data.text,
 										published: data.published
 									}
@@ -235,6 +244,38 @@ export const PageDetails: React.FC = () => {
 		return page.lang === undefined ? `${origin}${page.path}` : `${origin}/${page.lang}${page.path}`;
 	}, [sites, page]);
 
+	useEffect(() => {
+		if (pageType === "HTML") {
+			editorResetFnRef.current?.(getValues("text"));
+		} else {
+			editorSyncFnRef.current = null;
+			editorResetFnRef.current = null;
+		}
+		return () => {
+			if (pageType === "HTML") {
+				editorSyncFnRef.current?.();
+			}
+		};
+	}, [pageType]);
+
+	const pageTypeRegister = register("type");
+
+	const handlePageTypeChange = useCallback((evt: React.ChangeEvent<HTMLSelectElement>) => {
+		const newType = evt.target.value as api.PageType;
+		if (newType !== "HTML") {
+			editorSyncFnRef.current?.();
+			editorSyncFnRef.current = null;
+			editorResetFnRef.current = null;
+		}
+		void pageTypeRegister.onChange(evt);
+	}, []);
+
+	useEffect(() => {
+		if (pageType === "HTML") {
+			editorResetFnRef.current?.(getValues("text"));
+		}
+	}, [pageType]);
+
 	return (
 		<>
 			<hgroup>
@@ -274,26 +315,40 @@ export const PageDetails: React.FC = () => {
 						/>
 					</fieldset>
 				</div>
-				<fieldset>
-					<label htmlFor="page-title">Title</label>
-					<input
-						id="page-title"
-						type="text"
-						disabled={loading}
-						required
-						{...register("title", {required: true})}
-					/>
-				</fieldset>
+				<div className="grid">
+					<fieldset>
+						<label htmlFor="page-title">Title</label>
+						<input
+							id="page-title"
+							type="text"
+							disabled={loading}
+							required
+							{...register("title", {required: true})}
+						/>
+					</fieldset>
+					<fieldset>
+						<label htmlFor="page-type">Type</label>
+						<select id="page-type" disabled={loading} {...pageTypeRegister} onChange={handlePageTypeChange}>
+							<option value="HTML">HTML</option>
+							<option value="TEXT">Text</option>
+						</select>
+					</fieldset>
+				</div>
 				<fieldset>
 					<label htmlFor="page-text">Text</label>
-					<PageEditor
-						control={control}
-						name="text"
-						id="page-text"
-						disabled={loading}
-						syncFnRef={editorSyncFnRef}
-						resetFnRef={editorResetFnRef}
-					/>
+					{pageType === "TEXT" && (
+						<textarea id="page-text" rows={8} disabled={loading} {...register("text")} />
+					)}
+					{pageType === "HTML" && (
+						<PageEditor
+							control={control}
+							name="text"
+							id="page-text"
+							disabled={loading}
+							syncFnRef={editorSyncFnRef}
+							resetFnRef={editorResetFnRef}
+						/>
+					)}
 				</fieldset>
 				<div className="grid">
 					<fieldset>

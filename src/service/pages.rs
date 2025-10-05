@@ -128,6 +128,7 @@ impl PageService {
 				path,
 				lang,
 				title: req.title.trim(),
+				ty: req.ty,
 				text: req.text.trim(),
 				published: req.published,
 			},
@@ -159,6 +160,7 @@ impl PageService {
 				path,
 				lang,
 				title: req.title.trim(),
+				ty: req.ty,
 				text: req.text.trim(),
 			},
 		)

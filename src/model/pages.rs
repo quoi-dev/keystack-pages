@@ -1,8 +1,19 @@
+use std::convert::Infallible;
+use std::fmt;
+use std::fmt::Formatter;
+use std::str::FromStr;
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
 use crate::model::SiteDetails;
+
+#[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "SCREAMING_SNAKE_CASE")]
+pub enum PageType {
+	Html,
+	Text,
+}
 
 #[derive(Debug, Clone, FromRow)]
 pub struct PageRow {
@@ -11,6 +22,8 @@ pub struct PageRow {
 	pub path: String,
 	pub lang: Option<String>,
 	pub title: String,
+	#[sqlx(rename = "type")]
+	pub ty: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	pub published_at: Option<DateTime<Utc>>,
@@ -23,6 +36,8 @@ pub struct PageDetailsRow {
 	pub path: String,
 	pub lang: Option<String>,
 	pub title: String,
+	#[sqlx(rename = "type")]
+	pub ty: String,
 	pub text: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
@@ -37,6 +52,8 @@ pub struct Page {
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub lang: Option<String>,
 	pub title: String,
+	#[serde(rename = "type")]
+	pub ty: PageType,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -51,6 +68,8 @@ pub struct PageDetails {
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub lang: Option<String>,
 	pub title: String,
+	#[serde(rename = "type")]
+	pub ty: PageType,
 	pub text: String,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
@@ -81,6 +100,8 @@ pub struct PageCreateReq {
 	pub path: String,
 	pub lang: Option<String>,
 	pub title: String,
+	#[serde(rename = "type")]
+	pub ty: PageType,
 	pub text: String,
 	#[serde(default)]
 	pub published: bool,
@@ -92,6 +113,8 @@ pub struct PageUpdateReq {
 	pub path: String,
 	pub lang: Option<String>,
 	pub title: String,
+	#[serde(rename = "type")]
+	pub ty: PageType,
 	pub text: String,
 }
 
@@ -101,6 +124,7 @@ pub struct PageInsertParams<'a> {
 	pub path: &'a str,
 	pub lang: Option<&'a str>,
 	pub title: &'a str,
+	pub ty: PageType,
 	pub text: &'a str,
 	pub published: bool,
 }
@@ -111,7 +135,33 @@ pub struct PageUpdateParams<'a> {
 	pub path: &'a str,
 	pub lang: Option<&'a str>,
 	pub title: &'a str,
+	pub ty: PageType,
 	pub text: &'a str,
+}
+
+impl fmt::Display for PageType {
+	fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
+		write!(
+			f,
+			"{}",
+			match self {
+				PageType::Html => "HTML",
+				PageType::Text => "TEXT",
+			}
+		)
+	}
+}
+
+impl FromStr for PageType {
+	type Err = Infallible;
+
+	fn from_str(s: &str) -> Result<Self, Self::Err> {
+		match s {
+			"HTML" => Ok(PageType::Html),
+			"TEXT" => Ok(PageType::Text),
+			_ => Ok(PageType::Text),
+		}
+	}
 }
 
 impl From<PageRow> for Page {
@@ -122,6 +172,7 @@ impl From<PageRow> for Page {
 			path: row.path,
 			lang: row.lang,
 			title: row.title,
+			ty: row.ty.parse().unwrap_or(PageType::Text),
 			created_at: row.created_at,
 			updated_at: row.updated_at,
 			published_at: row.published_at,
@@ -137,6 +188,7 @@ impl From<PageDetailsRow> for PageDetails {
 			path: row.path,
 			lang: row.lang,
 			title: row.title,
+			ty: row.ty.parse().unwrap_or(PageType::Text),
 			text: row.text,
 			created_at: row.created_at,
 			updated_at: row.updated_at,

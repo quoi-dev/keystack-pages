@@ -593,6 +593,10 @@ components:
         favicon_url: { type: string }
         not_found_path: { type: string }
       required: [ domain ]
+    
+    PageType:
+      type: string
+      enum: [HTML, TEXT]
 
     Page:
       type: object
@@ -602,10 +606,11 @@ components:
         path: { type: string }
         lang: { type: string }
         title: { type: string }
+        type: { $ref: "#/components/schemas/PageType" }
         created_at: { type: string }
         updated_at: { type: string }
         published_at: { type: string }
-      required: [uuid, site_uuid, path, title, created_at, updated_at]
+      required: [uuid, site_uuid, path, title, type, created_at, updated_at]
 
     PageDetails:
       type: object
@@ -615,11 +620,12 @@ components:
         path: { type: string }
         lang: { type: string }
         title: { type: string }
+        type: { $ref: "#/components/schemas/PageType" }
         text: { type: string }
         created_at: { type: string }
         updated_at: { type: string }
         published_at: { type: string }
-      required: [uuid, site_uuid, path, title, text, created_at, updated_at]
+      required: [uuid, site_uuid, path, title, type, text, created_at, updated_at]
 
     PageCreateReq:
       type: object
@@ -628,9 +634,10 @@ components:
         path: { type: string }
         lang: { type: string }
         title: { type: string }
+        type: { $ref: "#/components/schemas/PageType" }
         text: { type: string }
         published: { type: boolean }
-      required: [site_uuid, path, title, text]
+      required: [site_uuid, path, title, type, text]
 
     PageUpdateReq:
       type: object
@@ -639,8 +646,9 @@ components:
         path: { type: string }
         lang: { type: string }
         title: { type: string }
+        type: { $ref: "#/components/schemas/PageType" }
         text: { type: string }
-      required: [site_uuid, path, title, text]
+      required: [site_uuid, path, title, type, text]
     
     UploadReq:
       type: object

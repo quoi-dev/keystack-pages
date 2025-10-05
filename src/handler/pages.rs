@@ -7,7 +7,9 @@ use axum_extra::extract::{Form, Host};
 use reqwest::StatusCode;
 use uuid::Uuid;
 use crate::extractor::{AcceptLanguages, Auth};
-use crate::model::{ErrorResp, Page, PageCreateReq, PageDetails, PageLookupOutcome, PageUpdateReq};
+use crate::model::{
+	ErrorResp, Page, PageCreateReq, PageDetails, PageLookupOutcome, PageType, PageUpdateReq,
+};
 use crate::service::{AppState, PageServiceError};
 
 pub async fn get_page_html(
@@ -22,18 +24,24 @@ pub async fn get_page_html(
 			page,
 			site,
 			available_langs,
-		} => {
-			let html = state.templates.render_page(site, page, available_langs)?;
-			Ok(Html(html).into_response())
-		}
+		} => match page.ty {
+			PageType::Text => Ok(page.text.into_response()),
+			PageType::Html => {
+				let html = state.templates.render_page(site, page, available_langs)?;
+				Ok(Html(html).into_response())
+			}
+		},
 		PageLookupOutcome::Redirect { url, .. } => Ok(Redirect::to(&url).into_response()),
 		PageLookupOutcome::PageNotFound {
 			page: Some(page),
 			site,
-		} => {
-			let html = state.templates.render_page(site, page, Vec::new())?;
-			Ok((StatusCode::NOT_FOUND, Html(html)).into_response())
-		}
+		} => match page.ty {
+			PageType::Text => Ok((StatusCode::NOT_FOUND, page.text).into_response()),
+			PageType::Html => {
+				let html = state.templates.render_page(site, page, Vec::new())?;
+				Ok((StatusCode::NOT_FOUND, Html(html)).into_response())
+			}
+		},
 		PageLookupOutcome::PageNotFound { page: None, .. } | PageLookupOutcome::DomainNotFound => {
 			Err(ErrorResp::new_static(
 				StatusCode::NOT_FOUND,
