@@ -35,6 +35,26 @@ pub async fn find_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
 	Ok(rows)
 }
 
+pub async fn find_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
+	executor: E,
+	collection_uuid: Uuid,
+	site_uuid: Uuid,
+) -> Result<Vec<PageRow>, PageRepositoryError> {
+	let rows = query_as::<_, PageRow>(
+		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.type, \
+		p.created_at, p.updated_at, p.published_at \
+		FROM collection_pages cp \
+		JOIN pages p ON p.uuid = cp.page_uuid \
+		WHERE cp.collection_uuid = $1 AND p.site_uuid = $2 \
+		ORDER BY cp.position NULLS LAST, p.published_at DESC NULLS LAST, p.created_at DESC",
+	)
+	.bind(collection_uuid)
+	.bind(site_uuid)
+	.fetch_all(executor)
+	.await?;
+	Ok(rows)
+}
+
 pub async fn find_page_by_uuid<'a, E: PgExecutor<'a>>(
 	executor: E,
 	uuid: Uuid,

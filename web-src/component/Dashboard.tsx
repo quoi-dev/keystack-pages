@@ -25,10 +25,24 @@ export const Dashboard: React.FC = () => {
 		})();
 	}, []);
 
+	const handleSiteSettingsClick = useCallback((evt: React.MouseEvent<HTMLButtonElement>) => {
+		const uuid = evt.currentTarget.dataset.uuid;
+		if (uuid) {
+			navigate(`/site/${uuid}`);
+		}
+	}, []);
+
 	const handleSitePagesClick = useCallback((evt: React.MouseEvent<HTMLButtonElement>) => {
 		const uuid = evt.currentTarget.dataset.uuid;
 		if (uuid) {
 			navigate(`/site/${uuid}/pages`);
+		}
+	}, []);
+
+	const handleSiteCollectionsClick = useCallback((evt: React.MouseEvent<HTMLButtonElement>) => {
+		const uuid = evt.currentTarget.dataset.uuid;
+		if (uuid) {
+			navigate(`/site/${uuid}/collections`);
 		}
 	}, []);
 
@@ -52,9 +66,15 @@ export const Dashboard: React.FC = () => {
 								<div>{site.domain}</div>
 							</div>
 						</header>
-						<div style={{display: "flex", justifyContent: "end"}}>
-							<button data-uuid={site.uuid} onClick={handleSitePagesClick}>
+						<div className="grid">
+							<button className="contrast" data-uuid={site.uuid} onClick={handleSitePagesClick}>
 								Pages
+							</button>
+							<button className="contrast" data-uuid={site.uuid} onClick={handleSiteCollectionsClick}>
+								Collections
+							</button>
+							<button className="secondary" data-uuid={site.uuid} onClick={handleSiteSettingsClick}>
+								Settings
 							</button>
 						</div>
 					</article>

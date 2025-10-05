@@ -106,6 +106,10 @@ pub async fn create_page(
 			StatusCode::NOT_FOUND,
 			"Site not found",
 		)),
+		Err(PageServiceError::CollectionUuidNotFound) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Collection uuid not found",
+		)),
 		Err(PageServiceError::PathExists(_, _, _)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,
 			"Page path already exists",
@@ -167,6 +171,10 @@ pub async fn update_page(
 		Err(PageServiceError::SiteNotFound(_)) => Err(ErrorResp::new_static(
 			StatusCode::NOT_FOUND,
 			"Site not found",
+		)),
+		Err(PageServiceError::CollectionUuidNotFound) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Collection uuid not found",
 		)),
 		Err(PageServiceError::PathExists(_, _, _)) => Err(ErrorResp::new_static(
 			StatusCode::CONFLICT,

@@ -6,6 +6,8 @@ import {SiteList} from "./component/SiteList.tsx";
 import {SiteDetails} from "./component/SiteDetails.tsx";
 import {PageList} from "./component/PageList.tsx";
 import {PageDetails} from "./component/PageDetails.tsx";
+import {CollectionList} from "./component/CollectionList.tsx";
+import {CollectionDetails} from "./component/CollectionDetails.tsx";
 
 export const appRouter = createBrowserRouter([
 	{
@@ -42,6 +44,18 @@ export const appRouter = createBrowserRouter([
 			{
 				path: "/site/:siteUuid/page/:uuid",
 				element: <PageDetails />
+			},
+			{
+				path: "/site/:siteUuid/collections",
+				element: <CollectionList />
+			},
+			{
+				path: "/site/:siteUuid/collection/create",
+				element: <CollectionDetails />
+			},
+			{
+				path: "/site/:siteUuid/collection/:uuid",
+				element: <CollectionDetails />
 			}
 		]
 	}

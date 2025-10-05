@@ -29,6 +29,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			title: "First".into(),
 			ty: PageType::Text,
 			text: "First text".into(),
+			collections: vec![],
 			published: false,
 		})
 		.await
@@ -43,6 +44,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			title: "Second".into(),
 			ty: PageType::Text,
 			text: "Second text".into(),
+			collections: vec![],
 			published: false,
 		})
 		.await
@@ -61,6 +63,7 @@ async fn updating_page_to_existing_path_returns_error() {
 				title: page_two.title.clone(),
 				ty: PageType::Text,
 				text: page_two.text.clone(),
+				collections: vec![],
 			},
 		)
 		.await;
@@ -98,6 +101,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			title: "English".into(),
 			ty: PageType::Text,
 			text: "English text".into(),
+			collections: vec![],
 			published: false,
 		})
 		.await
@@ -112,6 +116,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			title: "German".into(),
 			ty: PageType::Text,
 			text: "German text".into(),
+			collections: vec![],
 			published: false,
 		})
 		.await
@@ -130,6 +135,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 				title: page_two.title.clone(),
 				ty: PageType::Text,
 				text: page_two.text.clone(),
+				collections: vec![],
 			},
 		)
 		.await;
@@ -167,6 +173,7 @@ async fn test_page_lookup() {
 			title: "English".into(),
 			ty: PageType::Text,
 			text: "".into(),
+			collections: vec![],
 			published: true,
 		})
 		.await
@@ -181,6 +188,7 @@ async fn test_page_lookup() {
 			title: "French".into(),
 			ty: PageType::Text,
 			text: "".into(),
+			collections: vec![],
 			published: true,
 		})
 		.await
@@ -195,6 +203,7 @@ async fn test_page_lookup() {
 			title: "Neutral".into(),
 			ty: PageType::Text,
 			text: "".into(),
+			collections: vec![],
 			published: true,
 		})
 		.await
@@ -282,6 +291,7 @@ async fn test_not_found_page_lookup() {
 			title: "English".into(),
 			ty: PageType::Text,
 			text: "".into(),
+			collections: vec![],
 			published: true,
 		})
 		.await
@@ -296,6 +306,7 @@ async fn test_not_found_page_lookup() {
 			title: "French".into(),
 			ty: PageType::Text,
 			text: "".into(),
+			collections: vec![],
 			published: true,
 		})
 		.await

@@ -9,10 +9,11 @@ use crate::model::{
 	PageUpdateReq,
 };
 use crate::repository::{
-	delete_page, delete_unused_page_files, find_page_by_uuid, find_pages_by_site_uuid, insert_page,
-	insert_page_files, update_page, update_page_published_at, PageFilesRepositoryError,
-	PageRepositoryError, find_all_page_langs, find_site_by_domain, SiteRepositoryError,
-	find_page_details_by_site_uuid_path_and_lang,
+	delete_page, delete_unused_page_collections, delete_unused_page_files, find_all_page_langs,
+	find_page_by_uuid, find_page_details_by_site_uuid_path_and_lang, find_page_collections,
+	find_pages_by_site_uuid, find_site_by_domain, insert_page, insert_page_collections,
+	insert_page_files, update_page, update_page_published_at, CollectionPagesRepositoryError,
+	PageFilesRepositoryError, PageRepositoryError, SiteRepositoryError,
 };
 use crate::service::FileService;
 
@@ -26,6 +27,12 @@ pub enum PageServiceError {
 
 	#[error(transparent)]
 	PageFilesRepository(#[from] PageFilesRepositoryError),
+
+	#[error("Collection uuid not found")]
+	CollectionUuidNotFound,
+
+	#[error(transparent)]
+	CollectionPagesRepository(CollectionPagesRepositoryError),
 
 	#[error(transparent)]
 	SiteRepository(#[from] SiteRepositoryError),
@@ -57,6 +64,17 @@ impl From<PageRepositoryError> for PageServiceError {
 				PageServiceError::PathExists(site_uuid, path, lang)
 			}
 			_ => PageServiceError::PageRepository(err),
+		}
+	}
+}
+
+impl From<CollectionPagesRepositoryError> for PageServiceError {
+	fn from(err: CollectionPagesRepositoryError) -> Self {
+		match err {
+			CollectionPagesRepositoryError::CollectionUuidNotFound => {
+				PageServiceError::CollectionUuidNotFound
+			}
+			err => PageServiceError::CollectionPagesRepository(err),
 		}
 	}
 }
@@ -113,15 +131,19 @@ impl PageService {
 	}
 
 	pub async fn find_details(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
-		let row = find_page_by_uuid(&self.pool, uuid).await?;
-		row.ok_or(PageServiceError::PageNotFound(uuid))
+		let mut tx = self.pool.begin().await?;
+		let Some(mut row) = find_page_by_uuid(&mut *tx, uuid).await? else {
+			return Err(PageServiceError::PageNotFound(uuid));
+		};
+		row.collections = find_page_collections(&mut *tx, row.uuid, row.site_uuid).await?;
+		Ok(row)
 	}
 
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
 		let path = self.normalize_path(&req.path)?;
 		let lang = self.normalize_lang(req.lang.as_deref())?;
 		let mut tx = self.pool.begin().await?;
-		let row = insert_page(
+		let mut row = insert_page(
 			&mut *tx,
 			PageInsertParams {
 				site_uuid: req.site_uuid,
@@ -140,6 +162,8 @@ impl PageService {
 			.into_iter()
 			.collect();
 		insert_page_files(&mut *tx, row.uuid, &file_uuids).await?;
+		insert_page_collections(&mut *tx, row.uuid, &req.collections).await?;
+		row.collections = find_page_collections(&mut *tx, row.uuid, row.site_uuid).await?;
 		tx.commit().await?;
 		Ok(row)
 	}
@@ -152,7 +176,7 @@ impl PageService {
 		let path = self.normalize_path(&req.path)?;
 		let lang = self.normalize_lang(req.lang.as_deref())?;
 		let mut tx = self.pool.begin().await?;
-		let row = update_page(
+		let mut row = update_page(
 			&mut *tx,
 			uuid,
 			PageUpdateParams {
@@ -172,6 +196,9 @@ impl PageService {
 			.collect();
 		delete_unused_page_files(&mut *tx, row.uuid, &file_uuids).await?;
 		insert_page_files(&mut *tx, row.uuid, &file_uuids).await?;
+		delete_unused_page_collections(&mut *tx, row.uuid, &req.collections).await?;
+		insert_page_collections(&mut *tx, row.uuid, &req.collections).await?;
+		row.collections = find_page_collections(&mut *tx, row.uuid, row.site_uuid).await?;
 		tx.commit().await?;
 		Ok(row)
 	}
@@ -182,12 +209,18 @@ impl PageService {
 	}
 
 	pub async fn publish(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
-		let row = update_page_published_at(&self.pool, uuid, true).await?;
+		let mut tx = self.pool.begin().await?;
+		let mut row = update_page_published_at(&mut *tx, uuid, true).await?;
+		row.collections = find_page_collections(&mut *tx, row.uuid, row.site_uuid).await?;
+		tx.commit().await?;
 		Ok(row)
 	}
 
 	pub async fn unpublish(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
-		let row = update_page_published_at(&self.pool, uuid, false).await?;
+		let mut tx = self.pool.begin().await?;
+		let mut row = update_page_published_at(&mut *tx, uuid, false).await?;
+		row.collections = find_page_collections(&mut *tx, row.uuid, row.site_uuid).await?;
+		tx.commit().await?;
 		Ok(row)
 	}
 

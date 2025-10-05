@@ -6,7 +6,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
-use crate::model::SiteDetails;
+use crate::model::{CollectionRef, CollectionRefRow, SiteDetails};
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -42,6 +42,8 @@ pub struct PageDetailsRow {
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	pub published_at: Option<DateTime<Utc>>,
+	#[sqlx(skip)]
+	pub collections: Vec<CollectionRefRow>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -71,6 +73,7 @@ pub struct PageDetails {
 	#[serde(rename = "type")]
 	pub ty: PageType,
 	pub text: String,
+	pub collections: Vec<CollectionRef>,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -104,6 +107,8 @@ pub struct PageCreateReq {
 	pub ty: PageType,
 	pub text: String,
 	#[serde(default)]
+	pub collections: Vec<Uuid>,
+	#[serde(default)]
 	pub published: bool,
 }
 
@@ -116,6 +121,8 @@ pub struct PageUpdateReq {
 	#[serde(rename = "type")]
 	pub ty: PageType,
 	pub text: String,
+	#[serde(default)]
+	pub collections: Vec<Uuid>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -190,6 +197,7 @@ impl From<PageDetailsRow> for PageDetails {
 			title: row.title,
 			ty: row.ty.parse().unwrap_or(PageType::Text),
 			text: row.text,
+			collections: row.collections.into_iter().map(Into::into).collect(),
 			created_at: row.created_at,
 			updated_at: row.updated_at,
 			published_at: row.published_at,

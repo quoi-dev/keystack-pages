@@ -2,12 +2,14 @@ mod auth;
 mod templates;
 mod sites;
 mod pages;
+mod collections;
 mod files;
 
 pub use auth::*;
 pub use templates::*;
 pub use sites::*;
 pub use pages::*;
+pub use collections::*;
 pub use files::*;
 use std::sync::Arc;
 use std::time::Duration;
@@ -25,6 +27,7 @@ pub struct AppState {
 	pub templates: Arc<TemplateService>,
 	pub sites: Arc<SiteService>,
 	pub pages: Arc<PageService>,
+	pub collections: Arc<CollectionService>,
 	pub files: Arc<FileService>,
 }
 
@@ -39,6 +42,7 @@ impl AppState {
 		let templates = TemplateService::new();
 		let files = FileService::new(config.clone(), pool.clone());
 		let pages = PageService::new(pool.clone(), files.clone());
+		let collections = CollectionService::new(pool.clone());
 		let sites = SiteService::new(pool.clone(), files.clone(), pages.clone());
 
 		Arc::new(AppState {
@@ -49,6 +53,7 @@ impl AppState {
 			templates,
 			sites,
 			pages,
+			collections,
 			files,
 		})
 	}

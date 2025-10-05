@@ -481,7 +481,225 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResp" }
+
+  /api/site/{site_uuid}/collections:
+    get:
+      operationId: getCollectionsBySiteUuid
+      summary: Get collections for site
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: site_uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Collection" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+  /api/site/{site_uuid}/collection:
+    post:
+      operationId: createCollection
+      summary: Create new collection
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: site_uuid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/CollectionCreateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionDetails" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+  /api/collection/{uuid}:
+    get:
+      operationId: getCollectionDetails
+      summary: Get collection details
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionDetails" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+    put:
+      operationId: updateCollection
+      summary: Update collection
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema: { $ref: "#/components/schemas/CollectionUpdateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/CollectionDetails" }
+        400:
+          description: Bad request
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
+    delete:
+      operationId: deleteCollection
+      summary: Delete collection
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        204:
+          description: Success
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
   
+  /api/collection/{uuid}/pages:
+    get:
+      operationId: getCollectionPages
+      summary: Get pages for collection
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Page" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+
   /api/upload:
     post:
       operationId: uploadFile
@@ -622,10 +840,11 @@ components:
         title: { type: string }
         type: { $ref: "#/components/schemas/PageType" }
         text: { type: string }
+        collections: { type: array, items: { $ref: "#/components/schemas/CollectionRef" } }
         created_at: { type: string }
         updated_at: { type: string }
         published_at: { type: string }
-      required: [uuid, site_uuid, path, title, type, text, created_at, updated_at]
+      required: [uuid, site_uuid, path, title, type, text, collections, created_at, updated_at]
 
     PageCreateReq:
       type: object
@@ -636,8 +855,9 @@ components:
         title: { type: string }
         type: { $ref: "#/components/schemas/PageType" }
         text: { type: string }
+        collections: { type: array, items: { type: string } }
         published: { type: boolean }
-      required: [site_uuid, path, title, type, text]
+      required: [site_uuid, path, title, type, text, collections]
 
     PageUpdateReq:
       type: object
@@ -648,7 +868,47 @@ components:
         title: { type: string }
         type: { $ref: "#/components/schemas/PageType" }
         text: { type: string }
-      required: [site_uuid, path, title, type, text]
+        collections: { type: array, items: { type: string } }
+      required: [site_uuid, path, title, type, text, collections]
+
+    Collection:
+      type: object
+      properties:
+        uuid: { type: string }
+        site_uuid: { type: string }
+        name: { type: string }
+        created_at: { type: string }
+      required: [uuid, site_uuid, name, created_at]
+
+    CollectionDetails:
+      type: object
+      properties:
+        uuid: { type: string }
+        site_uuid: { type: string }
+        name: { type: string }
+        created_at: { type: string }
+      required: [uuid, site_uuid, name, created_at]
+
+    CollectionCreateReq:
+      type: object
+      properties:
+        site_uuid: { type: string }
+        name: { type: string }
+      required: [site_uuid, name]
+
+    CollectionUpdateReq:
+      type: object
+      properties:
+        site_uuid: { type: string }
+        name: { type: string }
+      required: [site_uuid, name]
+    
+    CollectionRef:
+      type: object
+      properties:
+        uuid: { type: string }
+        name: { type: string }
+      required: [uuid, name]
     
     UploadReq:
       type: object

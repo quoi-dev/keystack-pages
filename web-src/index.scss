@@ -1,4 +1,5 @@
 @use "@picocss/pico/scss/pico.scss";
+@use "@picocss/pico/scss/colors" as *;
 
 dialog > article > footer > button {
 	margin-bottom: 0 !important;
@@ -53,7 +54,7 @@ dialog > article > footer > button {
 
 .error {
 	color: white;
-	background-color: #ff8076;
+	background-color: $red-500;
 	border-radius: var(--pico-border-radius);
 	padding: var(--pico-spacing);
 	margin-bottom: var(--pico-spacing);
@@ -86,4 +87,38 @@ dialog > article > footer > button {
 	flex-direction: row;
 	align-items: center;
 	gap: calc(var(--pico-spacing) / 2);
+}
+
+.collection-multi-select {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	gap: var(--pico-spacing);
+	
+	& > .items {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		gap: var(--pico-spacing);
+		flex: 1;
+		width: 0;
+		overflow-x: auto;
+		
+		& > .item {
+			display: flex;
+			flex-direction: row;
+			align-items: center;
+			gap: calc(var(--pico-spacing) / 2);
+			white-space: nowrap;
+			color: var(--pico-primary-inverse);
+			background-color: var(--pico-secondary);
+			border-radius: var(--pico-border-radius);
+			line-height: var(--pico-line-height);
+			padding: var(--pico-form-element-spacing-vertical) var(--pico-form-element-spacing-horizontal);
+		}
+	}
+	
+	& > button {
+		margin-bottom: 0;
+	}
 }

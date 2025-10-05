@@ -7,6 +7,8 @@ import {PAGE_DELETE_DIALOG_ID, PageDeleteDialog} from "./PageDeleteDialog.tsx";
 import {useForm} from "react-hook-form";
 import {DateTimeView} from "./DateTimeView.tsx";
 import {PageEditor} from "./PageEditor.tsx";
+import {SiteSelect} from "./SiteSelect.tsx";
+import {CollectionMultiSelect} from "./CollectionMultiSelect.tsx";
 
 interface PageDetailsFormData {
 	siteUuid: string | undefined;
@@ -16,6 +18,7 @@ interface PageDetailsFormData {
 	type: api.PageType;
 	text: string;
 	published: boolean;
+	collections: api.CollectionRef[];
 }
 
 export const PageDetails: React.FC = () => {
@@ -83,6 +86,7 @@ export const PageDetails: React.FC = () => {
 			title: page?.title ?? "",
 			type: page?.type ?? "HTML",
 			text: page?.text ?? "",
+			collections: page?.collections ?? [],
 			published: page?.published_at !== undefined
 		});
 		if ((page?.type ?? "HTML") === "HTML") {
@@ -134,7 +138,8 @@ export const PageDetails: React.FC = () => {
 										lang: data.lang,
 										title: data.title,
 										type: data.type,
-										text: data.text
+										text: data.text,
+										collections: data.collections.map(collection => collection.uuid)
 									}
 								})
 							: await api.createPage({
@@ -146,6 +151,7 @@ export const PageDetails: React.FC = () => {
 										title: data.title,
 										type: data.type,
 										text: data.text,
+										collections: data.collections.map(collection => collection.uuid),
 										published: data.published
 									}
 								});
@@ -291,18 +297,14 @@ export const PageDetails: React.FC = () => {
 				<div className="grid">
 					<fieldset>
 						<label htmlFor="page-site">Site</label>
-						<select
+						<SiteSelect
+							control={control}
+							name="siteUuid"
 							id="page-site"
-							disabled={loading || sites === null || sites.length === 0}
+							disabled={loading}
 							required
-							{...register("siteUuid")}
-						>
-							{sites?.map(site => (
-								<option key={site.uuid} value={site.uuid}>
-									{site.domain}
-								</option>
-							))}
-						</select>
+							sites={sites}
+						/>
 					</fieldset>
 					<fieldset>
 						<label htmlFor="page-path">Path</label>
@@ -374,6 +376,15 @@ export const PageDetails: React.FC = () => {
 						</fieldset>
 					)}
 				</div>
+				<fieldset>
+					<label htmlFor="page-collections">Collections</label>
+					<CollectionMultiSelect
+						control={control}
+						name="collections"
+						id="page-collections"
+						disabled={loading}
+					/>
+				</fieldset>
 				{uuid !== undefined && (
 					<div className="grid">
 						<fieldset>

@@ -22,6 +22,11 @@ export const Navbar: React.FC = () => {
 						<Link to={`/site/${siteUuid}/pages`}>Pages</Link>
 					</li>
 				)}
+				{siteUuid !== undefined && (
+					<li>
+						<Link to={`/site/${siteUuid}/collections`}>Collections</Link>
+					</li>
+				)}
 				<li>
 					<Link to="/my-user-details">My profile</Link>
 				</li>

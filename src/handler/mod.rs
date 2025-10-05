@@ -1,6 +1,7 @@
 mod auth;
 mod pages;
 mod sites;
+mod collections;
 mod files;
 
 use std::sync::Arc;
@@ -14,6 +15,7 @@ use crate::service::AppState;
 use auth::*;
 use pages::*;
 use sites::*;
+use collections::*;
 use files::*;
 
 pub fn build_admin_router(state: Arc<AppState>) -> Router {
@@ -41,6 +43,16 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
 		.route("/api/page/{uuid}", delete(delete_page))
 		.route("/api/page/{uuid}/publish", post(publish_page))
 		.route("/api/page/{uuid}/publish", delete(unpublish_page))
+		// Collections
+		.route(
+			"/api/site/{site_uuid}/collections",
+			get(get_collections_by_site_uuid),
+		)
+		.route("/api/site/{site_uuid}/collection", post(create_collection))
+		.route("/api/collection/{uuid}", get(get_collection_details))
+		.route("/api/collection/{uuid}", put(update_collection))
+		.route("/api/collection/{uuid}", delete(delete_collection))
+		.route("/api/collection/{uuid}/pages", get(get_collection_pages))
 		// Files
 		.route(
 			"/api/upload",
