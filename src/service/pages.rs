@@ -107,10 +107,7 @@ impl PageService {
 		Ok(path)
 	}
 
-	pub fn normalize_lang<'a>(
-		&self,
-		lang: Option<&'a str>,
-	) -> Result<Option<&'a str>, PageServiceError> {
+	pub fn normalize_lang(&self, lang: Option<&str>) -> Result<Option<String>, PageServiceError> {
 		let Some(lang) = lang else { return Ok(None) };
 		let lang = lang.trim();
 		if lang.is_empty() {
@@ -119,7 +116,7 @@ impl PageService {
 		if !self.lang_pattern.is_match(lang) {
 			return Err(PageServiceError::InvalidLang(lang.into()));
 		}
-		Ok(Some(lang))
+		Ok(Some(lang.to_ascii_lowercase()))
 	}
 
 	pub async fn find_all_by_site_uuid(
@@ -148,7 +145,7 @@ impl PageService {
 			PageInsertParams {
 				site_uuid: req.site_uuid,
 				path,
-				lang,
+				lang: lang.as_deref(),
 				title: req.title.trim(),
 				ty: req.ty,
 				text: req.text.trim(),
@@ -182,7 +179,7 @@ impl PageService {
 			PageUpdateParams {
 				site_uuid: req.site_uuid,
 				path,
-				lang,
+				lang: lang.as_deref(),
 				title: req.title.trim(),
 				ty: req.ty,
 				text: req.text.trim(),

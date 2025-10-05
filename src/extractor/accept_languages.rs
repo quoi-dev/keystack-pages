@@ -36,12 +36,18 @@ impl AcceptLanguages {
 			.filter(|(code, _)| *code != "*")
 			.collect::<Vec<_>>();
 		items.sort_by(|(_, a), (_, b)| b.total_cmp(a));
-		let mut seen = AHashSet::default();
+		let mut seen: AHashSet<String> = AHashSet::default();
 		items
 			.into_iter()
 			.flat_map(|(k, _)| Self::expand_item(k))
-			.filter(|s| seen.insert(*s))
-			.map(str::to_owned)
+			.filter_map(|s| {
+				let value = s.to_ascii_lowercase();
+				if seen.insert(value.clone()) {
+					Some(value)
+				} else {
+					None
+				}
+			})
 			.collect::<Vec<_>>()
 	}
 }

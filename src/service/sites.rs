@@ -84,10 +84,10 @@ impl SiteService {
 		Ok(domain.to_ascii_lowercase())
 	}
 
-	fn normalize_fallback_lang<'a>(
+	fn normalize_fallback_lang(
 		&self,
-		lang: Option<&'a str>,
-	) -> Result<Option<&'a str>, SiteServiceError> {
+		lang: Option<&str>,
+	) -> Result<Option<String>, SiteServiceError> {
 		match self.pages.normalize_lang(lang) {
 			Ok(lang) => Ok(lang),
 			Err(PageServiceError::InvalidLang(lang)) => {
@@ -131,7 +131,7 @@ impl SiteService {
 			&self.pool,
 			SiteInsertParams {
 				domain: &domain,
-				fallback_lang,
+				fallback_lang: fallback_lang.as_deref(),
 				google_tag_id,
 				privacy_policy_url: req
 					.privacy_policy_url
@@ -171,7 +171,7 @@ impl SiteService {
 			uuid,
 			SiteUpdateParams {
 				domain: &domain,
-				fallback_lang,
+				fallback_lang: fallback_lang.as_deref(),
 				google_tag_id,
 				privacy_policy_url: req
 					.privacy_policy_url
