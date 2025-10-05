@@ -7,7 +7,7 @@ const PRIVACY_POLICY_CONSENT_KEY = "privacy-policy-consent";
 
 const privacyPolicyUrl = (document.querySelector("meta[name=privacy-policy-url]") as HTMLMetaElement | null)?.content;
 
-if (privacyPolicyUrl !== undefined) {
+if ("gtag" in window && privacyPolicyUrl !== undefined) {
 	if (localStorage.getItem(PRIVACY_POLICY_CONSENT_KEY) === null) {
 		const locale = (locales as any)[document.documentElement.lang ?? "en"] ?? locales.en;
 		const block = document.createElement("div");
