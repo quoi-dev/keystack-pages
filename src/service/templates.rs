@@ -2,7 +2,7 @@ use std::sync::Arc;
 use handlebars::Handlebars;
 use serde_json::json;
 use thiserror::Error;
-use crate::model::{OAuthContext, PageDetails};
+use crate::model::{OAuthContext, PageDetails, SiteDetails};
 
 #[derive(Debug, Error)]
 pub enum TemplateServiceError {
@@ -43,20 +43,25 @@ impl TemplateService {
 		Ok(html)
 	}
 
-	pub fn render_page(&self, page: PageDetails) -> Result<String, TemplateServiceError> {
+	pub fn render_page(
+		&self,
+		site: SiteDetails,
+		page: PageDetails,
+		available_langs: Vec<Option<String>>,
+	) -> Result<String, TemplateServiceError> {
 		let params = json!({
 			"path": &page.path,
 			"title": &page.title,
 			"text": &page.text,
 			"lang": &page.lang,
-			"fallback_lang": &page.fallback_lang,
-			"available_langs": page.available_langs.iter()
+			"fallback_lang": &site.fallback_lang,
+			"available_langs": available_langs.iter()
 				.filter(|s| s.as_deref() != page.lang.as_deref())
 				.collect::<Vec<_>>(),
-			"has_multiple_langs": page.available_langs.len() > 1,
-			"google_tag_id": &page.google_tag_id,
-			"privacy_policy_url": &page.privacy_policy_url,
-			"favicon_url": &page.favicon_url,
+			"has_multiple_langs": available_langs.len() > 1,
+			"google_tag_id": &site.google_tag_id,
+			"privacy_policy_url": &site.privacy_policy_url,
+			"favicon_url": &site.favicon_url,
 		});
 		let html = self.handlebars.render("page", &params)?;
 		Ok(html)

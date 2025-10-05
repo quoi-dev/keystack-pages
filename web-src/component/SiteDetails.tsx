@@ -14,6 +14,7 @@ interface SiteDetailsFormData {
 	privacyPolicyUrl: string;
 	faviconUrl: string;
 	favicon: File[];
+	notFoundPath: string;
 }
 
 export const SiteDetails: React.FC = () => {
@@ -55,7 +56,8 @@ export const SiteDetails: React.FC = () => {
 			googleTagId: site?.google_tag_id ?? "",
 			privacyPolicyUrl: site?.privacy_policy_url ?? "",
 			faviconUrl: site?.favicon_url ?? "",
-			favicon: []
+			favicon: [],
+			notFoundPath: site?.not_found_path ?? ""
 		});
 	}, [site]);
 
@@ -94,7 +96,8 @@ export const SiteDetails: React.FC = () => {
 										fallback_lang: data.fallbackLang,
 										google_tag_id: data.googleTagId,
 										privacy_policy_url: data.privacyPolicyUrl,
-										favicon_url: data.faviconUrl
+										favicon_url: data.faviconUrl,
+										not_found_path: data.notFoundPath
 									}
 								})
 							: await api.createSite({
@@ -103,7 +106,8 @@ export const SiteDetails: React.FC = () => {
 										fallback_lang: data.fallbackLang,
 										google_tag_id: data.googleTagId,
 										privacy_policy_url: data.privacyPolicyUrl,
-										favicon_url: data.faviconUrl
+										favicon_url: data.faviconUrl,
+										not_found_path: data.notFoundPath
 									}
 								});
 					if (res.error) {
@@ -201,6 +205,11 @@ export const SiteDetails: React.FC = () => {
 							{...register("favicon")}
 						/>
 					</div>
+				</fieldset>
+				<fieldset>
+					<label htmlFor="site-not-found-path">Not found page path</label>
+					<input id="site-not-found-path" type="text" disabled={loading} {...register("notFoundPath")} />
+					<small>Shouldn't include language code.</small>
 				</fieldset>
 				<div className="grid">
 					<button type="submit" disabled={loading} aria-busy={loading}>

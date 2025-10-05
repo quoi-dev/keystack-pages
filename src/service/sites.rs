@@ -122,6 +122,11 @@ impl SiteService {
 			.map(str::trim)
 			.filter(|s| !s.is_empty());
 		let favicon_file_uuid = favicon_url.and_then(|s| self.files.extract_file_uuid(s));
+		let not_found_path = req
+			.not_found_path
+			.as_deref()
+			.map(str::trim)
+			.filter(|s| !s.is_empty());
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
@@ -135,6 +140,7 @@ impl SiteService {
 					.filter(|s| !s.is_empty()),
 				favicon_url,
 				favicon_file_uuid,
+				not_found_path,
 			},
 		)
 		.await?;
@@ -155,6 +161,11 @@ impl SiteService {
 			.map(str::trim)
 			.filter(|s| !s.is_empty());
 		let favicon_file_uuid = favicon_url.and_then(|s| self.files.extract_file_uuid(s));
+		let not_found_path = req
+			.not_found_path
+			.as_deref()
+			.map(str::trim)
+			.filter(|s| !s.is_empty());
 		let row = update_site(
 			&self.pool,
 			uuid,
@@ -169,6 +180,7 @@ impl SiteService {
 					.filter(|s| !s.is_empty()),
 				favicon_url,
 				favicon_file_uuid,
+				not_found_path,
 			},
 		)
 		.await?;

@@ -5,10 +5,9 @@ use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::Json;
 use axum_extra::extract::{Form, Host};
 use reqwest::StatusCode;
-use rustc_hash::FxHashMap;
 use uuid::Uuid;
 use crate::extractor::{AcceptLanguages, Auth};
-use crate::model::{ErrorResp, Page, PageCreateReq, PageDetails, PageDetailsRow, PageUpdateReq};
+use crate::model::{ErrorResp, Page, PageCreateReq, PageDetails, PageLookupOutcome, PageUpdateReq};
 use crate::service::{AppState, PageServiceError};
 
 pub async fn get_page_html(
@@ -17,61 +16,31 @@ pub async fn get_page_html(
 	AcceptLanguages(languages): AcceptLanguages,
 	uri: Uri,
 ) -> Result<Response, ErrorResp> {
-	let trimmed_path = uri.path().trim_start_matches('/');
-	let (lang, subpath) = trimmed_path.split_once('/').unwrap_or((trimmed_path, ""));
-	let query_suffix = uri
-		.query()
-		.map(|value| format!("?{}", value))
-		.unwrap_or_else(String::new);
-	let row = match state
-		.pages
-		.find_details_by_domain_path_and_lang(&host, &format!("/{subpath}"), Some(lang))
-		.await
-	{
-		Ok(details) => Ok(Some(details)),
-		Err(PageServiceError::SitePathNotFound(_, _, _)) => Ok(None),
-		Err(err) => Err(err),
-	}?;
-	if let Some(row) = row {
-		let html = state.templates.render_page(row.into())?;
-		return Ok(Html(html).into_response());
-	}
-	let rows = state
-		.pages
-		.find_all_details_by_domain_and_path(&host, uri.path())
-		.await?;
-	let fallback_lang = rows
-		.iter()
-		.filter_map(|row| row.fallback_lang.clone())
-		.next();
-	let mut pages: FxHashMap<Option<String>, PageDetailsRow> = rows
-		.into_iter()
-		.map(|row| (row.lang.clone(), row))
-		.collect();
-	if let Some(page) = pages.remove(&None) {
-		let html = state.templates.render_page(page.into())?;
-		return Ok(Html(html).into_response());
-	}
-	for lang in languages {
-		let Some(page) = pages.remove(&Some(lang.clone())) else {
-			continue;
-		};
-		return Ok(
-			Redirect::to(&format!("/{}{}{}", lang, page.path, query_suffix)).into_response(),
-		);
-	}
-	if let Some(fallback_lang) = fallback_lang {
-		if let Some(page) = pages.remove(&Some(fallback_lang.clone())) {
-			return Ok(
-				Redirect::to(&format!("/{}{}{}", fallback_lang, page.path, query_suffix))
-					.into_response(),
-			);
+	let langs = languages.iter().map(String::as_str).collect::<Vec<_>>();
+	match state.pages.lookup(&host, uri.path(), &langs).await? {
+		PageLookupOutcome::PageFound {
+			page,
+			site,
+			available_langs,
+		} => {
+			let html = state.templates.render_page(site, page, available_langs)?;
+			Ok(Html(html).into_response())
+		}
+		PageLookupOutcome::Redirect { url, .. } => Ok(Redirect::to(&url).into_response()),
+		PageLookupOutcome::PageNotFound {
+			page: Some(page),
+			site,
+		} => {
+			let html = state.templates.render_page(site, page, Vec::new())?;
+			Ok((StatusCode::NOT_FOUND, Html(html)).into_response())
+		}
+		PageLookupOutcome::PageNotFound { page: None, .. } | PageLookupOutcome::DomainNotFound => {
+			Err(ErrorResp::new_static(
+				StatusCode::NOT_FOUND,
+				"Page not found",
+			))
 		}
 	}
-	Err(ErrorResp::new_static(
-		StatusCode::NOT_FOUND,
-		"Page not found",
-	))
 }
 
 pub async fn get_admin_page(State(state): State<Arc<AppState>>) -> Result<Html<String>, ErrorResp> {

@@ -36,11 +36,27 @@ pub async fn find_site_by_uuid<'a, E: PgExecutor<'a>>(
 ) -> Result<Option<SiteDetailsRow>, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
 		"SELECT uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
-		favicon_url, created_at \
+		favicon_url, not_found_path, created_at \
 		FROM sites \
 		WHERE uuid = $1",
 	)
 	.bind(uuid)
+	.fetch_optional(executor)
+	.await?;
+	Ok(row)
+}
+
+pub async fn find_site_by_domain<'a, E: PgExecutor<'a>>(
+	executor: E,
+	domain: &str,
+) -> Result<Option<SiteDetailsRow>, SiteRepositoryError> {
+	let row = query_as::<_, SiteDetailsRow>(
+		"SELECT uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
+		favicon_url, not_found_path, created_at \
+		FROM sites \
+		WHERE domain = $1",
+	)
+	.bind(domain)
 	.fetch_optional(executor)
 	.await?;
 	Ok(row)
@@ -52,10 +68,11 @@ pub async fn insert_site<'a, E: PgExecutor<'a>>(
 ) -> Result<SiteDetailsRow, SiteRepositoryError> {
 	let row = query_as::<_, SiteDetailsRow>(
 		"INSERT INTO sites \
-		(domain, fallback_lang, google_tag_id, privacy_policy_url, favicon_url, favicon_file_uuid) \
-		VALUES ($1, $2, $3, $4, $5, $6) \
+		(domain, fallback_lang, google_tag_id, privacy_policy_url, favicon_url, favicon_file_uuid, \
+		not_found_path) \
+		VALUES ($1, $2, $3, $4, $5, $6, $7) \
 		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
-		favicon_url, created_at",
+		favicon_url, not_found_path, created_at",
 	)
 	.bind(params.domain)
 	.bind(params.fallback_lang)
@@ -63,6 +80,7 @@ pub async fn insert_site<'a, E: PgExecutor<'a>>(
 	.bind(params.privacy_policy_url)
 	.bind(params.favicon_url)
 	.bind(params.favicon_file_uuid)
+	.bind(params.not_found_path)
 	.fetch_one(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {
@@ -81,10 +99,10 @@ pub async fn update_site<'a, E: PgExecutor<'a>>(
 	let row = query_as::<_, SiteDetailsRow>(
 		"UPDATE sites \
 		SET domain = $2, fallback_lang = $3, google_tag_id = $4, privacy_policy_url = $5, \
-		favicon_url = $6, favicon_file_uuid = $7 \
+		favicon_url = $6, favicon_file_uuid = $7, not_found_path = $8 \
 		WHERE uuid = $1 \
 		RETURNING uuid, domain, fallback_lang, google_tag_id, privacy_policy_url, \
-		favicon_url, created_at",
+		favicon_url, not_found_path, created_at",
 	)
 	.bind(uuid)
 	.bind(params.domain)
@@ -93,6 +111,7 @@ pub async fn update_site<'a, E: PgExecutor<'a>>(
 	.bind(params.privacy_policy_url)
 	.bind(params.favicon_url)
 	.bind(params.favicon_file_uuid)
+	.bind(params.not_found_path)
 	.fetch_optional(executor)
 	.await
 	.map_err(|err| match get_failed_constraint(&err) {

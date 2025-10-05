@@ -1,6 +1,6 @@
 use assert_matches::assert_matches;
 use uuid::Uuid;
-use crate::model::{PageCreateReq, PageUpdateReq, SiteCreateReq};
+use crate::model::{PageCreateReq, PageLookupOutcome, PageUpdateReq, SiteCreateReq};
 use crate::service::{AppState, PageServiceError};
 
 #[tokio::test]
@@ -15,6 +15,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			google_tag_id: None,
 			privacy_policy_url: None,
 			favicon_url: None,
+			not_found_path: None,
 		})
 		.await
 		.unwrap();
@@ -80,6 +81,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			google_tag_id: None,
 			privacy_policy_url: None,
 			favicon_url: None,
+			not_found_path: None,
 		})
 		.await
 		.unwrap();
@@ -131,4 +133,180 @@ async fn updating_page_to_existing_lang_returns_error() {
 		Err(PageServiceError::PathExists(err_site_uuid, err_path, err_lang))
 			if err_site_uuid == site.uuid && err_path == existing_path && err_lang == existing_lang
 	);
+}
+
+#[tokio::test]
+async fn test_page_lookup() {
+	let state = AppState::new_test().await;
+	let domain = format!("{}.example.com", Uuid::now_v7());
+	let site = state
+		.sites
+		.create(SiteCreateReq {
+			domain: domain.clone(),
+			fallback_lang: Some("en".into()),
+			google_tag_id: None,
+			privacy_policy_url: None,
+			favicon_url: None,
+			not_found_path: None,
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/foo".into(),
+			lang: Some("en".into()),
+			title: "English".into(),
+			text: "".into(),
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/foo".into(),
+			lang: Some("fr".into()),
+			title: "French".into(),
+			text: "".into(),
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/bar".into(),
+			lang: None,
+			title: "Neutral".into(),
+			text: "".into(),
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	let redirect = state.pages.lookup(&domain, "/foo", &["fr"]).await.unwrap();
+	match redirect {
+		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/fr/foo"),
+		_ => panic!("Unexpected result: {redirect:?}"),
+	}
+
+	let redirect = state.pages.lookup(&domain, "/foo", &["en"]).await.unwrap();
+	match redirect {
+		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/en/foo"),
+		_ => panic!("Unexpected result: {redirect:?}"),
+	}
+
+	let redirect = state.pages.lookup(&domain, "/foo", &["ru"]).await.unwrap();
+	match redirect {
+		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/en/foo"),
+		_ => panic!("Unexpected result: {redirect:?}"),
+	}
+
+	let found = state.pages.lookup(&domain, "/fr/foo", &[]).await.unwrap();
+	match found {
+		PageLookupOutcome::PageFound {
+			page,
+			available_langs,
+			..
+		} => {
+			assert_eq!(page.title, "French");
+			assert_eq!(available_langs.contains(&Some("en".into())), true);
+			assert_eq!(available_langs.contains(&Some("fr".into())), true);
+		}
+		_ => panic!("Unexpected result: {found:?}"),
+	}
+
+	let found = state.pages.lookup(&domain, "/bar", &[]).await.unwrap();
+	match found {
+		PageLookupOutcome::PageFound {
+			page,
+			available_langs,
+			..
+		} => {
+			assert_eq!(page.title, "Neutral");
+			assert_eq!(available_langs.contains(&None), true);
+		}
+		_ => panic!("Unexpected result: {found:?}"),
+	}
+
+	let not_found = state.pages.lookup(&domain, "/", &[]).await.unwrap();
+	assert_matches!(not_found, PageLookupOutcome::PageNotFound { .. });
+
+	let not_found = state
+		.pages
+		.lookup(&format!("{}.example.com", Uuid::now_v7()), "/", &[])
+		.await
+		.unwrap();
+	assert_matches!(not_found, PageLookupOutcome::DomainNotFound { .. });
+}
+
+#[tokio::test]
+async fn test_not_found_page_lookup() {
+	let state = AppState::new_test().await;
+	let domain = format!("{}.example.com", Uuid::now_v7());
+	let site = state
+		.sites
+		.create(SiteCreateReq {
+			domain: domain.clone(),
+			fallback_lang: Some("en".into()),
+			google_tag_id: None,
+			privacy_policy_url: None,
+			favicon_url: None,
+			not_found_path: Some("/foo".into()),
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/foo".into(),
+			lang: Some("en".into()),
+			title: "English".into(),
+			text: "".into(),
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/foo".into(),
+			lang: Some("fr".into()),
+			title: "French".into(),
+			text: "".into(),
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	let not_found = state.pages.lookup(&domain, "/bar", &["fr"]).await.unwrap();
+	match not_found {
+		PageLookupOutcome::PageNotFound {
+			page: Some(page), ..
+		} => {
+			assert_eq!(page.title, "French");
+		}
+		_ => panic!("Unexpected result: {not_found:?}"),
+	}
+
+	let not_found = state.pages.lookup(&domain, "/bar", &[]).await.unwrap();
+	match not_found {
+		PageLookupOutcome::PageNotFound {
+			page: Some(page), ..
+		} => {
+			assert_eq!(page.title, "English");
+		}
+		_ => panic!("Unexpected result: {not_found:?}"),
+	}
 }

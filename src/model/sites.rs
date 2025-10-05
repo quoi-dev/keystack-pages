@@ -19,6 +19,7 @@ pub struct SiteDetailsRow {
 	pub google_tag_id: Option<String>,
 	pub privacy_policy_url: Option<String>,
 	pub favicon_url: Option<String>,
+	pub not_found_path: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -43,6 +44,8 @@ pub struct SiteDetails {
 	pub privacy_policy_url: Option<String>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub favicon_url: Option<String>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub not_found_path: Option<String>,
 	pub created_at: DateTime<Utc>,
 }
 
@@ -53,6 +56,7 @@ pub struct SiteCreateReq {
 	pub google_tag_id: Option<String>,
 	pub privacy_policy_url: Option<String>,
 	pub favicon_url: Option<String>,
+	pub not_found_path: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -62,6 +66,7 @@ pub struct SiteUpdateReq {
 	pub google_tag_id: Option<String>,
 	pub privacy_policy_url: Option<String>,
 	pub favicon_url: Option<String>,
+	pub not_found_path: Option<String>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -72,6 +77,7 @@ pub struct SiteInsertParams<'a> {
 	pub privacy_policy_url: Option<&'a str>,
 	pub favicon_url: Option<&'a str>,
 	pub favicon_file_uuid: Option<Uuid>,
+	pub not_found_path: Option<&'a str>,
 }
 
 #[derive(Debug, Copy, Clone)]
@@ -82,6 +88,7 @@ pub struct SiteUpdateParams<'a> {
 	pub privacy_policy_url: Option<&'a str>,
 	pub favicon_url: Option<&'a str>,
 	pub favicon_file_uuid: Option<Uuid>,
+	pub not_found_path: Option<&'a str>,
 }
 
 impl From<SiteRow> for Site {
@@ -104,6 +111,7 @@ impl From<SiteDetailsRow> for SiteDetails {
 			google_tag_id: row.google_tag_id,
 			privacy_policy_url: row.privacy_policy_url,
 			favicon_url: row.favicon_url,
+			not_found_path: row.not_found_path,
 			created_at: row.created_at,
 		}
 	}

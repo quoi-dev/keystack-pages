@@ -17,9 +17,6 @@ pub enum PageRepositoryError {
 
 	#[error("Page with site_uuid {0}, path {1:?} and lang {2:?} already exists")]
 	PathExists(Uuid, String, Option<String>),
-
-	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
-	SitePathNotFound(String, String, Option<String>),
 }
 
 pub async fn find_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
@@ -53,58 +50,28 @@ pub async fn find_page_by_uuid<'a, E: PgExecutor<'a>>(
 	Ok(row)
 }
 
-pub async fn find_page_details_by_domain_path_and_lang<'a, E: PgExecutor<'a>>(
+pub async fn find_page_details_by_site_uuid_path_and_lang<'a, E: PgExecutor<'a>>(
 	executor: E,
-	domain: &'a str,
+	site_uuid: Uuid,
 	path: &'a str,
 	lang: Option<&'a str>,
-) -> Result<PageDetailsRow, PageRepositoryError> {
+) -> Result<Option<PageDetailsRow>, PageRepositoryError> {
 	let row = query_as::<_, PageDetailsRow>(
-		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.text, \
-		p.created_at, p.updated_at, p.published_at, \
-		s.fallback_lang, s.google_tag_id, s.privacy_policy_url, s.favicon_url \
-		FROM pages p \
-		INNER JOIN sites s ON s.uuid = p.site_uuid \
-		WHERE s.domain = $1 \
-		AND p.path = $2 \
-		AND (($3 IS NOT NULL AND p.lang = $3) OR ($3 IS NULL AND p.lang IS NULL)) \
-		AND p.published_at IS NOT NULL \
-		AND p.published_at <= CURRENT_TIMESTAMP",
+		"SELECT uuid, site_uuid, path, lang, title, text, \
+		created_at, updated_at, published_at \
+		FROM pages \
+		WHERE site_uuid = $1
+		AND path = $2 \
+		AND (($3 IS NOT NULL AND lang = $3) OR ($3 IS NULL AND lang IS NULL)) \
+		AND published_at IS NOT NULL \
+		AND published_at <= CURRENT_TIMESTAMP",
 	)
-	.bind(domain)
+	.bind(site_uuid)
 	.bind(path)
 	.bind(lang)
 	.fetch_optional(executor)
 	.await?;
-	row.ok_or(PageRepositoryError::SitePathNotFound(
-		domain.to_owned(),
-		path.to_owned(),
-		lang.map(str::to_owned),
-	))
-}
-
-pub async fn find_all_page_details_by_domain_and_path<'a, E: PgExecutor<'a>>(
-	executor: E,
-	domain: &'a str,
-	path: &'a str,
-) -> Result<Vec<PageDetailsRow>, PageRepositoryError> {
-	let rows = query_as::<_, PageDetailsRow>(
-		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.text, \
-		p.created_at, p.updated_at, p.published_at, \
-		s.fallback_lang, s.google_tag_id, s.privacy_policy_url, s.favicon_url \
-		FROM pages p \
-		INNER JOIN sites s ON s.uuid = p.site_uuid \
-		WHERE s.domain = $1 \
-		AND p.path = $2 \
-		AND p.published_at IS NOT NULL \
-		AND p.published_at <= CURRENT_TIMESTAMP \
-		ORDER BY lang",
-	)
-	.bind(domain)
-	.bind(path)
-	.fetch_all(executor)
-	.await?;
-	Ok(rows)
+	Ok(row)
 }
 
 pub async fn find_all_page_langs<'a, E: PgExecutor<'a>>(

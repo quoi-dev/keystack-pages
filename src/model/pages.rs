@@ -2,6 +2,7 @@ use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
+use crate::model::SiteDetails;
 
 #[derive(Debug, Clone, FromRow)]
 pub struct PageRow {
@@ -26,16 +27,6 @@ pub struct PageDetailsRow {
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	pub published_at: Option<DateTime<Utc>>,
-	#[sqlx(default)]
-	pub fallback_lang: Option<String>,
-	#[sqlx(default)]
-	pub available_langs: Vec<Option<String>>,
-	#[sqlx(default)]
-	pub google_tag_id: Option<String>,
-	#[sqlx(default)]
-	pub privacy_policy_url: Option<String>,
-	#[sqlx(default)]
-	pub favicon_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -65,16 +56,23 @@ pub struct PageDetails {
 	pub updated_at: DateTime<Utc>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub published_at: Option<DateTime<Utc>>,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub fallback_lang: Option<String>,
-	#[serde(skip_serializing_if = "Vec::is_empty")]
-	pub available_langs: Vec<Option<String>>,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub google_tag_id: Option<String>,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub privacy_policy_url: Option<String>,
-	#[serde(skip_serializing_if = "Option::is_none")]
-	pub favicon_url: Option<String>,
+}
+
+#[derive(Debug, Clone)]
+pub enum PageLookupOutcome {
+	PageFound {
+		site: SiteDetails,
+		page: PageDetails,
+		available_langs: Vec<Option<String>>,
+	},
+	Redirect {
+		url: String,
+	},
+	PageNotFound {
+		site: SiteDetails,
+		page: Option<PageDetails>,
+	},
+	DomainNotFound,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -143,11 +141,6 @@ impl From<PageDetailsRow> for PageDetails {
 			created_at: row.created_at,
 			updated_at: row.updated_at,
 			published_at: row.published_at,
-			fallback_lang: row.fallback_lang,
-			available_langs: row.available_langs,
-			google_tag_id: row.google_tag_id,
-			privacy_policy_url: row.privacy_policy_url,
-			favicon_url: row.favicon_url,
 		}
 	}
 }

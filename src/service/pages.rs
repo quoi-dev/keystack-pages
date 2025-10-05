@@ -1,16 +1,18 @@
 use std::sync::Arc;
 use regex::Regex;
+use rustc_hash::FxHashSet;
 use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{
-	PageCreateReq, PageDetailsRow, PageInsertParams, PageRow, PageUpdateParams, PageUpdateReq,
+	PageCreateReq, PageDetailsRow, PageInsertParams, PageLookupOutcome, PageRow, PageUpdateParams,
+	PageUpdateReq,
 };
 use crate::repository::{
-	delete_page, delete_unused_page_files, find_page_details_by_domain_path_and_lang,
-	find_page_by_uuid, find_pages_by_site_uuid, insert_page, insert_page_files, update_page,
-	update_page_published_at, PageFilesRepositoryError, PageRepositoryError,
-	find_all_page_details_by_domain_and_path, find_all_page_langs,
+	delete_page, delete_unused_page_files, find_page_by_uuid, find_pages_by_site_uuid, insert_page,
+	insert_page_files, update_page, update_page_published_at, PageFilesRepositoryError,
+	PageRepositoryError, find_all_page_langs, find_site_by_domain, SiteRepositoryError,
+	find_page_details_by_site_uuid_path_and_lang,
 };
 use crate::service::FileService;
 
@@ -20,10 +22,13 @@ pub enum PageServiceError {
 	Sqlx(#[from] sqlx::Error),
 
 	#[error(transparent)]
-	PageRepositoryError(PageRepositoryError),
+	PageRepository(PageRepositoryError),
 
 	#[error(transparent)]
-	PageFilesRepositoryError(#[from] PageFilesRepositoryError),
+	PageFilesRepository(#[from] PageFilesRepositoryError),
+
+	#[error(transparent)]
+	SiteRepository(#[from] SiteRepositoryError),
 
 	#[error("Page with uuid={0} not found")]
 	PageNotFound(Uuid),
@@ -33,9 +38,6 @@ pub enum PageServiceError {
 
 	#[error("Page with site_uuid={0}, path={1:?} and lang {2:?} already exists")]
 	PathExists(Uuid, String, Option<String>),
-
-	#[error("Page with domain {0:?}, path {1:?} and lang {2:?} not found")]
-	SitePathNotFound(String, String, Option<String>),
 
 	#[error("Invalid page path: {0}")]
 	InvalidPath(String),
@@ -54,10 +56,7 @@ impl From<PageRepositoryError> for PageServiceError {
 			PageRepositoryError::PathExists(site_uuid, path, lang) => {
 				PageServiceError::PathExists(site_uuid, path, lang)
 			}
-			PageRepositoryError::SitePathNotFound(domain, path, lang) => {
-				PageServiceError::SitePathNotFound(domain, path, lang)
-			}
-			_ => PageServiceError::PageRepositoryError(err),
+			_ => PageServiceError::PageRepository(err),
 		}
 	}
 }
@@ -116,32 +115,6 @@ impl PageService {
 	pub async fn find_details(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
 		let row = find_page_by_uuid(&self.pool, uuid).await?;
 		row.ok_or(PageServiceError::PageNotFound(uuid))
-	}
-
-	pub async fn find_details_by_domain_path_and_lang(
-		&self,
-		domain: &str,
-		path: &str,
-		lang: Option<&str>,
-	) -> Result<PageDetailsRow, PageServiceError> {
-		let mut tx = self.pool.begin().await?;
-		let mut row =
-			find_page_details_by_domain_path_and_lang(&mut *tx, domain, path, lang).await?;
-		row.available_langs = find_all_page_langs(&mut *tx, row.site_uuid, &row.path).await?;
-		Ok(row)
-	}
-
-	pub async fn find_all_details_by_domain_and_path(
-		&self,
-		domain: &str,
-		path: &str,
-	) -> Result<Vec<PageDetailsRow>, PageServiceError> {
-		let mut rows = find_all_page_details_by_domain_and_path(&self.pool, domain, path).await?;
-		let langs: Vec<_> = rows.iter().map(|row| row.lang.clone()).collect();
-		for row in &mut rows {
-			row.available_langs = langs.clone();
-		}
-		Ok(rows)
 	}
 
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
@@ -214,6 +187,101 @@ impl PageService {
 	pub async fn unpublish(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {
 		let row = update_page_published_at(&self.pool, uuid, false).await?;
 		Ok(row)
+	}
+
+	pub async fn lookup(
+		&self,
+		host: &str,
+		path: &str,
+		accept_languages: &[&str],
+	) -> Result<PageLookupOutcome, PageServiceError> {
+		let mut tx = self.pool.begin().await?;
+		let Some(site) = find_site_by_domain(&mut *tx, host).await? else {
+			return Ok(PageLookupOutcome::DomainNotFound);
+		};
+		let trimmed_path = path.trim_start_matches('/');
+		let (lang, subpath) = trimmed_path.split_once('/').unwrap_or((trimmed_path, ""));
+		let subpath = format!("/{subpath}");
+		let page =
+			find_page_details_by_site_uuid_path_and_lang(&mut *tx, site.uuid, &subpath, Some(lang))
+				.await?;
+		if let Some(page) = page {
+			let langs = find_all_page_langs(&mut *tx, site.uuid, &subpath).await?;
+			return Ok(PageLookupOutcome::PageFound {
+				site: site.into(),
+				page: page.into(),
+				available_langs: langs,
+			});
+		}
+		let langs = find_all_page_langs(&mut *tx, site.uuid, path).await?;
+		let langs_set = langs
+			.iter()
+			.map(|lang| lang.as_deref())
+			.collect::<FxHashSet<_>>();
+		if langs_set.contains(&None) {
+			let page =
+				find_page_details_by_site_uuid_path_and_lang(&mut *tx, site.uuid, path, None)
+					.await?;
+			if let Some(page) = page {
+				return Ok(PageLookupOutcome::PageFound {
+					site: site.into(),
+					page: page.into(),
+					available_langs: langs,
+				});
+			}
+		}
+		for lang in accept_languages {
+			if langs_set.contains(&Some(lang)) {
+				return Ok(PageLookupOutcome::Redirect {
+					url: format!("/{lang}{path}"),
+				});
+			}
+		}
+		if let Some(fallback_lang) = site.fallback_lang.as_deref() {
+			if langs_set.contains(&Some(fallback_lang)) {
+				return Ok(PageLookupOutcome::Redirect {
+					url: format!("/{fallback_lang}{path}"),
+				});
+			}
+		}
+		if let Some(not_found_path) = &site.not_found_path {
+			let langs = find_all_page_langs(&mut *tx, site.uuid, not_found_path).await?;
+			let langs_set = langs
+				.iter()
+				.map(|lang| lang.as_deref())
+				.collect::<FxHashSet<_>>();
+			let mut found_lang: Option<&str> = None;
+			for lang in accept_languages {
+				if langs_set.contains(&Some(lang)) {
+					found_lang = Some(*lang);
+					break;
+				}
+			}
+			if found_lang.is_none() {
+				if let Some(fallback_lang) = site.fallback_lang.as_deref() {
+					if langs_set.contains(&Some(fallback_lang)) {
+						found_lang = Some(fallback_lang);
+					}
+				}
+			}
+			let page = find_page_details_by_site_uuid_path_and_lang(
+				&mut *tx,
+				site.uuid,
+				not_found_path,
+				found_lang,
+			)
+			.await?;
+			if let Some(page) = page {
+				return Ok(PageLookupOutcome::PageNotFound {
+					site: site.into(),
+					page: Some(page.into()),
+				});
+			}
+		}
+		Ok(PageLookupOutcome::PageNotFound {
+			site: site.into(),
+			page: None,
+		})
 	}
 }
 

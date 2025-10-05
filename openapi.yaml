@@ -568,6 +568,7 @@ components:
         google_tag_id: { type: string }
         privacy_policy_url: { type: string }
         favicon_url: { type: string }
+        not_found_path: { type: string }
         created_at: { type: string }
       required: [ uuid, domain, created_at ]
 
@@ -579,6 +580,7 @@ components:
         google_tag_id: { type: string }
         privacy_policy_url: { type: string }
         favicon_url: { type: string }
+        not_found_path: { type: string }
       required: [domain]
     
     SiteUpdateReq:
@@ -589,6 +591,7 @@ components:
         google_tag_id: { type: string }
         privacy_policy_url: { type: string }
         favicon_url: { type: string }
+        not_found_path: { type: string }
       required: [ domain ]
 
     Page:
