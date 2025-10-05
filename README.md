@@ -1,0 +1,90 @@
+# Keystack Pages
+
+Content Management System (CMS)
+
+## Features
+
+- Sign-in via OAuth 2.0 provider
+  (preferably [KeyStack Auth](https://github.com/quoi-dev/keystack-auth))
+- Multi-site support (distinguished via `Host` header)
+- HTML and plain text pages
+- Specify any page path (except for `/static/` and `/uploads/`)
+- Favicons
+- Google Site Tag with optional privacy policy and 
+  Cookie consent popup
+
+## Configuration
+
+### Backend environment variables
+
+- `BIND_ADDRESS` (optional) - server bind address
+  (e.g. `0.0.0.0:8080`, default value is `127.0.0.1:8080`)
+- `ADMIN_BIND_ADDRESS` (optional) - admin UI server bind address
+  (e.g. `0.0.0.0:8081`, default value is `127.0.0.1:8081`)
+- `DATABASE_URL` (required) - database connection string
+  (e.g. `postgres://user:password@host:port/db`)
+- `OAUTH_CLIENT_ID` (required) - OAuth client id,
+- `OAUTH_CLIENT_SECRET` (required) - OAuth client secret
+  (used when calling token info endpoint)
+- `OAUTH_AUTHORIZE_URL` (required) - OAuth authorize page url
+- `OAUTH_TOKEN_ENDPOINT_URL` (required) - OAuth token endpoint url
+- `OAUTH_TOKEN_INFO_ENDPOINT_URL` (required) - OAuth token info endpoint url
+- `OAUTH_USER_PROFILE_URL` (optional) - URL to the page where user can edit his profile
+- `MAX_UPLOAD_SIZE` (optional) - Maximum file upload size in bytes (defaults to 10 MiB)
+- `S3_ENDPOINT` (optional) - S3 endpoint URL (defaults to AWS).
+  If set, path-style is used for access S3. 
+  Needed for non-AWS S3-compatible providers
+- `S3_REGION` (optional) - S3 region, defaults to `us-east-1`
+- `S3_ACCESS_KEY` (required) - S3 access key
+- `S3_SECRET_KEY` (required) - S3 secret key
+- `S3_BUCKET` (required) - S3 bucket name for file uploads
+- `UPLOAD_PATHS_SECRET` (required) - Secret key to encrypt upload paths.
+  Recommended 32+ alphanumeric random characters. Change will invalidate
+  all uploaded file references.
+- `HTTP_CLIENT_TIMEOUT` (optional) - Timeout in seconds 
+  applied when calling OAuth provider. Defaults to 60 seconds.
+
+## Tech stack
+
+### Backend
+
+- Rust
+- Axum
+- Sqlx
+- Postgres
+
+### Frontend
+
+- TypeScript
+- React
+- React Router
+- @hey-api/openapi-ts
+
+## Tips and tricks
+
+### Install frontend dependencies
+
+```shell
+npm install -G pnpm # If missing
+pnpm install
+```
+
+### Format code
+
+```shell
+cargo fmt
+pnpm format
+```
+
+### Use shipped git hooks
+
+```shell
+git config --local core.hooksPath .githooks/
+```
+
+Pre-commit hook runs code formatting utilities before each commit
+
+## AI agent instructions
+
+AI agents can find project instructions in [AGENTS.md](/AGENTS.md) file.
+

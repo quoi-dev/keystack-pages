@@ -10,6 +10,7 @@ pub use sites::*;
 pub use pages::*;
 pub use files::*;
 use std::sync::Arc;
+use std::time::Duration;
 use sqlx::PgPool;
 use crate::config::AppConfig;
 use crate::repository::connect_pg_pool;
@@ -30,7 +31,10 @@ pub struct AppState {
 impl AppState {
 	pub async fn new(config: Arc<AppConfig>) -> Arc<Self> {
 		let pool = connect_pg_pool(config.clone()).await;
-		let client = reqwest::Client::new();
+		let client = reqwest::Client::builder()
+			.timeout(Duration::from_secs(config.http_client_timeout))
+			.build()
+			.expect("Failed to create HTTP client");
 		let auth = AuthService::new(config.clone(), client.clone());
 		let templates = TemplateService::new();
 		let files = FileService::new(config.clone(), pool.clone());

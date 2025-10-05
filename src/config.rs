@@ -23,6 +23,7 @@ pub struct AppConfig {
 	pub s3_secret_key: String,
 	pub s3_bucket: String,
 	pub upload_paths_secret: String,
+	pub http_client_timeout: u64,
 }
 
 fn env_or_none(name: &str) -> Option<String> {
@@ -64,6 +65,7 @@ impl AppConfig {
 			s3_secret_key: env("S3_SECRET_KEY"),
 			s3_bucket: env("S3_BUCKET"),
 			upload_paths_secret: env("UPLOAD_PATHS_SECRET"),
+			http_client_timeout: parse_env_or_none("HTTP_CLIENT_TIMEOUT").unwrap_or(60),
 		})
 	}
 
@@ -88,6 +90,7 @@ impl AppConfig {
 			s3_secret_key: "s3_secret_key".into(),
 			s3_bucket: "bucket".into(),
 			upload_paths_secret: "upload_paths_secret".into(),
+			http_client_timeout: 60,
 		})
 	}
 }
