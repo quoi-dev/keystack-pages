@@ -7,13 +7,12 @@ export const Navbar: React.FC = () => {
 		<nav>
 			<ul>
 				<li>
-					<strong>Keystack Pages</strong>
+					<Link to="/">
+						<strong>Keystack Pages</strong>
+					</Link>
 				</li>
 			</ul>
 			<ul>
-				<li>
-					<Link to="/">Dashboard</Link>
-				</li>
 				<li>
 					<Link to="/sites">Sites</Link>
 				</li>

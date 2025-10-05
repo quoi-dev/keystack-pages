@@ -122,3 +122,34 @@ dialog > article > footer > button {
 		margin-bottom: 0;
 	}
 }
+
+nav {
+	overflow-x: auto;
+	white-space: nowrap;
+	
+	ul:first-of-type {
+		margin-left: 0;
+		
+		li:first-of-type {
+			padding-left: 0;
+			
+			a, [role=link] {
+				margin-left: 0;
+				padding-left: 0;
+			}
+		}
+	}
+	
+	ul:last-of-type {
+		margin-right: 0;
+		
+		li:last-of-type {
+			padding-right: 0;
+			
+			a, [role=link] {
+				margin-right: 0;
+				padding-right: 0;
+			}
+		}
+	}
+}
