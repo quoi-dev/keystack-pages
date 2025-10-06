@@ -10,7 +10,7 @@ export interface CollectionPageListProps {
 
 export const CollectionPageList: React.FC<CollectionPageListProps> = ({collectionUuid, refreshCount}) => {
 	const [error, setError] = useState<string | null>(null);
-	const [pages, setPages] = useState<api.Page[] | null>(null);
+	const [pages, setPages] = useState<api.CollectionPage[] | null>(null);
 
 	useEffect(() => {
 		(async () => {

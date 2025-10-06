@@ -1,7 +1,7 @@
 use sqlx::{query, query_as, query_scalar, PgExecutor};
 use thiserror::Error;
 use uuid::Uuid;
-use crate::model::{PageDetailsRow, PageInsertParams, PageRow, PageUpdateParams};
+use crate::model::{CollectionPageRow, PageDetailsRow, PageInsertParams, PageRow, PageUpdateParams};
 use crate::repository::get_failed_constraint;
 
 #[derive(Debug, Error)]
@@ -39,10 +39,10 @@ pub async fn find_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 	executor: E,
 	collection_uuid: Uuid,
 	site_uuid: Uuid,
-) -> Result<Vec<PageRow>, PageRepositoryError> {
-	let rows = query_as::<_, PageRow>(
+) -> Result<Vec<CollectionPageRow>, PageRepositoryError> {
+	let rows = query_as::<_, CollectionPageRow>(
 		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.type, \
-		p.created_at, p.updated_at, p.published_at \
+		p.created_at, p.updated_at, p.published_at, cp.position \
 		FROM collection_pages cp \
 		JOIN pages p ON p.uuid = cp.page_uuid \
 		WHERE cp.collection_uuid = $1 AND p.site_uuid = $2 \

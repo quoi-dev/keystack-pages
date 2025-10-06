@@ -3,8 +3,8 @@ use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{
-	CollectionCreateReq, CollectionDetailsRow, CollectionInsertParams, CollectionRow,
-	CollectionUpdateParams, CollectionUpdateReq, PageRow,
+	CollectionCreateReq, CollectionDetailsRow, CollectionInsertParams, CollectionPageRow,
+	CollectionRow, CollectionUpdateParams, CollectionUpdateReq,
 };
 use crate::repository::{
 	delete_collection, find_collection_by_uuid, find_collections_by_site_uuid, insert_collection,
@@ -124,7 +124,10 @@ impl CollectionService {
 		Ok(())
 	}
 
-	pub async fn find_pages(&self, uuid: Uuid) -> Result<Vec<PageRow>, CollectionServiceError> {
+	pub async fn find_pages(
+		&self,
+		uuid: Uuid,
+	) -> Result<Vec<CollectionPageRow>, CollectionServiceError> {
 		let mut tx = self.pool.begin().await?;
 		let Some(collection) = find_collection_by_uuid(&mut *tx, uuid).await? else {
 			return Err(CollectionServiceError::CollectionNotFound(uuid));

@@ -29,6 +29,21 @@ pub struct PageRow {
 	pub published_at: Option<DateTime<Utc>>,
 }
 
+#[derive(Debug, Clone, FromRow)]
+pub struct CollectionPageRow {
+	pub uuid: Uuid,
+	pub site_uuid: Uuid,
+	pub path: String,
+	pub lang: Option<String>,
+	pub title: String,
+	#[sqlx(rename = "type")]
+	pub ty: String,
+	pub created_at: DateTime<Utc>,
+	pub updated_at: DateTime<Utc>,
+	pub published_at: Option<DateTime<Utc>>,
+	pub position: Option<i32>,
+}
+
 #[derive(Debug, FromRow)]
 pub struct PageDetailsRow {
 	pub uuid: Uuid,
@@ -60,6 +75,24 @@ pub struct Page {
 	pub updated_at: DateTime<Utc>,
 	#[serde(skip_serializing_if = "Option::is_none")]
 	pub published_at: Option<DateTime<Utc>>,
+}
+
+#[derive(Debug, Clone, Serialize)]
+pub struct CollectionPage {
+	pub uuid: Uuid,
+	pub site_uuid: Uuid,
+	pub path: String,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub lang: Option<String>,
+	pub title: String,
+	#[serde(rename = "type")]
+	pub ty: PageType,
+	pub created_at: DateTime<Utc>,
+	pub updated_at: DateTime<Utc>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub published_at: Option<DateTime<Utc>>,
+	#[serde(skip_serializing_if = "Option::is_none")]
+	pub position: Option<i32>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -183,6 +216,23 @@ impl From<PageRow> for Page {
 			created_at: row.created_at,
 			updated_at: row.updated_at,
 			published_at: row.published_at,
+		}
+	}
+}
+
+impl From<CollectionPageRow> for CollectionPage {
+	fn from(row: CollectionPageRow) -> Self {
+		Self {
+			uuid: row.uuid,
+			site_uuid: row.site_uuid,
+			path: row.path,
+			lang: row.lang,
+			title: row.title,
+			ty: row.ty.parse().unwrap_or(PageType::Text),
+			created_at: row.created_at,
+			updated_at: row.updated_at,
+			published_at: row.published_at,
+			position: row.position,
 		}
 	}
 }

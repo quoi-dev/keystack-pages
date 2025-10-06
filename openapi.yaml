@@ -243,7 +243,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/Page" }
+                items: { $ref: "#/components/schemas/CollectionPage" }
         401:
           description: Unauthorized
           content:
@@ -828,6 +828,21 @@ components:
         created_at: { type: string }
         updated_at: { type: string }
         published_at: { type: string }
+      required: [uuid, site_uuid, path, title, type, created_at, updated_at]
+
+    CollectionPage:
+      type: object
+      properties:
+        uuid: { type: string }
+        site_uuid: { type: string }
+        path: { type: string }
+        lang: { type: string }
+        title: { type: string }
+        type: { $ref: "#/components/schemas/PageType" }
+        created_at: { type: string }
+        updated_at: { type: string }
+        published_at: { type: string }
+        position: { type: integer }
       required: [uuid, site_uuid, path, title, type, created_at, updated_at]
 
     PageDetails:

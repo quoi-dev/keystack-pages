@@ -6,7 +6,8 @@ use reqwest::StatusCode;
 use uuid::Uuid;
 use crate::extractor::Auth;
 use crate::model::{
-	Collection, CollectionCreateReq, CollectionDetails, CollectionUpdateReq, ErrorResp, Page,
+	Collection, CollectionCreateReq, CollectionDetails, CollectionPage, CollectionUpdateReq,
+	ErrorResp,
 };
 use crate::service::{AppState, CollectionServiceError};
 
@@ -29,7 +30,7 @@ pub async fn get_collection_pages(
 	State(state): State<Arc<AppState>>,
 	Auth(_): Auth,
 	Path(uuid): Path<Uuid>,
-) -> Result<Json<Vec<Page>>, ErrorResp> {
+) -> Result<Json<Vec<CollectionPage>>, ErrorResp> {
 	match state.collections.find_pages(uuid).await {
 		Ok(pages) => Ok(Json(pages.into_iter().map(Into::into).collect())),
 		Err(CollectionServiceError::CollectionNotFound(_)) => Err(ErrorResp::new_static(

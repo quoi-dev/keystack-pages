@@ -3,7 +3,7 @@ import {useNavigate} from "react-router";
 import * as api from "../client";
 
 export interface CollectionPageListRowProps {
-	item: api.Page;
+	item: api.CollectionPage;
 }
 
 export const CollectionPageListRow: React.FC<CollectionPageListRowProps> = ({item}) => {
