@@ -20,3 +20,10 @@ fn test_parse_languages_expand_triplet() {
 	let res = AcceptLanguages::parse(value);
 	assert_eq!(res, vec!["de-de-1996", "de-de", "de"]);
 }
+
+#[test]
+fn test_parse_languages_skip_zero_quality() {
+	let value = "en-US;q=0, fr;q=0.8, es;q=0.0";
+	let res = AcceptLanguages::parse(value);
+	assert_eq!(res, vec!["fr"]);
+}

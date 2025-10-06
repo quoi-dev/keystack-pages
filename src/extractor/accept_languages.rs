@@ -33,7 +33,7 @@ impl AcceptLanguages {
 			.split(',')
 			.map(str::trim)
 			.map(Self::parse_item)
-			.filter(|(code, _)| *code != "*")
+			.filter(|(code, q)| *code != "*" && *q > 0.0)
 			.collect::<Vec<_>>();
 		items.sort_by(|(_, a), (_, b)| b.total_cmp(a));
 		let mut seen: AHashSet<String> = AHashSet::default();
