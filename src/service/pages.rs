@@ -104,6 +104,13 @@ impl PageService {
 		if !self.path_pattern.is_match(path) {
 			return Err(PageServiceError::InvalidPath(path.into()));
 		}
+		if path == "/static"
+			|| path == "/uploads"
+			|| path.starts_with("/static/")
+			|| path.starts_with("/uploads/")
+		{
+			return Err(PageServiceError::InvalidPath(path.into()));
+		}
 		Ok(path)
 	}
 

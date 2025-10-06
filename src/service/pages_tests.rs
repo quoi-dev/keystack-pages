@@ -4,6 +4,18 @@ use crate::model::{PageCreateReq, PageLookupOutcome, PageType, PageUpdateReq, Si
 use crate::service::{AppState, PageServiceError};
 
 #[tokio::test]
+async fn reserved_paths_are_rejected() {
+	let state = AppState::new_test().await;
+	for path in ["/static", "/static/any", "/uploads", "/uploads/any"] {
+		assert_matches!(
+			state.pages.normalize_path(path),
+			Err(PageServiceError::InvalidPath(err_path)) if err_path == path
+		);
+	}
+	assert_matches!(state.pages.normalize_path("/allowed"), Ok(value) if value == "/allowed");
+}
+
+#[tokio::test]
 async fn updating_page_to_existing_path_returns_error() {
 	let state = AppState::new_test().await;
 	let domain = format!("{}.example.com", Uuid::now_v7());
