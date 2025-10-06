@@ -247,8 +247,7 @@ impl PageService {
 		let Some(site) = find_site_by_domain(&mut *tx, host).await? else {
 			return Ok(PageLookupOutcome::DomainNotFound);
 		};
-		let decoded_path =
-			urlencoding::decode(path).unwrap_or_else(|_| Cow::Owned(path.to_owned()));
+		let decoded_path = urlencoding::decode(path).unwrap_or_else(|_| Cow::Borrowed(path));
 		let trimmed_path = decoded_path.trim_start_matches('/');
 		let (lang, subpath) = trimmed_path.split_once('/').unwrap_or((trimmed_path, ""));
 		let subpath = format!("/{subpath}");
