@@ -278,6 +278,74 @@ async fn test_page_lookup() {
 }
 
 #[tokio::test]
+async fn test_page_lookup_with_non_ascii_path() {
+	let state = AppState::new_test().await;
+	let domain = format!("{}.example.com", Uuid::now_v7());
+	let site = state
+		.sites
+		.create(SiteCreateReq {
+			domain: domain.clone(),
+			fallback_lang: Some("en".into()),
+			google_tag_id: None,
+			privacy_policy_url: None,
+			favicon_url: None,
+			not_found_path: None,
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/résumé".into(),
+			lang: Some("en".into()),
+			title: "English résumé".into(),
+			ty: PageType::Text,
+			text: "".into(),
+			collections: vec![],
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	state
+		.pages
+		.create(PageCreateReq {
+			site_uuid: site.uuid,
+			path: "/résumé".into(),
+			lang: Some("fr".into()),
+			title: "French résumé".into(),
+			ty: PageType::Text,
+			text: "".into(),
+			collections: vec![],
+			published: true,
+		})
+		.await
+		.unwrap();
+
+	let redirect = state
+		.pages
+		.lookup(&domain, "/r%C3%A9sum%C3%A9", &["fr"])
+		.await
+		.unwrap();
+	match redirect {
+		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/fr/r%C3%A9sum%C3%A9"),
+		_ => panic!("Unexpected result: {redirect:?}"),
+	}
+
+	let found = state
+		.pages
+		.lookup(&domain, "/fr/r%C3%A9sum%C3%A9", &[])
+		.await
+		.unwrap();
+	match found {
+		PageLookupOutcome::PageFound { page, .. } => assert_eq!(page.title, "French résumé"),
+		_ => panic!("Unexpected result: {found:?}"),
+	}
+}
+
+#[tokio::test]
 async fn test_not_found_page_lookup() {
 	let state = AppState::new_test().await;
 	let domain = format!("{}.example.com", Uuid::now_v7());

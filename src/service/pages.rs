@@ -126,6 +126,15 @@ impl PageService {
 		Ok(Some(lang.to_ascii_lowercase()))
 	}
 
+	fn encode_redirect_url(lang: &str, path: &str) -> String {
+		let redirect = if path.starts_with('/') {
+			format!("/{lang}{path}")
+		} else {
+			format!("/{lang}/{path}")
+		};
+		urlencoding::encode(&redirect).replace("%2F", "/")
+	}
+
 	pub async fn find_all_by_site_uuid(
 		&self,
 		site_uuid: Uuid,
@@ -238,7 +247,10 @@ impl PageService {
 		let Some(site) = find_site_by_domain(&mut *tx, host).await? else {
 			return Ok(PageLookupOutcome::DomainNotFound);
 		};
-		let trimmed_path = path.trim_start_matches('/');
+		let decoded_path = urlencoding::decode(path)
+			.map(|value| value.into_owned())
+			.unwrap_or_else(|_| path.to_owned());
+		let trimmed_path = decoded_path.trim_start_matches('/');
 		let (lang, subpath) = trimmed_path.split_once('/').unwrap_or((trimmed_path, ""));
 		let subpath = format!("/{subpath}");
 		let page =
@@ -252,15 +264,19 @@ impl PageService {
 				available_langs: langs,
 			});
 		}
-		let langs = find_all_page_langs(&mut *tx, site.uuid, path).await?;
+		let langs = find_all_page_langs(&mut *tx, site.uuid, &decoded_path).await?;
 		let langs_set = langs
 			.iter()
 			.map(|lang| lang.as_deref())
 			.collect::<FxHashSet<_>>();
 		if langs_set.contains(&None) {
-			let page =
-				find_page_details_by_site_uuid_path_and_lang(&mut *tx, site.uuid, path, None)
-					.await?;
+			let page = find_page_details_by_site_uuid_path_and_lang(
+				&mut *tx,
+				site.uuid,
+				&decoded_path,
+				None,
+			)
+			.await?;
 			if let Some(page) = page {
 				return Ok(PageLookupOutcome::PageFound {
 					site: site.into(),
@@ -272,14 +288,14 @@ impl PageService {
 		for lang in accept_languages {
 			if langs_set.contains(&Some(lang)) {
 				return Ok(PageLookupOutcome::Redirect {
-					url: format!("/{lang}{path}"),
+					url: Self::encode_redirect_url(lang, &decoded_path),
 				});
 			}
 		}
 		if let Some(fallback_lang) = site.fallback_lang.as_deref() {
 			if langs_set.contains(&Some(fallback_lang)) {
 				return Ok(PageLookupOutcome::Redirect {
-					url: format!("/{fallback_lang}{path}"),
+					url: Self::encode_redirect_url(fallback_lang, &decoded_path),
 				});
 			}
 		}
