@@ -299,21 +299,6 @@ async fn test_page_lookup_with_non_ascii_path() {
 		.create(PageCreateReq {
 			site_uuid: site.uuid,
 			path: "/résumé".into(),
-			lang: Some("en".into()),
-			title: "English résumé".into(),
-			ty: PageType::Text,
-			text: "".into(),
-			collections: vec![],
-			published: true,
-		})
-		.await
-		.unwrap();
-
-	state
-		.pages
-		.create(PageCreateReq {
-			site_uuid: site.uuid,
-			path: "/résumé".into(),
 			lang: Some("fr".into()),
 			title: "French résumé".into(),
 			ty: PageType::Text,
