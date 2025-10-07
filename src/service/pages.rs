@@ -5,8 +5,8 @@ use sqlx::PgPool;
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{
-	PageCreateReq, PageDetailsRow, PageInsertParams, PageLookupOutcome, PageRow, PageUpdateParams,
-	PageUpdateReq,
+	PageCreateReq, PageDetailsRow, PageInsertParams, PageLookupOutcome, PageRow, PageType,
+	PageUpdateParams, PageUpdateReq,
 };
 use crate::repository::{
 	delete_page, delete_unused_page_collections, delete_unused_page_files, find_all_page_langs,
@@ -164,7 +164,11 @@ impl PageService {
 				lang: lang.as_deref(),
 				title: req.title.trim(),
 				ty: req.ty,
-				text: req.text.trim(),
+				text: if req.ty != PageType::Text {
+					req.text.trim()
+				} else {
+					&req.text
+				},
 				published: req.published,
 			},
 		)
@@ -198,7 +202,11 @@ impl PageService {
 				lang: lang.as_deref(),
 				title: req.title.trim(),
 				ty: req.ty,
-				text: req.text.trim(),
+				text: if req.ty != PageType::Text {
+					req.text.trim()
+				} else {
+					&req.text
+				},
 			},
 		)
 		.await?;
