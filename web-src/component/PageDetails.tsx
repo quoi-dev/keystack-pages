@@ -288,7 +288,7 @@ export const PageDetails: React.FC = () => {
 				<h1>Page details</h1>
 				{publicUrl && (
 					<p>
-						<a href={publicUrl}>{publicUrl}</a>
+						<a href={encodeURI(publicUrl)}>{publicUrl}</a>
 					</p>
 				)}
 			</hgroup>
