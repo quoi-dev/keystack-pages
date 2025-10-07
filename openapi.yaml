@@ -243,7 +243,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/CollectionPage" }
+                items: { $ref: "#/components/schemas/Page" }
         401:
           description: Unauthorized
           content:
@@ -683,7 +683,7 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: "#/components/schemas/Page" }
+                items: { $ref: "#/components/schemas/CollectionPage" }
         401:
           description: Unauthorized
           content:
