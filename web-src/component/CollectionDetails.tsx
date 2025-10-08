@@ -165,12 +165,7 @@ export const CollectionDetails: React.FC = () => {
 						{...register("name", {required: true})}
 					/>
 				</fieldset>
-				{uuid !== undefined && (
-					<>
-						<h2>Pages</h2>
-						<CollectionPageList collectionUuid={uuid} refreshCount={refreshCount} />
-					</>
-				)}
+				{uuid !== undefined && <CollectionPageList collectionUuid={uuid} refreshCount={refreshCount} />}
 				<div className="grid">
 					<button type="submit" disabled={loading} aria-busy={loading}>
 						{uuid !== undefined ? "Save" : "Create"}

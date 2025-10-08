@@ -9,6 +9,7 @@ use crate::model::{
 use crate::repository::{
 	delete_collection, find_collection_by_uuid, find_collections_by_site_uuid, insert_collection,
 	update_collection, CollectionRepositoryError, find_pages_by_collection_uuid,
+	reset_collection_page_positions, set_collection_page_position, CollectionPagesRepositoryError,
 };
 use crate::repository::PageRepositoryError;
 
@@ -22,6 +23,9 @@ pub enum CollectionServiceError {
 
 	#[error(transparent)]
 	PageRepository(PageRepositoryError),
+
+	#[error(transparent)]
+	CollectionPagesRepository(#[from] CollectionPagesRepositoryError),
 
 	#[error("Collection with uuid={0} not found")]
 	CollectionNotFound(Uuid),
@@ -133,6 +137,24 @@ impl CollectionService {
 			return Err(CollectionServiceError::CollectionNotFound(uuid));
 		};
 		let rows = find_pages_by_collection_uuid(&mut *tx, uuid, collection.site_uuid).await?;
+		Ok(rows)
+	}
+
+	pub async fn update_page_positions(
+		&self,
+		uuid: Uuid,
+		page_order: &[Uuid],
+	) -> Result<Vec<CollectionPageRow>, CollectionServiceError> {
+		let mut tx = self.pool.begin().await?;
+		let Some(collection) = find_collection_by_uuid(&mut *tx, uuid).await? else {
+			return Err(CollectionServiceError::CollectionNotFound(uuid));
+		};
+		reset_collection_page_positions(&mut *tx, uuid).await?;
+		for (i, page_uuid) in page_order.iter().enumerate() {
+			set_collection_page_position(&mut *tx, uuid, *page_uuid, i as i32).await?;
+		}
+		let rows = find_pages_by_collection_uuid(&mut *tx, uuid, collection.site_uuid).await?;
+		tx.commit().await?;
 		Ok(rows)
 	}
 }

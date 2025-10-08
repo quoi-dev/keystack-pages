@@ -153,3 +153,33 @@ nav {
 		}
 	}
 }
+
+.collection-page-position-control {
+	margin-bottom: 0;
+	
+	& > button {
+		padding: calc(var(--pico-form-element-spacing-vertical) / 4)
+			calc(var(--pico-form-element-spacing-horizontal) / 4);
+	}
+	
+	& > input {
+		width: calc(var(--pico-form-element-spacing-vertical) / 4 + var(--pico-form-element-spacing-horizontal) / 4 + 2.5em);
+		padding: calc(var(--pico-form-element-spacing-vertical) / 4)
+			calc(var(--pico-form-element-spacing-horizontal) / 4);
+		text-align: center;
+	}
+}
+
+.header-with-buttons {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	
+	h1, h2, h3, h4, h5, h6 {
+		flex: 1;
+	}
+	
+	[role=group] {
+		width: auto;
+	}
+}

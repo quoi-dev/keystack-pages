@@ -71,6 +71,12 @@ pub struct CollectionUpdateParams<'a> {
 	pub name: &'a str,
 }
 
+#[derive(Debug, Clone, Deserialize)]
+pub struct CollectionPageOrderUpdateReq {
+	#[serde(default)]
+	pub page_order: Vec<Uuid>,
+}
+
 impl From<CollectionRow> for Collection {
 	fn from(row: CollectionRow) -> Self {
 		Self {

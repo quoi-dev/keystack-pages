@@ -34,14 +34,16 @@ export const SiteList: React.FC = () => {
 
 	return (
 		<>
-			<h1>Sites</h1>
-			<ErrorAlert error={error} />
-			<div role="group">
-				<button onClick={handleCreateClick}>Create</button>
-				<button onClick={handleRefreshClick} className="secondary">
-					Refresh
-				</button>
+			<div className="header-with-buttons">
+				<h1>Sites</h1>
+				<div role="group">
+					<button onClick={handleCreateClick}>Create</button>
+					<button onClick={handleRefreshClick} className="secondary">
+						Refresh
+					</button>
+				</div>
 			</div>
+			<ErrorAlert error={error} />
 			<div className="overflow-auto">
 				<table>
 					<thead>

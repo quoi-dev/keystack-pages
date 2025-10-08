@@ -53,6 +53,10 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
 		.route("/api/collection/{uuid}", put(update_collection))
 		.route("/api/collection/{uuid}", delete(delete_collection))
 		.route("/api/collection/{uuid}/pages", get(get_collection_pages))
+		.route(
+			"/api/collection/{uuid}/pages/order",
+			put(update_collection_page_order),
+		)
 		// Files
 		.route(
 			"/api/upload",

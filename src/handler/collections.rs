@@ -6,8 +6,8 @@ use reqwest::StatusCode;
 use uuid::Uuid;
 use crate::extractor::Auth;
 use crate::model::{
-	Collection, CollectionCreateReq, CollectionDetails, CollectionPage, CollectionUpdateReq,
-	ErrorResp,
+	Collection, CollectionCreateReq, CollectionDetails, CollectionPage,
+	CollectionPageOrderUpdateReq, CollectionUpdateReq, ErrorResp,
 };
 use crate::service::{AppState, CollectionServiceError};
 
@@ -119,4 +119,17 @@ pub async fn delete_collection(
 		)),
 		Err(err) => Err(err.into()),
 	}
+}
+
+pub async fn update_collection_page_order(
+	State(state): State<Arc<AppState>>,
+	Auth(_): Auth,
+	Path(uuid): Path<Uuid>,
+	Json(req): Json<CollectionPageOrderUpdateReq>,
+) -> Result<Json<Vec<CollectionPage>>, ErrorResp> {
+	let pages = state
+		.collections
+		.update_page_positions(uuid, &req.page_order)
+		.await?;
+	Ok(Json(pages.into_iter().map(Into::into).collect()))
 }

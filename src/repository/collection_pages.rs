@@ -82,3 +82,33 @@ pub async fn find_page_collections<'a, E: PgExecutor<'a>>(
 	.await?;
 	Ok(rows)
 }
+
+pub async fn reset_collection_page_positions<'a, E: PgExecutor<'a>>(
+	executor: E,
+	collection_uuid: Uuid,
+) -> Result<(), CollectionPagesRepositoryError> {
+	query("UPDATE collection_pages SET position = NULL WHERE collection_uuid = $1")
+		.bind(collection_uuid)
+		.execute(executor)
+		.await?;
+	Ok(())
+}
+
+pub async fn set_collection_page_position<'a, E: PgExecutor<'a>>(
+	executor: E,
+	collection_uuid: Uuid,
+	page_uuid: Uuid,
+	position: i32,
+) -> Result<(), CollectionPagesRepositoryError> {
+	query(
+		"UPDATE collection_pages \
+		SET position = $3 \
+		WHERE collection_uuid = $1 AND page_uuid = $2",
+	)
+	.bind(collection_uuid)
+	.bind(page_uuid)
+	.bind(position)
+	.execute(executor)
+	.await?;
+	Ok(())
+}

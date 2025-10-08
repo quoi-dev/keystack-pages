@@ -699,6 +699,47 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResp" }
+  
+  /api/collection/{uuid}/pages/order:
+    put:
+      operationId: updateCollectionPageOrder
+      summary: Update order of pages inside collection
+      tags: [collections]
+      security:
+        - oauth: []
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/CollectionPageOrderUpdateReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/CollectionPage" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        404:
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
 
   /api/upload:
     post:
@@ -917,6 +958,12 @@ components:
         site_uuid: { type: string }
         name: { type: string }
       required: [site_uuid, name]
+    
+    CollectionPageOrderUpdateReq:
+      type: object
+      properties:
+        page_order: { type: array, items: { type: string } }
+      required: [page_order]
     
     CollectionRef:
       type: object

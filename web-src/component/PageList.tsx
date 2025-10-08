@@ -44,16 +44,18 @@ export const PageList: React.FC = () => {
 
 	return (
 		<>
-			<h1>Pages</h1>
-			<ErrorAlert error={error} />
-			<div role="group">
-				<button onClick={handleCreateClick} disabled={siteUuid === undefined}>
-					Create
-				</button>
-				<button onClick={handleRefreshClick} className="secondary">
-					Refresh
-				</button>
+			<div className="header-with-buttons">
+				<h1>Pages</h1>
+				<div role="group">
+					<button onClick={handleCreateClick} disabled={siteUuid === undefined}>
+						Create
+					</button>
+					<button onClick={handleRefreshClick} className="secondary">
+						Refresh
+					</button>
+				</div>
 			</div>
+			<ErrorAlert error={error} />
 			<div className="overflow-auto">
 				<table>
 					<thead>
@@ -61,7 +63,7 @@ export const PageList: React.FC = () => {
 							<th>Path</th>
 							<th>Language</th>
 							<th>Title</th>
-							<th>Published</th>
+							<th style={{width: 0}}>Published</th>
 							<th>Created at</th>
 						</tr>
 					</thead>
