@@ -172,8 +172,8 @@ nav {
 
 .header-with-buttons {
 	display: flex;
-	align-items: center;
-	justify-content: space-between;
+	flex-direction: column;
+	gap: calc(var(--pico-spacing) / 2);
 	
 	h1, h2, h3, h4, h5, h6 {
 		flex: 1;
@@ -181,5 +181,14 @@ nav {
 	
 	[role=group] {
 		width: auto;
+	}
+	
+	@media (min-width: 768px) {
+		& {
+			flex-direction: row;
+			align-items: center;
+			justify-content: space-between;
+			gap: var(--pico-spacing);
+		}
 	}
 }
