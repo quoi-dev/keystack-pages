@@ -12,10 +12,10 @@
 		"format": "prettier --write \"web-src/**/*.{ts,tsx}\""
 	},
 	"dependencies": {
+		"@ckeditor/ckeditor5-react": "^11.0.0",
 		"@picocss/pico": "^2.1.1",
+		"ckeditor5": "^47.0.0",
 		"classnames": "^2.5.1",
-		"jodit": "^4.6.13",
-		"jodit-react": "^5.2.26",
 		"react": "^19.1.1",
 		"react-dom": "^19.1.1",
 		"react-hook-form": "^7.63.0",

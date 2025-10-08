@@ -9,43 +9,6 @@ dialog > article > footer > button {
 	cursor: pointer;
 }
 
-.jodit-toolbar-button__button, .jodit-ui-block > button, .jodit-tabs__buttons > button {
-	margin-bottom: 0;
-}
-
-.jodit-toolbar-button__trigger {
-	:where(svg:not([fill])) {
-		fill: black;
-	}
-}
-
-.jodit-add-new-line {
-	background: unset;
-	padding: 0;
-}
-
-.jodit-xpath__item {
-	a[role=button] {
-		background-color: unset;
-		border: unset;
-		line-height: unset;
-	}
-}
-
-.jodit-wysiwyg {
-	cursor: text;
-	color: black;
-	
-	address, blockquote, dl, ol, p, pre, table, ul {
-		color: black;
-	}
-	
-	th, td {
-		background: none;
-		color: black;
-	}
-}
-
 .page-header {
 	display: flex;
 	flex-direction: row;
@@ -191,4 +154,71 @@ nav {
 			gap: var(--pico-spacing);
 		}
 	}
+}
+
+.image {
+	display: table;
+	text-align: center;
+	max-width: 100%;
+	clear: both;
+	margin:  var(--pico-spacing) auto;
+	min-width: 50px;
+}
+
+.image-style-align-left {
+	clear: none;
+	float: left;
+	margin-right: var(--pico-spacing);
+}
+
+.image-style-align-right {
+	clear: none;
+	float: right;
+	margin-left: var(--pico-spacing);
+}
+
+@media only screen and (max-width: 768px) {
+	.image {
+		width: 100% !important;
+	}
+	
+	.image-style-align-left {
+		float: none;
+		width: 100% !important;
+		margin-right: 0;
+	}
+	
+	.image-style-align-right {
+		float: none;
+		width: 100% !important;
+		margin-left: 0;
+	}
+}
+
+figure.image img {
+	display: block;
+	width: 100%;
+	min-width: 100%;
+	max-width: 100%;
+	margin: 0 auto;
+}
+
+figure.table {
+	max-width: 100%;
+	overflow: auto;
+	margin: 0;
+}
+
+img.image_resized {
+	height: auto;
+}
+
+figure.image_resized img {
+	height: auto;
+}
+
+figure.media > iframe {
+	width: 100%;
+	aspect-ratio: 16/9;
+	border: 0;
 }
