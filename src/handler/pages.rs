@@ -28,10 +28,14 @@ pub async fn get_page_html(
 			page,
 			site,
 			available_langs,
+			collection_pages,
 		} => match page.ty {
 			PageType::Text => Ok(page.text.into_response()),
 			PageType::Html => {
-				let html = state.templates.render_page(site, page, available_langs)?;
+				let html =
+					state
+						.templates
+						.render_page(site, page, available_langs, collection_pages)?;
 				Ok(Html(html).into_response())
 			}
 		},
@@ -42,10 +46,13 @@ pub async fn get_page_html(
 		PageLookupOutcome::PageNotFound {
 			page: Some(page),
 			site,
+			collection_pages,
 		} => match page.ty {
 			PageType::Text => Ok((StatusCode::NOT_FOUND, page.text).into_response()),
 			PageType::Html => {
-				let html = state.templates.render_page(site, page, Vec::new())?;
+				let html = state
+					.templates
+					.render_page(site, page, Vec::new(), collection_pages)?;
 				Ok((StatusCode::NOT_FOUND, Html(html)).into_response())
 			}
 		},

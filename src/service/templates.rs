@@ -1,8 +1,13 @@
+use std::borrow::Cow;
 use std::sync::Arc;
 use handlebars::Handlebars;
+use lol_html::errors::RewritingError;
+use lol_html::html_content::ContentType;
+use rustc_hash::FxHashMap;
 use serde_json::json;
 use thiserror::Error;
-use crate::model::{OAuthContext, PageDetails, SiteDetails};
+use uuid::Uuid;
+use crate::model::{CollectionPage, OAuthContext, PageDetails, SiteDetails};
 
 #[derive(Debug, Error)]
 pub enum TemplateServiceError {
@@ -11,6 +16,9 @@ pub enum TemplateServiceError {
 
 	#[error(transparent)]
 	Render(#[from] handlebars::RenderError),
+
+	#[error(transparent)]
+	Rewriting(#[from] RewritingError),
 }
 
 pub struct TemplateService {
@@ -29,6 +37,9 @@ impl TemplateService {
 		handlebars
 			.register_template_file("page", "./dist/page.html")
 			.expect("Unable to load page.html");
+		handlebars
+			.register_template_file("collection", "./dist/collection.html")
+			.expect("Unable to load collection.html");
 		Arc::new(Self { handlebars })
 	}
 
@@ -43,16 +54,59 @@ impl TemplateService {
 		Ok(html)
 	}
 
+	fn render_collection(
+		&self,
+		pages: Vec<CollectionPage>,
+	) -> Result<String, TemplateServiceError> {
+		let params = json!({
+			"pages": pages,
+		});
+		let html = self.handlebars.render("collection", &params)?;
+		Ok(html)
+	}
+
 	pub fn render_page(
 		&self,
 		site: SiteDetails,
 		page: PageDetails,
 		available_langs: Vec<Option<String>>,
+		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
 	) -> Result<String, TemplateServiceError> {
+		let mut collections = FxHashMap::default();
+		for (uuid, pages) in collection_pages {
+			let html = self.render_collection(pages)?;
+			collections.insert(uuid, html);
+		}
+		let text = if collections.is_empty() {
+			Cow::Borrowed(&page.text)
+		} else {
+			let html = lol_html::rewrite_str(
+				&page.text,
+				lol_html::RewriteStrSettings {
+					element_content_handlers: vec![lol_html::element!(
+						"collection[uuid]",
+						move |el| {
+							let html = el
+								.get_attribute("uuid")
+								.and_then(|s| s.parse().ok())
+								.and_then(|uuid| collections.get(&uuid));
+							if let Some(html) = html {
+								el.replace(html, ContentType::Html);
+							} else {
+								el.remove();
+							};
+							Ok(())
+						}
+					)],
+					..lol_html::RewriteStrSettings::default()
+				},
+			)?;
+			Cow::Owned(html)
+		};
 		let params = json!({
 			"path": &page.path,
 			"title": &page.title,
-			"text": &page.text,
+			"text": text,
 			"lang": &page.lang,
 			"fallback_lang": &site.fallback_lang,
 			"available_langs": available_langs.iter()

@@ -1,7 +1,7 @@
 use assert_matches::assert_matches;
 use uuid::Uuid;
 use crate::model::{PageCreateReq, PageLookupOutcome, PageType, PageUpdateReq, SiteCreateReq};
-use crate::service::{AppState, PageServiceError};
+use crate::service::{AppState, PageService, PageServiceError};
 
 #[tokio::test]
 async fn reserved_paths_are_rejected() {
@@ -396,4 +396,23 @@ async fn test_not_found_page_lookup() {
 		}
 		_ => panic!("Unexpected result: {not_found:?}"),
 	}
+}
+
+#[test]
+fn test_extract_collection_uuids() {
+	let uuid1 = Uuid::now_v7();
+	let uuid2 = Uuid::now_v7();
+
+	let html = format!(
+		"Test\n\
+		<collection uuid={uuid1}></collection>\n\
+		<collection></collection>\n\
+		<collection uuid=abc></collection>\n\
+		<collection uuid=\"abc\"></collection>\n\
+		<hr>\n\
+		<collection uuid=\"{uuid2}\"></collection>"
+	);
+	let extracted = PageService::extract_collection_uuids(&html).unwrap();
+
+	assert_eq!(extracted, vec![uuid1, uuid2]);
 }

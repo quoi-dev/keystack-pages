@@ -1,12 +1,15 @@
 use std::{borrow::Cow, sync::Arc};
+use std::cell::RefCell;
+use std::rc::Rc;
+use lol_html::errors::RewritingError;
 use regex::Regex;
-use rustc_hash::FxHashSet;
-use sqlx::PgPool;
+use rustc_hash::{FxHashMap, FxHashSet};
+use sqlx::{PgPool, PgTransaction};
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{
-	PageCreateReq, PageDetailsRow, PageInsertParams, PageLookupOutcome, PageRow, PageType,
-	PageUpdateParams, PageUpdateReq,
+	CollectionPage, PageCreateReq, PageDetails, PageDetailsRow, PageInsertParams,
+	PageLookupOutcome, PageRow, PageType, PageUpdateParams, PageUpdateReq,
 };
 use crate::repository::{
 	delete_page, delete_unused_page_collections, delete_unused_page_files, find_all_page_langs,
@@ -14,6 +17,7 @@ use crate::repository::{
 	find_pages_by_site_uuid, find_site_by_domain, insert_page, insert_page_collections,
 	insert_page_files, update_page, update_page_published_at, CollectionPagesRepositoryError,
 	PageFilesRepositoryError, PageRepositoryError, SiteRepositoryError,
+	find_published_pages_by_collection_uuid,
 };
 use crate::service::FileService;
 
@@ -36,6 +40,9 @@ pub enum PageServiceError {
 
 	#[error(transparent)]
 	SiteRepository(#[from] SiteRepositoryError),
+
+	#[error(transparent)]
+	Rewriting(#[from] RewritingError),
 
 	#[error("Page with uuid={0} not found")]
 	PageNotFound(Uuid),
@@ -245,6 +252,45 @@ impl PageService {
 		Ok(row)
 	}
 
+	fn extract_collection_uuids(html: &str) -> Result<Vec<Uuid>, PageServiceError> {
+		let out = Rc::new(RefCell::new(Vec::new()));
+		let cloned_out = out.clone();
+		let mut rewriter = lol_html::HtmlRewriter::new(
+			lol_html::Settings {
+				element_content_handlers: vec![lol_html::element!("collection[uuid]", move |el| {
+					el.get_attribute("uuid")
+						.and_then(|s| s.parse().ok())
+						.inspect(|uuid| cloned_out.borrow_mut().push(*uuid));
+					Ok(())
+				})],
+				..lol_html::Settings::default()
+			},
+			|_chunk: &[u8]| {},
+		);
+		rewriter.write(html.as_bytes())?;
+		rewriter.end()?;
+		Ok(Rc::try_unwrap(out)
+			.map(RefCell::into_inner)
+			.unwrap_or_else(|_| Vec::new()))
+	}
+
+	async fn fetch_collection_pages(
+		tx: &mut PgTransaction<'_>,
+		page: &PageDetails,
+	) -> Result<FxHashMap<Uuid, Vec<CollectionPage>>, PageServiceError> {
+		if page.ty != PageType::Html {
+			return Ok(FxHashMap::default());
+		}
+		let uuids = Self::extract_collection_uuids(&page.text)?;
+		let mut out = FxHashMap::default();
+		for uuid in uuids {
+			let rows =
+				find_published_pages_by_collection_uuid(&mut **tx, uuid, page.site_uuid).await?;
+			out.insert(uuid, rows.into_iter().map(Into::into).collect());
+		}
+		Ok(out)
+	}
+
 	pub async fn lookup(
 		&self,
 		host: &str,
@@ -264,10 +310,13 @@ impl PageService {
 				.await?;
 		if let Some(page) = page {
 			let langs = find_all_page_langs(&mut *tx, site.uuid, &subpath).await?;
+			let page = page.into();
+			let collection_pages = Self::fetch_collection_pages(&mut tx, &page).await?;
 			return Ok(PageLookupOutcome::PageFound {
 				site: site.into(),
-				page: page.into(),
+				page,
 				available_langs: langs,
+				collection_pages,
 			});
 		}
 		let langs = find_all_page_langs(&mut *tx, site.uuid, &decoded_path).await?;
@@ -284,10 +333,13 @@ impl PageService {
 			)
 			.await?;
 			if let Some(page) = page {
+				let page = page.into();
+				let collection_pages = Self::fetch_collection_pages(&mut tx, &page).await?;
 				return Ok(PageLookupOutcome::PageFound {
 					site: site.into(),
-					page: page.into(),
+					page,
 					available_langs: langs,
+					collection_pages,
 				});
 			}
 		}
@@ -333,15 +385,19 @@ impl PageService {
 			)
 			.await?;
 			if let Some(page) = page {
+				let page = page.into();
+				let collection_pages = Self::fetch_collection_pages(&mut tx, &page).await?;
 				return Ok(PageLookupOutcome::PageNotFound {
 					site: site.into(),
-					page: Some(page.into()),
+					page: Some(page),
+					collection_pages,
 				});
 			}
 		}
 		Ok(PageLookupOutcome::PageNotFound {
 			site: site.into(),
 			page: None,
+			collection_pages: FxHashMap::default(),
 		})
 	}
 }

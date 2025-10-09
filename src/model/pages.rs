@@ -3,6 +3,7 @@ use std::fmt;
 use std::fmt::Formatter;
 use std::str::FromStr;
 use chrono::{DateTime, Utc};
+use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
@@ -119,6 +120,7 @@ pub enum PageLookupOutcome {
 		site: SiteDetails,
 		page: PageDetails,
 		available_langs: Vec<Option<String>>,
+		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
 	},
 	Redirect {
 		url: String,
@@ -126,6 +128,7 @@ pub enum PageLookupOutcome {
 	PageNotFound {
 		site: SiteDetails,
 		page: Option<PageDetails>,
+		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
 	},
 	DomainNotFound,
 }
