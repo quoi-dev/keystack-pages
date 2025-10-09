@@ -19,7 +19,7 @@ export type SharedData<T> =
 	  }
 	| {
 			data: undefined;
-			error: any;
+			error: string;
 			loading: false;
 			useCount: RefObject<number>;
 	  }
@@ -118,7 +118,7 @@ export const useSharedData = <T,>(loader: () => PromiseLike<T> | T, key?: string
 					setData(key, {
 						loading: false,
 						data: undefined,
-						error: err,
+						error: err.message ?? err.toString(),
 						useCount: value.useCount
 					});
 				}
