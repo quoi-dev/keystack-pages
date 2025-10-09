@@ -93,6 +93,7 @@ export class PageCollections extends Plugin {
 					| undefined;
 				if (!(getter instanceof Function)) return;
 				const collections = getter();
+				items.clear();
 				for (const collection of collections ?? []) {
 					const model = new UIModel({
 						label: collection.name,
