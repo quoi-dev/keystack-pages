@@ -1,5 +1,6 @@
 import "ckeditor5/ckeditor5.css";
-import {type RefObject, useCallback, useMemo, useRef} from "react";
+import {type RefObject, useCallback, useEffect, useMemo, useRef} from "react";
+import {useParams} from "react-router";
 import {type Control, type FieldValues, type Path, useController} from "react-hook-form";
 import {CKEditor} from "@ckeditor/ckeditor5-react";
 import {
@@ -37,6 +38,9 @@ import {
 	LinkImage
 } from "ckeditor5";
 import {ImageUploader} from "../ckeditor-plugin/ImageUploader.ts";
+import {PageCollections} from "../ckeditor-plugin/PageCollections.ts";
+import {useCollections} from "../hook/useCollections.ts";
+import * as api from "../client";
 
 interface PageEditorProps<TFieldValues extends FieldValues> {
 	control: Control<TFieldValues>;
@@ -55,9 +59,16 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 	syncFnRef,
 	resetFnRef
 }: PageEditorProps<TFieldValues>) => {
+	const {siteUuid} = useParams<"siteUuid">();
 	const {field} = useController({control, name});
 	const editorRef = useRef<ClassicEditor>(null);
 	const deferredDataRef = useRef<string>(null);
+	const {data: collections} = useCollections(siteUuid ?? "undefined");
+	const collectionsRef = useRef<api.Collection[]>(undefined);
+
+	useEffect(() => {
+		collectionsRef.current = collections;
+	}, [collections]);
 
 	const handleReady = useCallback((editor: ClassicEditor) => {
 		editorRef.current = editor;
@@ -130,7 +141,8 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				ImageResize,
 				ImageStyle,
 				LinkImage,
-				ImageUploader
+				ImageUploader,
+				PageCollections
 			],
 			toolbar: [
 				"heading",
@@ -155,6 +167,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				"code",
 				"codeBlock",
 				"insertTable",
+				"collection",
 				"|",
 				"undo",
 				"redo",
@@ -206,6 +219,9 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					{language: "xml", label: "XML"},
 					{language: "yaml", label: "YAML"}
 				]
+			},
+			pageCollections: {
+				getCollections: () => collectionsRef.current
 			}
 		}),
 		[]

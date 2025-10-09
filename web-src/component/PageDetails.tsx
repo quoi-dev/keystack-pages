@@ -9,6 +9,7 @@ import {DateTimeView} from "./DateTimeView.tsx";
 import {PageEditor} from "./PageEditor.tsx";
 import {SiteSelect} from "./SiteSelect.tsx";
 import {CollectionMultiSelect} from "./CollectionMultiSelect.tsx";
+import {useSites} from "../hook/useSites.ts";
 
 interface PageDetailsFormData {
 	siteUuid: string | undefined;
@@ -23,7 +24,7 @@ interface PageDetailsFormData {
 
 export const PageDetails: React.FC = () => {
 	const navigate = useNavigate();
-	const [sites, setSites] = useState<api.Site[] | null>(null);
+	const {data: sites} = useSites();
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
 	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
 	const {control, register, handleSubmit, reset, watch, formState, getValues} = useForm<PageDetailsFormData>();
@@ -41,17 +42,7 @@ export const PageDetails: React.FC = () => {
 		(async () => {
 			try {
 				setLoading(true);
-				if (sites === null) {
-					const sitesRes = await api.getAllSites();
-					if (sitesRes.error) {
-						setError(sitesRes.error.error ?? `Error ${sitesRes.response.status}`);
-						return;
-					}
-					setSites(sitesRes.data);
-				}
-				if (uuid === undefined) {
-					return;
-				}
+				if (uuid === undefined) return;
 				const res = await api.getPageDetails({
 					path: {uuid}
 				});
@@ -297,14 +288,7 @@ export const PageDetails: React.FC = () => {
 				<div className="grid">
 					<fieldset>
 						<label htmlFor="page-site">Site</label>
-						<SiteSelect
-							control={control}
-							name="siteUuid"
-							id="page-site"
-							disabled={loading}
-							required
-							sites={sites}
-						/>
+						<SiteSelect control={control} name="siteUuid" id="page-site" disabled={loading} required />
 					</fieldset>
 					<fieldset>
 						<label htmlFor="page-path">Path</label>

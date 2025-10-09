@@ -1,8 +1,9 @@
-import React, {useCallback, useState} from "react";
+import React, {useCallback} from "react";
 import {useParams} from "react-router";
 import * as api from "../client";
 import {Dialog} from "./Dialog.tsx";
 import {useDialogRef} from "./DialogRefProvider.tsx";
+import {useCollections} from "../hook/useCollections.ts";
 
 export const COLLECTION_SELECT_DIALOG_ID = "collection-select";
 
@@ -13,45 +14,8 @@ export interface CollectionSelectDialogProps {
 export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({onSelect}) => {
 	const ref = useDialogRef(COLLECTION_SELECT_DIALOG_ID);
 	const {siteUuid} = useParams<"siteUuid">();
-	const [collections, setCollections] = useState<api.Collection[] | null>(null);
-	const [loading, setLoading] = useState(false);
-	const [error, setError] = useState<string | null>(null);
-
-	const handleOpen = useCallback(() => {
-		setError(null);
-		if (siteUuid === undefined) {
-			setCollections([]);
-			setLoading(false);
-			setError("Site is not selected");
-			return;
-		}
-		setLoading(true);
-		setCollections(null);
-		(async () => {
-			try {
-				const res = await api.getCollectionsBySiteUuid({
-					path: {site_uuid: siteUuid}
-				});
-				if (res.error) {
-					setError(res.error.error ?? `Error ${res.response.status}`);
-					setCollections([]);
-					return;
-				}
-				setCollections(res.data);
-			} catch (err: any) {
-				setError(err.message ?? err.toString());
-				setCollections([]);
-			} finally {
-				setLoading(false);
-			}
-		})();
-	}, [siteUuid]);
-
-	const handleClose = useCallback(() => {
-		setCollections(null);
-		setLoading(false);
-		setError(null);
-	}, []);
+	if (siteUuid === undefined) return null;
+	const {data: collections, loading, error} = useCollections(siteUuid);
 
 	const handleCancelClick = useCallback(() => {
 		ref.current?.close();
@@ -68,13 +32,7 @@ export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({o
 	const rows = collections ?? [];
 
 	return (
-		<Dialog
-			id={COLLECTION_SELECT_DIALOG_ID}
-			title="Select collection"
-			error={error}
-			onOpen={handleOpen}
-			onClose={handleClose}
-		>
+		<Dialog id={COLLECTION_SELECT_DIALOG_ID} title="Select collection" error={error}>
 			<div className="overflow-auto">
 				<table>
 					<thead>

@@ -156,6 +156,13 @@ nav {
 	}
 }
 
+.ck-content .ck-collection-widget {
+	display: block;
+	padding: var(--pico-spacing);
+	background: #eee;
+	user-select: none;
+}
+
 .image {
 	display: table;
 	text-align: center;

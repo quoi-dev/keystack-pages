@@ -1,6 +1,6 @@
-import React, {useCallback, useEffect, useState} from "react";
+import React, {useCallback} from "react";
 import {type Control, type FieldPath, type FieldValues, useController} from "react-hook-form";
-import * as api from "../client";
+import {useSites} from "../hook/useSites.ts";
 
 export interface SiteSelectProps<T extends FieldValues> {
 	control: Control<T>;
@@ -8,46 +8,15 @@ export interface SiteSelectProps<T extends FieldValues> {
 	id?: string;
 	disabled?: boolean;
 	required?: boolean;
-	sites?: api.Site[] | null;
 }
 
-export const SiteSelect = <T extends FieldValues>({
-	control,
-	name,
-	id,
-	disabled,
-	required,
-	sites
-}: SiteSelectProps<T>) => {
+export const SiteSelect = <T extends FieldValues>({control, name, id, disabled, required}: SiteSelectProps<T>) => {
 	const {field} = useController({
 		name,
 		control,
 		rules: required ? {required: true} : undefined
 	});
-	const [fetchedSites, setFetchedSites] = useState<api.Site[] | null>(null);
-	const [error, setError] = useState<string | null>(null);
-
-	useEffect(() => {
-		if (sites !== undefined) {
-			setError(null);
-			return;
-		}
-		(async () => {
-			try {
-				setError(null);
-				const res = await api.getAllSites();
-				if (res.error) {
-					setError(res.error.error ?? `Error ${res.response.status}`);
-					setFetchedSites([]);
-					return;
-				}
-				setFetchedSites(res.data);
-			} catch (err: any) {
-				setError(err.message ?? err.toString());
-				setFetchedSites([]);
-			}
-		})();
-	}, [sites]);
+	const {data: sites, loading, error} = useSites();
 
 	const handleChange = useCallback(
 		(evt: React.ChangeEvent<HTMLSelectElement>) => {
@@ -60,8 +29,6 @@ export const SiteSelect = <T extends FieldValues>({
 		field.onBlur();
 	}, [field]);
 
-	const effectiveSites = sites !== undefined ? sites : fetchedSites;
-
 	return (
 		<select
 			id={id}
@@ -70,10 +37,10 @@ export const SiteSelect = <T extends FieldValues>({
 			onChange={handleChange}
 			onBlur={handleBlur}
 			required={required}
-			disabled={disabled || !effectiveSites?.length}
+			disabled={disabled || loading || !sites?.length}
 		>
-			{error !== null && <option value="">{error}</option>}
-			{effectiveSites?.map(site => (
+			{error !== undefined && <option value="">{error}</option>}
+			{sites?.map(site => (
 				<option key={site.uuid} value={site.uuid}>
 					{site.domain}
 				</option>
