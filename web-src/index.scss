@@ -156,8 +156,20 @@ nav {
 	}
 }
 
+.ck-content {
+	address, blockquote, dl, ol, p, pre, table, ul {
+		color: black;
+	}
+	
+	th, td {
+		background-color: white;
+		color: black;
+	}
+}
+
 .ck-content .ck-collection-widget {
 	display: block;
+	margin-bottom: var(--pico-spacing);
 	padding: var(--pico-spacing);
 	background: #eee;
 	user-select: none;
