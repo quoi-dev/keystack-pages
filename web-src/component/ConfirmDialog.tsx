@@ -26,6 +26,11 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	const handleOpen = useCallback(() => {
+		setError(null);
+		onOpen?.();
+	}, [onOpen]);
+
 	const handleConfirmClick = useCallback(async () => {
 		try {
 			setError(null);
@@ -43,8 +48,13 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 		ref.current?.close();
 	}, []);
 
+	const handleClose = useCallback(() => {
+		setError(null);
+		onClose?.();
+	}, [onClose]);
+
 	return (
-		<Dialog id={id} title={title} error={error} onOpen={onOpen} onClose={onClose}>
+		<Dialog id={id} title={title} error={error} onOpen={handleOpen} onClose={handleClose}>
 			{children}
 			<footer>
 				<button disabled={loading} aria-busy={loading} onClick={handleConfirmClick}>
