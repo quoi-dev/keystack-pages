@@ -102,34 +102,37 @@ export const useSharedData = <T,>(loader: () => PromiseLike<T> | T, key?: string
 			error: undefined,
 			useCount: {current: 0}
 		};
-		(async () => {
-			try {
-				const result = await loader();
-				if (value.useCount.current > 0) {
-					setData(key, {
-						loading: false,
-						data: result,
-						error: undefined,
-						useCount: value.useCount
-					});
-				}
-			} catch (err: any) {
-				if (value.useCount.current > 0) {
-					setData(key, {
-						loading: false,
-						data: undefined,
-						error: err.message ?? err.toString(),
-						useCount: value.useCount
-					});
-				}
-			}
-		})();
 		setData(key, value);
 	}
 	const useCount = value.useCount;
 
 	useEffect(() => {
 		useCount.current++;
+
+		if (useCount.current === 1) {
+			(async () => {
+				try {
+					const result = await loader();
+					if (value.useCount.current > 0) {
+						setData(key, {
+							loading: false,
+							data: result,
+							error: undefined,
+							useCount: value.useCount
+						});
+					}
+				} catch (err: any) {
+					if (value.useCount.current > 0) {
+						setData(key, {
+							loading: false,
+							data: undefined,
+							error: err.message ?? err.toString(),
+							useCount: value.useCount
+						});
+					}
+				}
+			})();
+		}
 
 		return () => {
 			useCount.current--;
