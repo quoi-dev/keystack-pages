@@ -50,6 +50,10 @@ pub async fn create_site(
 			StatusCode::BAD_REQUEST,
 			"Invalid site fallback language",
 		)),
+		Err(SiteServiceError::InvalidNotFoundPath) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid not found path",
+		)),
 		Err(SiteServiceError::FaviconNotFound) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
 			"Site favicon file not found",
@@ -81,6 +85,10 @@ pub async fn update_site(
 		Err(SiteServiceError::InvalidFallbackLang(_)) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
 			"Invalid site fallback language",
+		)),
+		Err(SiteServiceError::InvalidNotFoundPath) => Err(ErrorResp::new_static(
+			StatusCode::BAD_REQUEST,
+			"Invalid not found path",
 		)),
 		Err(SiteServiceError::FaviconNotFound) => Err(ErrorResp::new_static(
 			StatusCode::BAD_REQUEST,
