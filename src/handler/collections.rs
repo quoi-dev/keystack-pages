@@ -127,9 +127,16 @@ pub async fn update_collection_page_order(
 	Path(uuid): Path<Uuid>,
 	Json(req): Json<CollectionPageOrderUpdateReq>,
 ) -> Result<Json<Vec<CollectionPage>>, ErrorResp> {
-	let pages = state
+	match state
 		.collections
 		.update_page_positions(uuid, &req.page_order)
-		.await?;
-	Ok(Json(pages.into_iter().map(Into::into).collect()))
+		.await
+	{
+		Ok(pages) => Ok(Json(pages.into_iter().map(Into::into).collect())),
+		Err(CollectionServiceError::CollectionNotFound(_)) => Err(ErrorResp::new_static(
+			StatusCode::NOT_FOUND,
+			"Collection not found",
+		)),
+		Err(err) => Err(err.into()),
+	}
 }
