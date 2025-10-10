@@ -284,6 +284,9 @@ impl PageService {
 		let uuids = Self::extract_collection_uuids(&page.text)?;
 		let mut out = FxHashMap::default();
 		for uuid in uuids {
+			if out.contains_key(&uuid) {
+				continue;
+			}
 			let rows =
 				find_published_pages_by_collection_uuid(&mut **tx, uuid, page.site_uuid).await?;
 			out.insert(uuid, rows.into_iter().map(Into::into).collect());
