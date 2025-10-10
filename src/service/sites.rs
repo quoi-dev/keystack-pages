@@ -33,6 +33,9 @@ pub enum SiteServiceError {
 
 	#[error("Favicon file not found")]
 	FaviconNotFound,
+
+	#[error("Invalid not found path")]
+	InvalidNotFoundPath,
 }
 
 impl From<SiteRepositoryError> for SiteServiceError {
@@ -112,6 +115,22 @@ impl SiteService {
 		Ok(Some(id))
 	}
 
+	fn normalize_not_found_path<'a>(
+		&self,
+		path: Option<&'a str>,
+	) -> Result<Option<&'a str>, SiteServiceError> {
+		let Some(path) = path else { return Ok(None) };
+		let path = path.trim();
+		if path.is_empty() {
+			return Ok(None);
+		}
+		let path = self
+			.pages
+			.normalize_path(path)
+			.map_err(|_| SiteServiceError::InvalidNotFoundPath)?;
+		Ok(Some(path))
+	}
+
 	pub async fn create(&self, req: SiteCreateReq) -> Result<SiteDetailsRow, SiteServiceError> {
 		let domain = self.normalize_domain(&req.domain)?;
 		let fallback_lang = self.normalize_fallback_lang(req.fallback_lang.as_deref())?;
@@ -122,11 +141,7 @@ impl SiteService {
 			.map(str::trim)
 			.filter(|s| !s.is_empty());
 		let favicon_file_uuid = favicon_url.and_then(|s| self.files.extract_file_uuid(s));
-		let not_found_path = req
-			.not_found_path
-			.as_deref()
-			.map(str::trim)
-			.filter(|s| !s.is_empty());
+		let not_found_path = self.normalize_not_found_path(req.not_found_path.as_deref())?;
 		let row = insert_site(
 			&self.pool,
 			SiteInsertParams {
@@ -161,11 +176,7 @@ impl SiteService {
 			.map(str::trim)
 			.filter(|s| !s.is_empty());
 		let favicon_file_uuid = favicon_url.and_then(|s| self.files.extract_file_uuid(s));
-		let not_found_path = req
-			.not_found_path
-			.as_deref()
-			.map(str::trim)
-			.filter(|s| !s.is_empty());
+		let not_found_path = self.normalize_not_found_path(req.not_found_path.as_deref())?;
 		let row = update_site(
 			&self.pool,
 			uuid,
