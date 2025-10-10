@@ -65,7 +65,7 @@ Content Management System (CMS)
 ### Install frontend dependencies
 
 ```shell
-npm install -G pnpm # If missing
+npm install -g pnpm # If missing
 pnpm install
 ```
 
