@@ -18,12 +18,31 @@ use sites::*;
 use collections::*;
 use files::*;
 
+fn build_spec(state: &AppState) -> serde_json::Value {
+	let mut spec: serde_json::Value = serde_yaml::from_str(include_str!("../../openapi.yaml"))
+		.expect("Unable to parse OpenAPI spec");
+
+	if let Some(serde_json::Value::Object(flow)) =
+		spec.pointer_mut("/components/securitySchemes/oauth/flows/authorizationCode")
+	{
+		flow.insert(
+			"authorizationUrl".into(),
+			serde_json::Value::String(state.config.oauth_authorize_url.clone()),
+		);
+		flow.insert(
+			"tokenUrl".into(),
+			serde_json::Value::String(state.config.oauth_token_endpoint_url.clone()),
+		);
+	}
+
+	spec
+}
+
 pub fn build_admin_router(state: Arc<AppState>) -> Router {
 	let max_upload_size = state.config.max_upload_size.unwrap_or(10 * 1024 * 1024);
 	info!("Max upload size: {}", max_upload_size);
 
-	let spec: serde_json::Value = serde_yaml::from_str(include_str!("../../openapi.yaml"))
-		.expect("Unable to parse OpenAPI spec");
+	let spec = build_spec(state.as_ref());
 
 	Router::new()
 		// Auth
