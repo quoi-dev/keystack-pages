@@ -25,7 +25,7 @@ export const CollectionPageListRow: React.FC<CollectionPageListRowProps> = ({ite
 			evt.stopPropagation();
 			onMove?.(item, position - 1);
 		},
-		[item, position]
+		[item, position, onMove]
 	);
 
 	const handleMoveDownClick = useCallback(
@@ -33,7 +33,7 @@ export const CollectionPageListRow: React.FC<CollectionPageListRowProps> = ({ite
 			evt.stopPropagation();
 			onMove?.(item, position + 1);
 		},
-		[item, position]
+		[item, position, onMove]
 	);
 
 	return (

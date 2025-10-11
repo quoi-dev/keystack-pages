@@ -80,7 +80,7 @@ export const CollectionPageList: React.FC<CollectionPageListProps> = ({collectio
 		} finally {
 			setLoading(false);
 		}
-	}, [pages]);
+	}, [pages, collectionUuid]);
 
 	const canResetOrder = useMemo(() => pages?.find(page => page.position !== undefined) !== undefined, [pages]);
 
