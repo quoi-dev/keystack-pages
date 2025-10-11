@@ -1,15 +1,14 @@
-import React, {type PropsWithChildren, type Ref, useCallback, useEffect, useRef} from "react";
+import React, {type PropsWithChildren, useCallback, useEffect, useRef} from "react";
 import {createPortal} from "react-dom";
 import {ErrorAlert} from "./ErrorAlert.tsx";
 import type {ModalBaseProps} from "./ModalProvider.tsx";
 
 export interface DialogProps extends PropsWithChildren, ModalBaseProps<undefined> {
-	ref?: Ref<HTMLDialogElement>;
 	title: string;
 	error?: string | null;
 }
 
-export const Dialog: React.FC<DialogProps> = ({ref, title, error, onResult, children}) => {
+export const Dialog = React.forwardRef<HTMLDialogElement, DialogProps>(({title, error, onResult, children}, ref) => {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	useEffect(() => {
@@ -44,4 +43,4 @@ export const Dialog: React.FC<DialogProps> = ({ref, title, error, onResult, chil
 		</dialog>,
 		document.body
 	);
-};
+});
