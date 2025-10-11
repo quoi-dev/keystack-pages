@@ -1,8 +1,8 @@
 import {type Control, type FieldPath, type FieldValues, useController} from "react-hook-form";
 import * as api from "../client";
 import React, {useCallback} from "react";
-import {useDialogRef} from "./DialogRefProvider.tsx";
-import {COLLECTION_SELECT_DIALOG_ID, CollectionSelectDialog} from "./CollectionSelectDialog.tsx";
+import {useShowModal} from "./ModalProvider.tsx";
+import {CollectionSelectDialog} from "./CollectionSelectDialog.tsx";
 
 export interface CollectionMultiSelectProps<T extends FieldValues> {
 	control: Control<T>;
@@ -17,25 +17,20 @@ export const CollectionMultiSelect = <T extends FieldValues>({
 	id,
 	disabled
 }: CollectionMultiSelectProps<T>) => {
-	const dialogRef = useDialogRef(COLLECTION_SELECT_DIALOG_ID);
+	const showModal = useShowModal();
 	const {field} = useController({control, name});
 	const items = (field.value ?? []) as api.CollectionRef[];
 
-	const handleAddClick = useCallback(() => {
+	const handleAddClick = useCallback(async () => {
 		if (disabled) return;
-		dialogRef.current?.showModal();
-	}, [dialogRef, disabled]);
-
-	const handleSelect = useCallback(
-		(collection: api.Collection) => {
-			if (items.some(item => item.uuid === collection.uuid)) {
-				return;
+		const collection = await showModal(CollectionSelectDialog);
+		if (collection !== undefined) {
+			if (!items.some(item => item.uuid === collection.uuid)) {
+				field.onChange([...items, {uuid: collection.uuid, name: collection.name}]);
 			}
-			field.onChange([...items, {uuid: collection.uuid, name: collection.name}]);
-			field.onBlur();
-		},
-		[field, items]
-	);
+		}
+		field.onBlur();
+	}, [disabled, field, items]);
 
 	const handleDeleteClick = useCallback(
 		(evt: React.MouseEvent<HTMLElement>) => {
@@ -65,7 +60,6 @@ export const CollectionMultiSelect = <T extends FieldValues>({
 					Add
 				</button>
 			</div>
-			<CollectionSelectDialog onSelect={handleSelect} />
 		</>
 	);
 };

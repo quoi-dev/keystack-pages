@@ -1,18 +1,14 @@
-import React, {useCallback} from "react";
+import React, {useCallback, useRef} from "react";
 import {useParams} from "react-router";
 import * as api from "../client";
-import {Dialog} from "./Dialog.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
 import {useCollections} from "../hook/useCollections.ts";
+import type {ModalBaseProps} from "./ModalProvider.tsx";
+import {Modal} from "./Modal.tsx";
 
-export const COLLECTION_SELECT_DIALOG_ID = "collection-select";
+export interface CollectionSelectDialogProps extends ModalBaseProps<api.Collection | undefined> {}
 
-export interface CollectionSelectDialogProps {
-	onSelect: (collection: api.Collection) => void;
-}
-
-export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({onSelect}) => {
-	const ref = useDialogRef(COLLECTION_SELECT_DIALOG_ID);
+export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({onResult}) => {
+	const ref = useRef<HTMLDialogElement>(null);
 	const {siteUuid} = useParams<"siteUuid">();
 	if (siteUuid === undefined) return null;
 	const {data: collections, loading, error} = useCollections(siteUuid);
@@ -23,16 +19,16 @@ export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({o
 
 	const handleRowClick = useCallback(
 		(collection: api.Collection) => {
-			onSelect(collection);
+			onResult?.(collection);
 			ref.current?.close();
 		},
-		[onSelect]
+		[onResult]
 	);
 
 	const rows = collections ?? [];
 
 	return (
-		<Dialog id={COLLECTION_SELECT_DIALOG_ID} title="Select collection" error={error}>
+		<Modal ref={ref} title="Select collection" error={error} onResult={onResult}>
 			<div className="overflow-auto">
 				<table>
 					<thead>
@@ -68,6 +64,6 @@ export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({o
 					Cancel
 				</button>
 			</footer>
-		</Dialog>
+		</Modal>
 	);
 };

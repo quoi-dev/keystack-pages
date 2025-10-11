@@ -1,16 +1,6 @@
-import {
-	Command,
-	Plugin,
-	toWidget,
-	Widget,
-	IconTableOfContents,
-	createDropdown,
-	Collection,
-	addListToDropdown,
-	type ListDropdownItemDefinition,
-	UIModel
-} from "ckeditor5";
-import * as api from "../client";
+import {Command, Plugin, toWidget, Widget, IconTableOfContents, ButtonView} from "ckeditor5";
+import type {ShowModalFunction} from "../component/ModalProvider.tsx";
+import {CollectionSelectDialog} from "../component/CollectionSelectDialog.tsx";
 
 class InsertPageCollectionCommand extends Command {
 	execute(options: any) {
@@ -78,38 +68,20 @@ export class PageCollections extends Plugin {
 		});
 		this.editor.commands.add("insertCollection", new InsertPageCollectionCommand(this.editor));
 		this.editor.ui.componentFactory.add("collection", locale => {
-			const dropdown = createDropdown(locale);
-			dropdown.buttonView.set({
+			const button = new ButtonView(locale);
+			button.set({
 				label: "Insert collection",
 				tooltip: true,
 				icon: IconTableOfContents
 			});
-			const items = new Collection<ListDropdownItemDefinition>();
-			addListToDropdown(dropdown, items);
-			dropdown.on("change:isOpen", (_evt, _name, isOpen) => {
-				if (!isOpen) return;
-				const getter = this.editor.config.get("pageCollections.getCollections") as
-					| (() => api.Collection[] | undefined)
-					| undefined;
-				if (!(getter instanceof Function)) return;
-				const collections = getter();
-				items.clear();
-				for (const collection of collections ?? []) {
-					const model = new UIModel({
-						label: collection.name,
-						withText: true,
-						commandValue: collection.uuid
-					});
-					items.add({type: "button", model});
-				}
+			button.on("execute", async () => {
+				const showModal = this.editor.config.get("pageCollections.showModal") as ShowModalFunction | undefined;
+				if (!(showModal instanceof Function)) return;
+				const collection = await showModal(CollectionSelectDialog);
+				if (!collection) return;
+				this.editor.execute("insertCollection", {uuid: collection.uuid});
 			});
-			dropdown.on("execute", evt => {
-				const uuid = (evt.source as any)?.commandValue || "";
-				if (uuid) {
-					this.editor.execute("insertCollection", {uuid});
-				}
-			});
-			return dropdown;
+			return button;
 		});
 	}
 }

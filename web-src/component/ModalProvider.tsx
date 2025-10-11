@@ -1,0 +1,67 @@
+import React, {createContext, type PropsWithChildren, useCallback, useContext, useMemo, useState} from "react";
+
+export interface ModalBaseProps<T> {
+	onResult?: (res: T) => void;
+}
+
+interface ModalItem<T, P extends ModalBaseProps<T>> {
+	component: React.ComponentType<P>;
+	props: P;
+	callback: (res: T) => void;
+}
+
+export type ShowModalFunction = <P extends ModalBaseProps<any>>(
+	component: React.ComponentType<P>,
+	props?: Omit<P, "onResult">
+) => Promise<P extends ModalBaseProps<infer T> ? T : never>;
+
+interface ModalContextData {
+	showModal: ShowModalFunction;
+}
+
+const ModalContext = createContext<ModalContextData>({
+	showModal: () => new Promise(() => {})
+});
+
+export const ModalProvider: React.FC<PropsWithChildren> = ({children}) => {
+	const [modals, setModals] = useState<ModalItem<any, any>[]>([]);
+
+	const show = useCallback<ShowModalFunction>(
+		(component, props) =>
+			new Promise(resolve => {
+				setModals(modals => [
+					...modals,
+					{
+						component,
+						props,
+						callback: res => {
+							setModals(modals => modals.slice(0, modals.length));
+							resolve(res);
+						}
+					}
+				]);
+			}),
+		[]
+	);
+
+	const ctx = useMemo<ModalContextData>(
+		() => ({
+			showModal: show
+		}),
+		[show]
+	);
+
+	return (
+		<ModalContext.Provider value={ctx}>
+			{children}
+			{modals.map(({component: Component, props, callback}, i) => (
+				<Component key={i} {...props} onResult={callback} />
+			))}
+		</ModalContext.Provider>
+	);
+};
+
+export const useShowModal = (): ShowModalFunction => {
+	const ctx = useContext(ModalContext);
+	return ctx.showModal;
+};
