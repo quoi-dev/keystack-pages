@@ -191,7 +191,7 @@ export const PageDetails: React.FC = () => {
 				setLoading(false);
 			}
 		})();
-	}, [uuid, page, handleUpdateComplete]);
+	}, [uuid, page, formState.isDirty, handleUpdateComplete]);
 
 	const deleteTargetSiteUuid = page?.site_uuid ?? siteUuid;
 
@@ -216,7 +216,7 @@ export const PageDetails: React.FC = () => {
 		} else {
 			blocker.reset();
 		}
-	}, [blocker.state]);
+	}, [blocker.state, formState.isDirty]);
 
 	useEffect(() => {
 		const handler = (evt: Event) => {
