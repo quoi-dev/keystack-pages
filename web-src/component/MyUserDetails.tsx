@@ -1,18 +1,20 @@
 import React, {useCallback} from "react";
 import {useAuth} from "./AuthProvider.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
-import {LOGOUT_DIALOG_ID} from "./LogoutDialog.tsx";
+import {LogoutDialog} from "./LogoutDialog.tsx";
+import {useShowModal} from "./ModalProvider.tsx";
 
 export const MyUserDetails: React.FC = () => {
 	const user = useAuth();
-	const logoutDialogRef = useDialogRef(LOGOUT_DIALOG_ID);
+	const showModal = useShowModal();
 
 	const handleEditClick = useCallback(() => {
 		if (user.profile_url === undefined) return;
 		location.href = user.profile_url;
 	}, [user.profile_url]);
 
-	const handleLogoutClick = useCallback(() => logoutDialogRef.current?.showModal(), []);
+	const handleLogoutClick = useCallback(async () => {
+		await showModal(LogoutDialog);
+	}, [showModal]);
 
 	return (
 		<>

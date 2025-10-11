@@ -1,27 +1,26 @@
 import React, {useCallback} from "react";
 import * as api from "../client";
+import type {ModalBaseProps} from "./ModalProvider.tsx";
 import {ConfirmDialog} from "./ConfirmDialog.tsx";
 
-export const SITE_DELETE_DIALOG_ID = "site-delete";
-
-export interface SiteDeleteDialogProps {
+export interface SiteDeleteDialogProps extends ModalBaseProps<boolean> {
 	site: api.SiteDetails;
-	onComplete?: () => void;
 }
 
-export const SiteDeleteDialog: React.FC<SiteDeleteDialogProps> = ({site, onComplete}) => {
+export const SiteDeleteDialog: React.FC<SiteDeleteDialogProps> = ({site, onResult}) => {
+	const siteUuid = site.uuid;
+
 	const handleConfirm = useCallback(async () => {
 		const res = await api.deleteSite({
-			path: {uuid: site.uuid}
+			path: {uuid: siteUuid}
 		});
 		if (res.error) {
 			throw new Error(res.error.error ?? `Error ${res.response.status}`);
 		}
-		onComplete?.();
-	}, [site, onComplete]);
+	}, [siteUuid]);
 
 	return (
-		<ConfirmDialog id={SITE_DELETE_DIALOG_ID} title="Delete site" confirmText="Delete" onConfirm={handleConfirm}>
+		<ConfirmDialog title="Delete site" confirmText="Delete" onConfirm={handleConfirm} onResult={onResult}>
 			<p>
 				You're going to delete site <strong>{site.domain}</strong>.
 			</p>

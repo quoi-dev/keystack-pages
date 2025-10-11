@@ -29,12 +29,15 @@ export const ModalProvider: React.FC<PropsWithChildren> = ({children}) => {
 	const show = useCallback<ShowModalFunction>(
 		(component, props) =>
 			new Promise(resolve => {
+				let resolved = false;
 				setModals(modals => [
 					...modals,
 					{
 						component,
 						props,
 						callback: res => {
+							if (resolved) return;
+							resolved = true;
 							setModals(modals => modals.slice(0, modals.length));
 							resolve(res);
 						}

@@ -1,7 +1,6 @@
 import React from "react";
 import {Outlet} from "react-router";
 import {Navbar} from "./Navbar.tsx";
-import {LogoutDialog} from "./LogoutDialog.tsx";
 import {ModalProvider} from "./ModalProvider.tsx";
 
 export const App: React.FC = () => {
@@ -13,8 +12,6 @@ export const App: React.FC = () => {
 			<main className="container">
 				<Outlet />
 			</main>
-
-			<LogoutDialog />
 		</ModalProvider>
 	);
 };

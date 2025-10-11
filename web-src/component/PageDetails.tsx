@@ -2,8 +2,8 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from "react";
 import {useBlocker, useNavigate, useParams} from "react-router";
 import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
-import {PAGE_DELETE_DIALOG_ID, PageDeleteDialog} from "./PageDeleteDialog.tsx";
+import {PageDeleteDialog} from "./PageDeleteDialog.tsx";
+import {useShowModal} from "./ModalProvider.tsx";
 import {useForm} from "react-hook-form";
 import {DateTimeView} from "./DateTimeView.tsx";
 import {PageEditor} from "./PageEditor.tsx";
@@ -26,7 +26,7 @@ export const PageDetails: React.FC = () => {
 	const navigate = useNavigate();
 	const {data: sites} = useSites();
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
-	const deleteDialogRef = useDialogRef(PAGE_DELETE_DIALOG_ID);
+	const showModal = useShowModal();
 	const {control, register, handleSubmit, reset, watch, formState, getValues} = useForm<PageDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [page, setPage] = useState<api.PageDetails | null>(null);
@@ -193,19 +193,18 @@ export const PageDetails: React.FC = () => {
 		})();
 	}, [uuid, page, handleUpdateComplete]);
 
-	const handleDeleteClick = useCallback(() => {
-		deleteDialogRef.current?.showModal();
-	}, []);
-
 	const deleteTargetSiteUuid = page?.site_uuid ?? siteUuid;
 
-	const handleDeleteComplete = useCallback(() => {
+	const handleDeleteClick = useCallback(async () => {
+		if (page === null) return;
+		const deleted = await showModal(PageDeleteDialog, {page});
+		if (!deleted) return;
 		if (deleteTargetSiteUuid) {
 			navigate(`/site/${deleteTargetSiteUuid}/pages`);
 			return;
 		}
 		navigate("/sites");
-	}, [deleteTargetSiteUuid]);
+	}, [page, showModal, deleteTargetSiteUuid]);
 
 	const blocker = useBlocker(formState.isDirty);
 
@@ -415,7 +414,6 @@ export const PageDetails: React.FC = () => {
 					)}
 				</div>
 			</form>
-			{page !== null && <PageDeleteDialog page={page} onComplete={handleDeleteComplete} />}
 		</>
 	);
 };

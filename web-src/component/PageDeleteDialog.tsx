@@ -1,16 +1,15 @@
 import React, {useCallback} from "react";
 import * as api from "../client";
+import type {ModalBaseProps} from "./ModalProvider.tsx";
 import {ConfirmDialog} from "./ConfirmDialog.tsx";
 
-export const PAGE_DELETE_DIALOG_ID = "page-delete";
-
-export interface PageDeleteDialogProps {
+export interface PageDeleteDialogProps extends ModalBaseProps<boolean> {
 	page: api.PageDetails;
-	onComplete?: () => void;
 }
 
-export const PageDeleteDialog: React.FC<PageDeleteDialogProps> = ({page, onComplete}) => {
+export const PageDeleteDialog: React.FC<PageDeleteDialogProps> = ({page, onResult}) => {
 	const pageUuid = page.uuid;
+
 	const handleConfirm = useCallback(async () => {
 		const res = await api.deletePage({
 			path: {uuid: pageUuid}
@@ -18,11 +17,10 @@ export const PageDeleteDialog: React.FC<PageDeleteDialogProps> = ({page, onCompl
 		if (res.error) {
 			throw new Error(res.error.error ?? `Error ${res.response.status}`);
 		}
-		onComplete?.();
-	}, [pageUuid, onComplete]);
+	}, [pageUuid]);
 
 	return (
-		<ConfirmDialog id={PAGE_DELETE_DIALOG_ID} title="Delete page" confirmText="Delete" onConfirm={handleConfirm}>
+		<ConfirmDialog title="Delete page" confirmText="Delete" onConfirm={handleConfirm} onResult={onResult}>
 			<p>
 				You're going to delete page <strong>{page.title}</strong> ({page.path}).
 			</p>

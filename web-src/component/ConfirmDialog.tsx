@@ -1,60 +1,50 @@
-import React, {type PropsWithChildren, useCallback, useState} from "react";
-import {Dialog} from "./Dialog.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
+import React, {type PropsWithChildren, useCallback, useRef, useState} from "react";
+import type {ModalBaseProps} from "./ModalProvider.tsx";
+import {Modal} from "./Modal.tsx";
 
-export interface ConfirmDialogProps extends PropsWithChildren {
-	id: string;
+export interface ConfirmDialogProps extends PropsWithChildren, ModalBaseProps<boolean> {
 	title: string;
 	confirmText: string;
 	cancelText?: string;
-	onOpen?: () => void;
 	onConfirm: () => PromiseLike<void> | void;
-	onClose?: () => void;
 }
 
 export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
-	id,
 	title,
 	children,
 	confirmText,
 	cancelText,
-	onOpen,
 	onConfirm,
-	onClose
+	onResult
 }) => {
-	const ref = useDialogRef(id);
+	const ref = useRef<HTMLDialogElement>(null);
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
-
-	const handleOpen = useCallback(() => {
-		setError(null);
-		onOpen?.();
-	}, [onOpen]);
 
 	const handleConfirmClick = useCallback(async () => {
 		try {
 			setError(null);
 			setLoading(true);
 			await onConfirm();
+			onResult?.(true);
 			ref.current?.close();
 		} catch (err: any) {
 			setError(err.message ?? err.toString());
 		} finally {
 			setLoading(false);
 		}
-	}, [onConfirm]);
+	}, [onConfirm, onResult]);
 
 	const handleCancelClick = useCallback(() => {
 		ref.current?.close();
 	}, []);
 
-	const handleClose = useCallback(() => {
-		setError(null);
-		onClose?.();
-	}, [onClose]);
+	const handleModalClose = useCallback(() => {
+		onResult?.(false);
+	}, [onResult]);
 
 	return (
-		<Dialog id={id} title={title} error={error} onOpen={handleOpen} onClose={handleClose}>
+		<Modal ref={ref} title={title} error={error} onResult={handleModalClose}>
 			{children}
 			<footer>
 				<button disabled={loading} aria-busy={loading} onClick={handleConfirmClick}>
@@ -64,6 +54,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 					{cancelText ?? "Cancel"}
 				</button>
 			</footer>
-		</Dialog>
+		</Modal>
 	);
 };

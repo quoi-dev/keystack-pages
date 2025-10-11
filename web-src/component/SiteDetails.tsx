@@ -3,8 +3,8 @@ import {useNavigate, useParams} from "react-router";
 import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
 import {useForm} from "react-hook-form";
-import {SITE_DELETE_DIALOG_ID, SiteDeleteDialog} from "./SiteDeleteDialog.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
+import {SiteDeleteDialog} from "./SiteDeleteDialog.tsx";
+import {useShowModal} from "./ModalProvider.tsx";
 import {DateTimeView} from "./DateTimeView.tsx";
 
 interface SiteDetailsFormData {
@@ -20,7 +20,7 @@ interface SiteDetailsFormData {
 export const SiteDetails: React.FC = () => {
 	const navigate = useNavigate();
 	const {siteUuid} = useParams<"siteUuid">();
-	const deleteDialogRef = useDialogRef(SITE_DELETE_DIALOG_ID);
+	const showModal = useShowModal();
 	const {register, handleSubmit, reset, setValue} = useForm<SiteDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [site, setSite] = useState<api.SiteDetails | null>(null);
@@ -130,13 +130,13 @@ export const SiteDetails: React.FC = () => {
 		setValue("faviconUrl", "");
 	}, []);
 
-	const handleDeleteClick = useCallback(() => {
-		deleteDialogRef.current?.showModal();
-	}, []);
-
-	const handleDeleteComplete = useCallback(() => {
-		navigate("/sites");
-	}, []);
+	const handleDeleteClick = useCallback(async () => {
+		if (site === null) return;
+		const deleted = await showModal(SiteDeleteDialog, {site});
+		if (deleted) {
+			navigate("/sites");
+		}
+	}, [site, showModal]);
 
 	return (
 		<>
@@ -222,7 +222,6 @@ export const SiteDetails: React.FC = () => {
 					)}
 				</div>
 			</form>
-			{site !== null && <SiteDeleteDialog site={site} onComplete={handleDeleteComplete} />}
 		</>
 	);
 };

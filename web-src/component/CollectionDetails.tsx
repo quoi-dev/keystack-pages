@@ -2,8 +2,8 @@ import React, {useCallback, useEffect, useState} from "react";
 import {useNavigate, useParams} from "react-router";
 import * as api from "../client";
 import {ErrorAlert} from "./ErrorAlert.tsx";
-import {useDialogRef} from "./DialogRefProvider.tsx";
-import {COLLECTION_DELETE_DIALOG_ID, CollectionDeleteDialog} from "./CollectionDeleteDialog.tsx";
+import {CollectionDeleteDialog} from "./CollectionDeleteDialog.tsx";
+import {useShowModal} from "./ModalProvider.tsx";
 import {useForm} from "react-hook-form";
 import {DateTimeView} from "./DateTimeView.tsx";
 import {SiteSelect} from "./SiteSelect.tsx";
@@ -17,7 +17,7 @@ interface CollectionDetailsFormData {
 export const CollectionDetails: React.FC = () => {
 	const navigate = useNavigate();
 	const {siteUuid, uuid} = useParams<{siteUuid?: string; uuid?: string}>();
-	const deleteDialogRef = useDialogRef(COLLECTION_DELETE_DIALOG_ID);
+	const showModal = useShowModal();
 	const {control, register, handleSubmit, reset, watch} = useForm<CollectionDetailsFormData>();
 	const [error, setError] = useState<string | null>(null);
 	const [collection, setCollection] = useState<api.CollectionDetails | null>(null);
@@ -119,17 +119,16 @@ export const CollectionDetails: React.FC = () => {
 		[uuid, handleUpdateComplete]
 	);
 
-	const handleDeleteClick = useCallback(() => {
-		deleteDialogRef.current?.showModal();
-	}, []);
-
-	const handleDeleteComplete = useCallback(() => {
-		if (collection?.site_uuid !== undefined) {
-			navigate(`/site/${collection?.site_uuid}/collections`);
+	const handleDeleteClick = useCallback(async () => {
+		if (collection === null) return;
+		const deleted = await showModal(CollectionDeleteDialog, {collection});
+		if (!deleted) return;
+		if (collection.site_uuid !== undefined) {
+			navigate(`/site/${collection.site_uuid}/collections`);
 			return;
 		}
 		navigate("/sites");
-	}, [collection?.site_uuid]);
+	}, [collection, showModal]);
 
 	return (
 		<>
@@ -177,9 +176,6 @@ export const CollectionDetails: React.FC = () => {
 					)}
 				</div>
 			</form>
-			{collection !== null && (
-				<CollectionDeleteDialog collection={collection} onComplete={handleDeleteComplete} />
-			)}
 		</>
 	);
 };
