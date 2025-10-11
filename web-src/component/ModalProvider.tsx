@@ -5,6 +5,7 @@ export interface ModalBaseProps<T> {
 }
 
 interface ModalItem<T, P extends ModalBaseProps<T>> {
+	uuid: string;
 	component: React.ComponentType<P>;
 	props: P;
 	callback: (res: T) => void;
@@ -30,19 +31,23 @@ export const ModalProvider: React.FC<PropsWithChildren> = ({children}) => {
 		(component, props) =>
 			new Promise(resolve => {
 				let resolved = false;
-				setModals(modals => [
-					...modals,
-					{
-						component,
-						props,
-						callback: res => {
-							if (resolved) return;
-							resolved = true;
-							setModals(modals => modals.slice(0, modals.length));
-							resolve(res);
+				setModals(modals => {
+					const uuid = crypto.randomUUID();
+					return [
+						...modals,
+						{
+							uuid,
+							component,
+							props,
+							callback: res => {
+								if (resolved) return;
+								resolved = true;
+								setModals(modals => modals.filter(modal => modal.uuid !== uuid));
+								resolve(res);
+							}
 						}
-					}
-				]);
+					];
+				});
 			}),
 		[]
 	);
@@ -57,8 +62,8 @@ export const ModalProvider: React.FC<PropsWithChildren> = ({children}) => {
 	return (
 		<ModalContext.Provider value={ctx}>
 			{children}
-			{modals.map(({component: Component, props, callback}, i) => (
-				<Component key={i} {...props} onResult={callback} />
+			{modals.map(({uuid, component: Component, props, callback}) => (
+				<Component key={uuid} {...props} onResult={callback} />
 			))}
 		</ModalContext.Provider>
 	);
