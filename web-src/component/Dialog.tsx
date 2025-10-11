@@ -3,13 +3,13 @@ import {createPortal} from "react-dom";
 import {ErrorAlert} from "./ErrorAlert.tsx";
 import type {ModalBaseProps} from "./ModalProvider.tsx";
 
-export interface ModalProps extends PropsWithChildren, ModalBaseProps<undefined> {
+export interface DialogProps extends PropsWithChildren, ModalBaseProps<undefined> {
 	ref?: Ref<HTMLDialogElement>;
 	title: string;
 	error?: string | null;
 }
 
-export const Modal: React.FC<ModalProps> = ({ref, title, error, onResult, children}) => {
+export const Dialog: React.FC<DialogProps> = ({ref, title, error, onResult, children}) => {
 	const dialogRef = useRef<HTMLDialogElement>(null);
 
 	useEffect(() => {

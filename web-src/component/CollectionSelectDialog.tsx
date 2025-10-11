@@ -3,7 +3,7 @@ import {useParams} from "react-router";
 import * as api from "../client";
 import {useCollections} from "../hook/useCollections.ts";
 import type {ModalBaseProps} from "./ModalProvider.tsx";
-import {Modal} from "./Modal.tsx";
+import {Dialog} from "./Dialog.tsx";
 
 export interface CollectionSelectDialogProps extends ModalBaseProps<api.Collection | undefined> {}
 
@@ -28,7 +28,7 @@ export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({o
 	const rows = collections ?? [];
 
 	return (
-		<Modal ref={ref} title="Select collection" error={error} onResult={onResult}>
+		<Dialog ref={ref} title="Select collection" error={error} onResult={onResult}>
 			<div className="overflow-auto">
 				<table>
 					<thead>
@@ -64,6 +64,6 @@ export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({o
 					Cancel
 				</button>
 			</footer>
-		</Modal>
+		</Dialog>
 	);
 };

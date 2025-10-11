@@ -26,7 +26,7 @@ const ModalContext = createContext<ModalContextData>({
 export const ModalProvider: React.FC<PropsWithChildren> = ({children}) => {
 	const [modals, setModals] = useState<ModalItem<any, any>[]>([]);
 
-	const show = useCallback<ShowModalFunction>(
+	const showModal = useCallback<ShowModalFunction>(
 		(component, props) =>
 			new Promise(resolve => {
 				let resolved = false;
@@ -49,9 +49,9 @@ export const ModalProvider: React.FC<PropsWithChildren> = ({children}) => {
 
 	const ctx = useMemo<ModalContextData>(
 		() => ({
-			showModal: show
+			showModal
 		}),
-		[show]
+		[showModal]
 	);
 
 	return (

@@ -1,6 +1,6 @@
 import React, {type PropsWithChildren, useCallback, useRef, useState} from "react";
 import type {ModalBaseProps} from "./ModalProvider.tsx";
-import {Modal} from "./Modal.tsx";
+import {Dialog} from "./Dialog.tsx";
 
 export interface ConfirmDialogProps extends PropsWithChildren, ModalBaseProps<boolean> {
 	title: string;
@@ -44,7 +44,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 	}, [onResult]);
 
 	return (
-		<Modal ref={ref} title={title} error={error} onResult={handleModalClose}>
+		<Dialog ref={ref} title={title} error={error} onResult={handleModalClose}>
 			{children}
 			<footer>
 				<button disabled={loading} aria-busy={loading} onClick={handleConfirmClick}>
@@ -54,6 +54,6 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 					{cancelText ?? "Cancel"}
 				</button>
 			</footer>
-		</Modal>
+		</Dialog>
 	);
 };
