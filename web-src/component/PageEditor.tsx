@@ -144,36 +144,39 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				ImageUploader,
 				PageCollections
 			],
-			toolbar: [
-				"heading",
-				"|",
-				"bold",
-				"italic",
-				"underline",
-				{
-					label: "More text styles",
-					icon: "threeVerticalDots",
-					items: ["strikethrough", "superscript", "subscript", "fontColor", "fontBackgroundColor"]
-				},
-				"|",
-				"bulletedList",
-				"numberedList",
-				"alignment",
-				"|",
-				"link",
-				"imageUpload",
-				"mediaEmbed",
-				"blockQuote",
-				"code",
-				"codeBlock",
-				"insertTable",
-				"collection",
-				"|",
-				"undo",
-				"redo",
-				"findAndReplace",
-				"sourceEditing"
-			],
+			toolbar: {
+				items: [
+					"heading",
+					"|",
+					"bold",
+					"italic",
+					"underline",
+					{
+						label: "More text styles",
+						icon: "threeVerticalDots",
+						items: ["strikethrough", "superscript", "subscript", "fontColor", "fontBackgroundColor"]
+					},
+					"|",
+					"bulletedList",
+					"numberedList",
+					"alignment",
+					"|",
+					"link",
+					"imageUpload",
+					"mediaEmbed",
+					"blockQuote",
+					"code",
+					"codeBlock",
+					"insertTable",
+					"collection",
+					"|",
+					"undo",
+					"redo",
+					"findAndReplace",
+					"sourceEditing"
+				],
+				shouldNotGroupWhenFull: true
+			},
 			link: {
 				addTargetToExternalLinks: true
 			},
