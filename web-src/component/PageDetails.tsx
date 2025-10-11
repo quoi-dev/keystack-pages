@@ -223,6 +223,8 @@ export const PageDetails: React.FC = () => {
 			const isDirty = formState.isDirty || editorSyncFnRef.current?.();
 			if (!isDirty) return;
 			evt.preventDefault();
+			// noinspection JSDeprecatedSymbols
+			evt.returnValue = false;
 		};
 		window.addEventListener("beforeunload", handler);
 		return () => window.removeEventListener("beforeunload", handler);
