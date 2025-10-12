@@ -1,4 +1,3 @@
-use std::borrow::Cow;
 use std::sync::Arc;
 use handlebars::Handlebars;
 use lol_html::errors::RewritingError;
@@ -77,6 +76,25 @@ impl TemplateService {
 		Ok(())
 	}
 
+	fn render_oembed(
+		&self,
+		el: &mut lol_html::html_content::Element,
+	) -> Result<(), TemplateServiceError> {
+		let Some(url) = el.get_attribute("url") else {
+			return Ok(());
+		};
+		if let Some(code) = url.strip_prefix("https://www.youtube.com/watch?v=") {
+			el.replace(&format!(
+				"<iframe \
+					src=\"https://www.youtube.com/embed/{code}?rel=0\" \
+					allow=\"accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture\" \
+					allowfullscreen> \
+				</iframe>",
+			), ContentType::Html);
+		}
+		Ok(())
+	}
+
 	fn rewrite_page_html(
 		&self,
 		page: &PageDetails,
@@ -85,10 +103,16 @@ impl TemplateService {
 		let html = lol_html::rewrite_str(
 			&page.text,
 			lol_html::RewriteStrSettings {
-				element_content_handlers: vec![lol_html::element!("collection[uuid]", move |el| {
-					self.render_collection(el, collection_pages)?;
-					Ok(())
-				})],
+				element_content_handlers: vec![
+					lol_html::element!("collection[uuid]", move |el| {
+						self.render_collection(el, collection_pages)?;
+						Ok(())
+					}),
+					lol_html::element!("oembed[url]", move |el| {
+						self.render_oembed(el)?;
+						Ok(())
+					}),
+				],
 				..lol_html::RewriteStrSettings::default()
 			},
 		)?;
@@ -102,12 +126,7 @@ impl TemplateService {
 		available_langs: Vec<Option<String>>,
 		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
 	) -> Result<String, TemplateServiceError> {
-		let text = if collection_pages.is_empty() {
-			Cow::Borrowed(&page.text)
-		} else {
-			let html = self.rewrite_page_html(&page, &collection_pages)?;
-			Cow::Owned(html)
-		};
+		let text = self.rewrite_page_html(&page, &collection_pages)?;
 		let params = json!({
 			"path": &page.path,
 			"title": &page.title,
