@@ -9,6 +9,7 @@ import React, {
 	useRef,
 	useState
 } from "react";
+import {Observable, Subject} from "rxjs";
 
 export type SharedData<T> =
 	| {
@@ -16,18 +17,21 @@ export type SharedData<T> =
 			error: undefined;
 			loading: false;
 			useCount: RefObject<number>;
+			observable: Observable<T>;
 	  }
 	| {
 			data: undefined;
 			error: string;
 			loading: false;
 			useCount: RefObject<number>;
+			observable: Observable<T>;
 	  }
 	| {
 			data: undefined;
 			error: undefined;
 			loading: true;
 			useCount: RefObject<number>;
+			observable: Observable<T>;
 	  };
 
 interface SharedDataContextData {
@@ -100,7 +104,8 @@ export const useSharedData = <T,>(loader: () => PromiseLike<T> | T, key?: string
 			loading: true,
 			data: undefined,
 			error: undefined,
-			useCount: {current: 0}
+			useCount: {current: 0},
+			observable: new Subject<T>()
 		};
 		setData(key, value);
 	}
@@ -118,18 +123,22 @@ export const useSharedData = <T,>(loader: () => PromiseLike<T> | T, key?: string
 							loading: false,
 							data: result,
 							error: undefined,
-							useCount: value.useCount
+							useCount: value.useCount,
+							observable: value.observable
 						});
 					}
+					(value.observable as Subject<T>).next(result);
 				} catch (err: any) {
 					if (value.useCount.current > 0) {
 						setData(key, {
 							loading: false,
 							data: undefined,
 							error: err.message ?? err.toString(),
-							useCount: value.useCount
+							useCount: value.useCount,
+							observable: value.observable
 						});
 					}
+					(value.observable as Subject<T>).error(err);
 				}
 			})();
 		}

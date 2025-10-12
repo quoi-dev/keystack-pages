@@ -1,13 +1,19 @@
 import {Command, Plugin, toWidget, Widget, IconTableOfContents, ButtonView, type ModelElement} from "ckeditor5";
+import * as api from "../client";
 import type {ShowModalFunction} from "../component/ModalProvider.tsx";
 import {CollectionSelectDialog} from "../component/CollectionSelectDialog.tsx";
 import {CollectionOptionsDialog} from "../component/CollectionOptionsDialog.tsx";
+import {Observable, Subscription} from "rxjs";
 
 class InsertPageCollectionCommand extends Command {
 	execute(options: any) {
 		const uuid = options?.uuid ?? "";
 		this.editor.model.change(writer => {
-			const el = writer.createElement("collection", {uuid});
+			const el = writer.createElement("collection", {
+				uuid,
+				placeholder: "",
+				showPublishedAt: false
+			});
 			this.editor.model.insertObject(el);
 		});
 	}
@@ -18,11 +24,28 @@ class InsertPageCollectionCommand extends Command {
 }
 
 export class PageCollections extends Plugin {
+	private showModal!: ShowModalFunction;
+	private collectionsSubscription!: Subscription;
+	private collections: api.Collection[] | undefined = undefined;
+
 	static get requires() {
 		return [Widget];
 	}
 
 	init() {
+		const showModal = this.editor.config.get("pageCollections.showModal") as ShowModalFunction | undefined;
+		if (!showModal) {
+			throw new Error("missing showModal");
+		}
+		this.showModal = showModal;
+		const getCollections = this.editor.config.get("pageCollections.getCollections") as
+			| (() => Observable<api.Collection[]>)
+			| undefined;
+		if (!getCollections) {
+			throw new Error("missing getCollections");
+		}
+		this.collectionsSubscription = getCollections().subscribe(this.setCollections.bind(this));
+
 		this.editor.model.schema.register("collection", {
 			isObject: true,
 			isBlock: true,
@@ -73,11 +96,16 @@ export class PageCollections extends Plugin {
 					class: "ck-collection-widget"
 				});
 				const ui = writer.createUIElement("span", null, domDoc => {
+					const uuid = modelEl.getAttribute("uuid") as string;
+					const collection = this.collections?.find(collection => collection.uuid === uuid);
 					const rowEl = domDoc.createElement("div");
 					rowEl.className = "container";
-					const textEl = domDoc.createElement("span");
-					textEl.textContent = `Collection ${modelEl.getAttribute("uuid")}`;
-					rowEl.appendChild(textEl);
+					const labelEl = domDoc.createElement("span");
+					labelEl.appendChild(domDoc.createTextNode("Collection "));
+					const nameEl = domDoc.createElement("strong");
+					nameEl.textContent = collection?.name ?? uuid;
+					labelEl.appendChild(nameEl);
+					rowEl.appendChild(labelEl);
 					const buttonEl = domDoc.createElement("button");
 					buttonEl.innerText = "Options";
 					buttonEl.addEventListener("click", async (evt: Event) => {
@@ -101,9 +129,7 @@ export class PageCollections extends Plugin {
 				icon: IconTableOfContents
 			});
 			button.on("execute", async () => {
-				const showModal = this.editor.config.get("pageCollections.showModal") as ShowModalFunction | undefined;
-				if (!(showModal instanceof Function)) return;
-				const collection = await showModal(CollectionSelectDialog);
+				const collection = await this.showModal(CollectionSelectDialog);
 				if (!collection) return;
 				this.editor.execute("insertCollection", {uuid: collection.uuid});
 			});
@@ -111,10 +137,13 @@ export class PageCollections extends Plugin {
 		});
 	}
 
+	destroy() {
+		this.collectionsSubscription.unsubscribe();
+		super.destroy();
+	}
+
 	private async editCollectionOptions(modelEl: ModelElement) {
-		const showModal = this.editor.config.get("pageCollections.showModal") as ShowModalFunction | undefined;
-		if (!(showModal instanceof Function)) return;
-		const res = await showModal(CollectionOptionsDialog, {
+		const res = await this.showModal(CollectionOptionsDialog, {
 			options: {
 				placeholder: modelEl.getAttribute("placeholder") as string,
 				showPublishedAt: modelEl.getAttribute("showPublishedAt") as boolean
@@ -125,5 +154,16 @@ export class PageCollections extends Plugin {
 			writer.setAttribute("placeholder", res.placeholder, modelEl);
 			writer.setAttribute("showPublishedAt", res.showPublishedAt, modelEl);
 		});
+	}
+
+	private setCollections(collections: api.Collection[]) {
+		this.collections = collections;
+
+		const root = this.editor.model.document.getRoot();
+		if (!root) return;
+		for (const item of this.editor.model.createRangeIn(root).getItems()) {
+			if (!item.is("element", "collection")) continue;
+			this.editor.editing.reconvertItem(item);
+		}
 	}
 }

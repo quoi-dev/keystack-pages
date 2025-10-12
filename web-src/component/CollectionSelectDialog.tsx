@@ -10,11 +10,10 @@ export interface CollectionSelectDialogProps extends ModalBaseProps<api.Collecti
 export const CollectionSelectDialog: React.FC<CollectionSelectDialogProps> = ({onResult}) => {
 	const ref = useRef<HTMLDialogElement>(null);
 	const {siteUuid} = useParams<"siteUuid">();
-	const {
-		data: collections,
-		loading,
-		error
-	} = siteUuid !== undefined ? useCollections(siteUuid) : {data: [], loading: false, error: undefined};
+	if (siteUuid === undefined) {
+		throw new Error("missing siteUuid");
+	}
+	const {data: collections, loading, error} = useCollections(siteUuid);
 
 	const handleCancelClick = useCallback(() => {
 		ref.current?.close();

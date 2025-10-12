@@ -39,6 +39,8 @@ import {
 import {ImageUploader} from "../ckeditor-plugin/ImageUploader.ts";
 import {PageCollections} from "../ckeditor-plugin/PageCollections.ts";
 import {useShowModal} from "./ModalProvider.tsx";
+import {useParams} from "react-router";
+import {useCollections} from "../hook/useCollections.ts";
 
 interface PageEditorProps<TFieldValues extends FieldValues> {
 	control: Control<TFieldValues>;
@@ -61,6 +63,11 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 	const {field} = useController({control, name});
 	const editorRef = useRef<ClassicEditor>(null);
 	const deferredDataRef = useRef<string>(null);
+	const {siteUuid} = useParams<"siteUuid">();
+	if (siteUuid === undefined) {
+		throw new Error("missing siteUuid");
+	}
+	const {observable: collections} = useCollections(siteUuid);
 
 	const handleReady = useCallback((editor: ClassicEditor) => {
 		editorRef.current = editor;
@@ -219,9 +226,12 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					{language: "yaml", label: "YAML"}
 				]
 			},
-			pageCollections: {showModal}
+			pageCollections: {
+				getCollections: () => collections,
+				showModal
+			}
 		}),
-		[]
+		[collections]
 	);
 
 	return (
