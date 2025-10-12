@@ -173,6 +173,26 @@ nav {
 	padding: var(--pico-spacing);
 	background: #eee;
 	user-select: none;
+	
+	.container {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--pico-spacing) / 2);
+		
+		button {
+			padding: calc(var(--pico-form-element-spacing-vertical) / 2)
+				calc(var(--pico-form-element-spacing-horizontal) / 2);
+			font-size: unset;
+		}
+		
+		@media (min-width: 768px) {
+			& {
+				flex-direction: row;
+				align-items: center;
+				justify-content: space-between;
+			}
+		}
+	}
 }
 
 .image {
@@ -240,4 +260,34 @@ figure.media > iframe {
 	width: 100%;
 	aspect-ratio: 16/9;
 	border: 0;
+}
+
+.collection {
+	display: flex;
+	flex-direction: column;
+	gap: calc(var(--pico-spacing) / 2);
+	
+	.item {
+		display: flex;
+		flex-direction: column;
+		gap: calc(var(--pico-spacing) / 4);
+		
+		.published-at {
+			font-size: 0.75em;
+			color: var(--pico-muted-color);
+		}
+		
+		@media (min-width: 768px) {
+			& {
+				flex-direction: row;
+				align-items: center;
+				gap: calc(var(--pico-spacing) / 2);
+			}
+		}
+	}
+	
+	.placeholder {
+		font-size: 0.75em;
+		color: var(--pico-muted-color);
+	}
 }

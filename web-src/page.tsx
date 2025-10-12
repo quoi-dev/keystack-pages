@@ -39,3 +39,10 @@ if ("gtag" in window && privacyPolicyUrl !== undefined) {
 		});
 	}
 }
+
+const dateTimeElements = document.querySelectorAll(".date-time");
+for (let i = 0; i < dateTimeElements.length; i++) {
+	const elem = dateTimeElements[i];
+	const date = new Date(elem.textContent);
+	elem.textContent = date.toLocaleString(undefined, {dateStyle: "medium", timeStyle: "short"});
+}
