@@ -195,7 +195,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					{language: "plaintext", label: "Plain text", class: ""},
 					{language: "bash", label: "Bash"},
 					{language: "cmake", label: "CMake"},
-					{language: "с", label: "C"},
+					{language: "c", label: "C"},
 					{language: "cpp", label: "C++"},
 					{language: "css", label: "CSS"},
 					{language: "diff", label: "Diff"},
