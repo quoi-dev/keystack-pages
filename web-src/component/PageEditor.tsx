@@ -188,10 +188,11 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					{language: "plaintext", label: "Plain text", class: ""},
 					{language: "bash", label: "Bash"},
 					{language: "cmake", label: "CMake"},
+					{language: "с", label: "C"},
 					{language: "cpp", label: "C++"},
 					{language: "css", label: "CSS"},
 					{language: "diff", label: "Diff"},
-					{language: "dockerfile", label: "Dockerfile"},
+					{language: "docker", label: "Docker"},
 					{language: "glsl", label: "GLSL"},
 					{language: "gradle", label: "Gradle"},
 					{language: "groovy", label: "Groovy"},
@@ -210,7 +211,10 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					{language: "rust", label: "Rust"},
 					{language: "shell", label: "Shell"},
 					{language: "sql", label: "SQL"},
+					{language: "svg", label: "SVG"},
 					{language: "typescript", label: "TypeScript"},
+					{language: "html", label: "HTML"},
+					{language: "wgsl", label: "WGSL"},
 					{language: "xml", label: "XML"},
 					{language: "yaml", label: "YAML"}
 				]

@@ -1,5 +1,6 @@
 import "./index.scss";
 import locales from "./page-locales.json";
+import("./syntaxHighlight.ts");
 
 declare let gtag: Function;
 
