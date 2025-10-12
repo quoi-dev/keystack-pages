@@ -44,7 +44,10 @@ export class PageCollections extends Plugin {
 		if (!getCollections) {
 			throw new Error("missing getCollections");
 		}
-		this.collectionsSubscription = getCollections().subscribe(this.setCollections.bind(this));
+		this.collectionsSubscription = getCollections().subscribe({
+			next: this.setCollections.bind(this),
+			error: error => console.error(error)
+		});
 
 		this.editor.model.schema.register("collection", {
 			isObject: true,
