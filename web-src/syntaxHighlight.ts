@@ -4,6 +4,7 @@ import "prismjs/components/prism-markup";
 import "prismjs/components/prism-markup-templating";
 import "prismjs/components/prism-clike";
 import "prismjs/components/prism-c";
+import "prismjs/components/prism-cpp";
 import "prismjs/components/prism-bash";
 import "prismjs/components/prism-css";
 import "prismjs/components/prism-diff";
@@ -28,5 +29,6 @@ import "prismjs/components/prism-sql";
 import "prismjs/components/prism-wgsl";
 import "prismjs/components/prism-yaml";
 import "prismjs/components/prism-handlebars";
+import "prismjs/components/prism-cmake";
 
 Prism.highlightAll();
