@@ -408,12 +408,12 @@ impl FileService {
 		let mut res = Body::from_stream(res.bytes).into_response();
 		Self::add_header(&mut res, header::CONTENT_TYPE, row.mimetype.as_deref());
 		Self::add_header(&mut res, header::CONTENT_LENGTH, Some(size.to_string()));
-		Self::add_header(
+		/* Self::add_header(
 			&mut res,
 			header::CONTENT_DISPOSITION,
 			row.name
 				.map(|s| format!("attachment; filename=\"{}\"", urlencoding::encode(&s))),
-		);
+		); */
 		Self::add_header(
 			&mut res,
 			header::CACHE_CONTROL,
