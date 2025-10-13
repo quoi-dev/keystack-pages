@@ -28,6 +28,7 @@ pub enum TemplateServiceError {
 
 pub struct TemplateService {
 	handlebars: Handlebars<'static>,
+	locales: FxHashMap<String, FxHashMap<String, String>>,
 }
 
 impl TemplateService {
@@ -45,7 +46,15 @@ impl TemplateService {
 		handlebars
 			.register_template_file("collection", "./dist/collection.html")
 			.expect("Unable to load collection.html");
-		Arc::new(Self { handlebars })
+
+		let locales =
+			std::fs::File::open("./dist/locales.json").expect("Unable to open locales.json");
+		let locales = serde_json::from_reader(locales).expect("Unable to parse locales.json");
+
+		Arc::new(Self {
+			handlebars,
+			locales,
+		})
 	}
 
 	pub fn render_index_page(
@@ -59,10 +68,32 @@ impl TemplateService {
 		Ok(html)
 	}
 
+	fn get_localized_strings(&self, lang: &str) -> Option<&FxHashMap<String, String>> {
+		let mut cur = Some((lang, ""));
+		while let Some((code, _)) = cur {
+			if let Some(strings) = self.locales.get(code) {
+				return Some(strings);
+			}
+			cur = code.rsplit_once('-');
+		}
+		None
+	}
+
+	fn get_localized_strings_with_fallback(
+		&self,
+		lang: Option<&str>,
+		fallback_lang: Option<&str>,
+	) -> Option<&FxHashMap<String, String>> {
+		lang.and_then(|lang| self.get_localized_strings(lang))
+			.or_else(|| fallback_lang.and_then(|lang| self.get_localized_strings(lang)))
+			.or_else(|| self.get_localized_strings("en"))
+	}
+
 	fn render_collection(
 		&self,
 		el: &mut lol_html::html_content::Element,
 		collection_pages: &FxHashMap<Uuid, Vec<CollectionPage>>,
+		locale: Option<&FxHashMap<String, String>>,
 	) -> Result<(), TemplateServiceError> {
 		let pages = el
 			.get_attribute("uuid")
@@ -78,6 +109,7 @@ impl TemplateService {
 			"placeholder": placeholder,
 			"show_published_at": show_published_at,
 			"show_teasers": show_teasers,
+			"locale": locale,
 		});
 		let html = self.handlebars.render("collection", &params)?;
 		el.replace(&html, ContentType::Html);
@@ -107,6 +139,7 @@ impl TemplateService {
 		&self,
 		page: &PageDetails,
 		collection_pages: &FxHashMap<Uuid, Vec<CollectionPage>>,
+		locale: Option<&FxHashMap<String, String>>,
 	) -> Result<String, TemplateServiceError> {
 		let out = Rc::new(RefCell::new(Vec::new()));
 		let cloned_out = out.clone();
@@ -114,7 +147,7 @@ impl TemplateService {
 			lol_html::Settings {
 				element_content_handlers: vec![
 					lol_html::element!("collection[uuid]", move |el| {
-						self.render_collection(el, collection_pages)?;
+						self.render_collection(el, collection_pages, locale)?;
 						Ok(())
 					}),
 					lol_html::element!("oembed[url]", move |el| {
@@ -153,7 +186,11 @@ impl TemplateService {
 		available_langs: Vec<Option<String>>,
 		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
 	) -> Result<String, TemplateServiceError> {
-		let text = self.rewrite_page_html(&page, &collection_pages)?;
+		let locale = self.get_localized_strings_with_fallback(
+			page.lang.as_deref(),
+			site.fallback_lang.as_deref(),
+		);
+		let text = self.rewrite_page_html(&page, &collection_pages, locale)?;
 		let params = json!({
 			"path": &page.path,
 			"title": &page.title,

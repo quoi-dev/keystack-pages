@@ -8,11 +8,14 @@
 		</a>
 	</header>
 	{{{teaser}}}
-	{{#if ../show_published_at}}
 	<footer>
+		{{#if ../show_published_at}}
 		<span class="published-at date-time">{{published_at}}</span>
+		{{/if}}
+		<a href="{{#if lang}}/{{lang}}{{/if}}{{path}}">
+			{{../locale.read_more}}
+		</a>
 	</footer>
-	{{/if}}
 </article>
 {{/each}}
 {{else}}

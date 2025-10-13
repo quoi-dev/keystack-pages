@@ -310,7 +310,11 @@ figure.media > iframe {
 		align-items: center;
 		justify-content: end;
 		
-		.published-at {
+		&:has(.published-at) {
+			justify-content: space-between;
+		}
+		
+		& > .published-at {
 			font-size: 0.75em;
 			color: var(--pico-muted-color);
 		}

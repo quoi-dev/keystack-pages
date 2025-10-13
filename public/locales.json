@@ -1,0 +1,23 @@
+{
+	"en": {
+		"read_more": "Read more"
+	},
+	"ru": {
+		"read_more": "Читать дальше"
+	},
+	"fr": {
+		"read_more": "Lire la suite"
+	},
+	"de": {
+		"read_more": "Weiterlesen"
+	},
+	"it": {
+		"read_more": "Leggi di più"
+	},
+	"es": {
+		"read_more": "Leer más"
+	},
+	"pt": {
+		"read_more": "Ler mais"
+	}
+}
