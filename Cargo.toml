@@ -10,7 +10,7 @@ thiserror = "2"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 tower-http = { version = "0.6", features = ["fs"] }
 axum = { version = "0.8", features = ["macros", "multipart"] }
-axum-extra = { version = "0.10", features = ["typed-header", "form"] }
+axum-extra = { version = "0.10", features = ["typed-header", "query", "form"] }
 sqlx = { version = "0.8", features = ["macros", "migrate", "uuid", "chrono", "runtime-tokio", "postgres"] }
 uuid = { version = "1", features = ["serde", "v4", "v7"] }
 chrono = { version = "0.4", features = ["serde"] }
@@ -33,8 +33,9 @@ cipher = "0.4"
 urlencoding = "2"
 regex = "1"
 rustc-hash = "2"
-ahash = "0.8"
+ahash = { version = "0.8", features = ["serde"] }
 lol_html = "2.7"
+serde_qs = "0.15"
 
 [dev-dependencies]
 testcontainers-modules = { version = "0.13", features = ["postgres"] }

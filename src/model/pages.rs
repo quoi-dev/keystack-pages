@@ -2,12 +2,13 @@ use std::convert::Infallible;
 use std::fmt;
 use std::fmt::Formatter;
 use std::str::FromStr;
+use ahash::AHashMap;
 use chrono::{DateTime, Utc};
 use rustc_hash::FxHashMap;
 use serde::{Deserialize, Serialize};
 use sqlx::FromRow;
 use uuid::Uuid;
-use crate::model::{CollectionRef, CollectionRefRow, SiteDetails};
+use crate::model::{CollectionMarkupRef, CollectionRef, CollectionRefRow, SiteDetails};
 
 #[derive(Debug, Copy, Clone, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
@@ -116,13 +117,19 @@ pub struct PageDetails {
 	pub published_at: Option<DateTime<Utc>>,
 }
 
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct PageLookupQuery {
+	#[serde(flatten)]
+	pub extra: AHashMap<String, String>,
+}
+
 #[derive(Debug, Clone)]
 pub enum PageLookupOutcome {
 	PageFound {
 		site: SiteDetails,
 		page: PageDetails,
 		available_langs: Vec<Option<String>>,
-		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
+		collection_pages: FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>,
 	},
 	Redirect {
 		url: String,
@@ -130,7 +137,7 @@ pub enum PageLookupOutcome {
 	PageNotFound {
 		site: SiteDetails,
 		page: Option<PageDetails>,
-		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
+		collection_pages: FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>,
 	},
 	DomainNotFound,
 }
@@ -259,6 +266,22 @@ impl From<PageDetailsRow> for PageDetails {
 			created_at: row.created_at,
 			updated_at: row.updated_at,
 			published_at: row.published_at,
+		}
+	}
+}
+
+impl PageLookupQuery {
+	pub fn get_page(&self, id: usize) -> Option<usize> {
+		self.extra
+			.get(&format!("p{id}"))
+			.and_then(|s| s.parse().ok())
+	}
+
+	pub fn set_page(&mut self, id: usize, page: usize) {
+		if page > 1 {
+			self.extra.insert(format!("p{id}"), page.to_string());
+		} else {
+			self.extra.remove(&format!("p{id}"));
 		}
 	}
 }

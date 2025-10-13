@@ -77,6 +77,14 @@ pub struct CollectionPageOrderUpdateReq {
 	pub page_order: Vec<Uuid>,
 }
 
+#[derive(Debug, Clone, Copy, Hash, Eq, PartialEq)]
+pub struct CollectionMarkupRef {
+	pub uuid: Uuid,
+	pub show_teasers: bool,
+	pub page_size: Option<usize>,
+	pub pagination_id: Option<usize>,
+}
+
 impl From<CollectionRow> for Collection {
 	fn from(row: CollectionRow) -> Self {
 		Self {

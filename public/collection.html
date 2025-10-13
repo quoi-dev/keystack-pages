@@ -1,4 +1,18 @@
 {{#if show_teasers}}
+{{#if has_pagination}}
+<article class="collection-pagination">
+	{{#if prev_page_link}}
+	<a href="{{prev_page_link}}">{{locale.prev_page}}</a>
+	{{else}}
+	<span>&nbsp;</span>
+	{{/if}}
+	{{#if next_page_link}}
+	<a href="{{next_page_link}}">{{locale.next_page}}</a>
+	{{else}}
+	<span>&nbsp;</span>
+	{{/if}}
+</article>
+{{/if}}
 {{#if has_pages}}
 {{#each pages}}
 <article class="collection-page">
@@ -25,8 +39,36 @@
 	</div>
 </article>
 {{/if}}
+{{#if has_pagination}}
+<article class="collection-pagination">
+	{{#if prev_page_link}}
+	<a href="{{prev_page_link}}">{{locale.prev_page}}</a>
+	{{else}}
+	<span>&nbsp;</span>
+	{{/if}}
+	{{#if next_page_link}}
+	<a href="{{next_page_link}}">{{locale.next_page}}</a>
+	{{else}}
+	<span>&nbsp;</span>
+	{{/if}}
+</article>
+{{/if}}
 {{else}}
 <article class="collection">
+	{{#if has_pagination}}
+	<header>
+		{{#if prev_page_link}}
+		<a href="{{prev_page_link}}">{{locale.prev_page}}</a>
+		{{else}}
+		<span>&nbsp;</span>
+		{{/if}}
+		{{#if next_page_link}}
+		<a href="{{next_page_link}}">{{locale.next_page}}</a>
+		{{else}}
+		<span>&nbsp;</span>
+		{{/if}}
+	</header>
+	{{/if}}
 	{{#if has_pages}}
 	{{#each pages}}
 	<div class="item">
@@ -42,6 +84,20 @@
 	<div class="placeholder">
 		{{placeholder}}
 	</div>
+	{{/if}}
+	{{#if has_pagination}}
+	<footer>
+		{{#if prev_page_link}}
+		<a href="{{prev_page_link}}">{{locale.prev_page}}</a>
+		{{else}}
+		<span>&nbsp;</span>
+		{{/if}}
+		{{#if next_page_link}}
+		<a href="{{next_page_link}}">{{locale.next_page}}</a>
+		{{else}}
+		<span>&nbsp;</span>
+		{{/if}}
+	</footer>
 	{{/if}}
 </article>
 {{/if}}

@@ -1,23 +1,37 @@
 {
 	"en": {
-		"read_more": "Read more"
+		"read_more": "Read more",
+		"next_page": "Next",
+		"prev_page": "Previous"
 	},
 	"ru": {
-		"read_more": "Читать дальше"
+		"read_more": "Читать дальше",
+		"next_page": "Следующие",
+		"prev_page": "Предыдущие"
 	},
 	"fr": {
-		"read_more": "Lire la suite"
+		"read_more": "Lire la suite",
+		"next_page": "Suivants",
+		"prev_page": "Précédents"
 	},
 	"de": {
-		"read_more": "Weiterlesen"
+		"read_more": "Weiterlesen",
+		"next_page": "Nächste",
+		"prev_page": "Vorherige"
 	},
 	"it": {
-		"read_more": "Leggi di più"
+		"read_more": "Leggi di più",
+		"next_page": "Successivi",
+		"prev_page": "Precedenti"
 	},
 	"es": {
-		"read_more": "Leer más"
+		"read_more": "Leer más",
+		"next_page": "Siguientes",
+		"prev_page": "Anteriores"
 	},
 	"pt": {
-		"read_more": "Ler mais"
+		"read_more": "Ler mais",
+		"next_page": "Próximos",
+		"prev_page": "Anteriores"
 	}
 }

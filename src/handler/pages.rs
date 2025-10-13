@@ -3,25 +3,27 @@ use axum::extract::{Path, State};
 use axum::http::Uri;
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::Json;
-use axum_extra::extract::{Form, Host};
+use axum_extra::extract::{Form, Host, Query};
 use reqwest::StatusCode;
 use uuid::Uuid;
 use crate::extractor::{AcceptLanguages, Auth};
 use crate::model::{
-	ErrorResp, Page, PageCreateReq, PageDetails, PageLookupOutcome, PageType, PageUpdateReq,
+	ErrorResp, Page, PageCreateReq, PageDetails, PageLookupOutcome, PageLookupQuery, PageType,
+	PageUpdateReq,
 };
 use crate::service::{AppState, PageServiceError};
 
-pub async fn get_page_html(
+pub async fn get_page_content(
 	State(state): State<Arc<AppState>>,
 	Host(host): Host,
 	AcceptLanguages(languages): AcceptLanguages,
+	Query(query): Query<PageLookupQuery>,
 	uri: Uri,
 ) -> Result<Response, ErrorResp> {
 	let langs = languages.iter().map(String::as_str).collect::<Vec<_>>();
 	match state
 		.pages
-		.lookup(&host.to_ascii_lowercase(), uri.path(), &langs)
+		.lookup(&host.to_ascii_lowercase(), uri.path(), &langs, &query)
 		.await?
 	{
 		PageLookupOutcome::PageFound {
@@ -32,10 +34,13 @@ pub async fn get_page_html(
 		} => match page.ty {
 			PageType::Text => Ok(page.text.into_response()),
 			PageType::Html => {
-				let html =
-					state
-						.templates
-						.render_page(site, page, available_langs, collection_pages)?;
+				let html = state.templates.render_page(
+					site,
+					page,
+					available_langs,
+					collection_pages,
+					query,
+				)?;
 				Ok(Html(html).into_response())
 			}
 		},
@@ -50,9 +55,10 @@ pub async fn get_page_html(
 		} => match page.ty {
 			PageType::Text => Ok((StatusCode::NOT_FOUND, page.text).into_response()),
 			PageType::Html => {
-				let html = state
-					.templates
-					.render_page(site, page, Vec::new(), collection_pages)?;
+				let html =
+					state
+						.templates
+						.render_page(site, page, Vec::new(), collection_pages, query)?;
 				Ok((StatusCode::NOT_FOUND, Html(html)).into_response())
 			}
 		},

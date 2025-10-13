@@ -1,4 +1,13 @@
-import {Command, Plugin, toWidget, Widget, IconTableOfContents, ButtonView, type ModelElement} from "ckeditor5";
+import {
+	Command,
+	Plugin,
+	toWidget,
+	Widget,
+	IconTableOfContents,
+	ButtonView,
+	type ModelElement,
+	type Editor
+} from "ckeditor5";
 import * as api from "../client";
 import type {ShowModalFunction} from "../component/ModalProvider.tsx";
 import {CollectionSelectDialog} from "../component/CollectionSelectDialog.tsx";
@@ -12,7 +21,10 @@ class InsertPageCollectionCommand extends Command {
 			const el = writer.createElement("collection", {
 				uuid,
 				placeholder: "",
-				showPublishedAt: false
+				showPublishedAt: false,
+				showTeasers: false,
+				pageSize: 20,
+				paginationId: this.generatePaginationId()
 			});
 			this.editor.model.insertObject(el);
 		});
@@ -20,6 +32,10 @@ class InsertPageCollectionCommand extends Command {
 
 	refresh() {
 		this.isEnabled = true;
+	}
+
+	private generatePaginationId(): number {
+		return generatePaginationId(this.editor);
 	}
 }
 
@@ -52,7 +68,7 @@ export class PageCollections extends Plugin {
 		this.editor.model.schema.register("collection", {
 			isObject: true,
 			isBlock: true,
-			allowAttributes: ["uuid", "placeholder", "showPublishedAt", "showTeasers"],
+			allowAttributes: ["uuid", "placeholder", "showPublishedAt", "showTeasers", "pageSize", "paginationId"],
 			allowIn: "$root"
 		});
 		this.editor.model.schema.addChildCheck((ctx, childRef) => {
@@ -66,15 +82,19 @@ export class PageCollections extends Plugin {
 				attributes: {uuid: true}
 			},
 			model: (viewEl, {writer}) => {
-				const uuid = viewEl.getAttribute("uuid") || "";
-				const placeholder = viewEl.getAttribute("placeholder");
+				const uuid = viewEl.getAttribute("uuid") ?? "";
+				const placeholder = viewEl.getAttribute("placeholder") ?? "";
 				const showPublishedAt = !!viewEl.getAttribute("show-published-at");
 				const showTeasers = !!viewEl.getAttribute("show-teasers");
+				const pageSize = parseInt(viewEl.getAttribute("page-size") ?? "-1");
+				const paginationId = parseInt(viewEl.getAttribute("pagination-id") ?? "-1");
 				return writer.createElement("collection", {
 					uuid,
-					placeholder: placeholder ?? "",
+					placeholder,
 					showPublishedAt,
-					showTeasers
+					showTeasers,
+					pageSize: !isNaN(pageSize) ? pageSize : -1,
+					paginationId: !isNaN(paginationId) ? paginationId : -1
 				});
 			}
 		});
@@ -82,6 +102,8 @@ export class PageCollections extends Plugin {
 			model: "collection",
 			view: (modelEl, {writer}) => {
 				const placeholder = modelEl.getAttribute("placeholder") as string;
+				const pageSize = modelEl.getAttribute("pageSize") as number;
+				const paginationId = modelEl.getAttribute("paginationId") as number;
 				const attrs: Record<string, any> = {
 					uuid: modelEl.getAttribute("uuid")
 				};
@@ -93,6 +115,12 @@ export class PageCollections extends Plugin {
 				}
 				if (modelEl.getAttribute("showTeasers")) {
 					attrs["show-teasers"] = true;
+				}
+				if (pageSize > 0) {
+					attrs["page-size"] = pageSize;
+				}
+				if (paginationId >= 0) {
+					attrs["pagination-id"] = paginationId;
 				}
 				return writer.createEmptyElement("collection", attrs);
 			}
@@ -155,7 +183,8 @@ export class PageCollections extends Plugin {
 			options: {
 				placeholder: modelEl.getAttribute("placeholder") as string,
 				showPublishedAt: modelEl.getAttribute("showPublishedAt") as boolean,
-				showTeasers: modelEl.getAttribute("showTeasers") as boolean
+				showTeasers: modelEl.getAttribute("showTeasers") as boolean,
+				pageSize: modelEl.getAttribute("pageSize") as number
 			}
 		});
 		if (res === undefined) return;
@@ -163,6 +192,16 @@ export class PageCollections extends Plugin {
 			writer.setAttribute("placeholder", res.placeholder, modelEl);
 			writer.setAttribute("showPublishedAt", res.showPublishedAt, modelEl);
 			writer.setAttribute("showTeasers", res.showTeasers, modelEl);
+			writer.setAttribute("pageSize", res.pageSize, modelEl);
+
+			if (res.pageSize > 0) {
+				if ((modelEl.getAttribute("paginationId") as number) < 0) {
+					const id = this.generatePaginationId();
+					writer.setAttribute("paginationId", id, modelEl);
+				}
+			} else {
+				writer.setAttribute("paginationId", -1, modelEl);
+			}
 		});
 	}
 
@@ -176,4 +215,23 @@ export class PageCollections extends Plugin {
 			this.editor.editing.reconvertItem(item);
 		}
 	}
+
+	private generatePaginationId(): number {
+		return generatePaginationId(this.editor);
+	}
 }
+
+const generatePaginationId = (editor: Editor): number => {
+	const usedIds = new Set<number>();
+	for (const item of editor.model.document.getRoot()?.getChildren() ?? []) {
+		if (!item.is("element", "collection")) continue;
+		const id = item.getAttribute("paginationId") as number;
+		if (id < 0) continue;
+		usedIds.add(id);
+	}
+	let id = 0;
+	while (usedIds.has(id)) {
+		id++;
+	}
+	return id;
+};

@@ -8,13 +8,17 @@ use lol_html::html_content::ContentType;
 use rustc_hash::FxHashMap;
 use serde_json::json;
 use thiserror::Error;
-use uuid::Uuid;
-use crate::model::{CollectionPage, OAuthContext, PageDetails, SiteDetails};
+use crate::model::{
+	CollectionMarkupRef, CollectionPage, OAuthContext, PageDetails, PageLookupQuery, SiteDetails,
+};
 
 #[derive(Debug, Error)]
 pub enum TemplateServiceError {
 	#[error(transparent)]
 	Json(#[from] serde_json::Error),
+
+	#[error(transparent)]
+	Qs(#[from] serde_qs::Error),
 
 	#[error(transparent)]
 	Render(#[from] handlebars::RenderError),
@@ -89,26 +93,75 @@ impl TemplateService {
 			.or_else(|| self.get_localized_strings("en"))
 	}
 
+	fn build_pagination_link(
+		query: &PageLookupQuery,
+		id: usize,
+		page: usize,
+	) -> Result<String, TemplateServiceError> {
+		let mut new_query = query.clone();
+		new_query.set_page(id, page);
+		let serialized = serde_qs::to_string(&new_query)?;
+		Ok(format!("?{serialized}"))
+	}
+
 	fn render_collection(
 		&self,
 		el: &mut lol_html::html_content::Element,
-		collection_pages: &FxHashMap<Uuid, Vec<CollectionPage>>,
+		collection_pages: &FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>,
+		query: &PageLookupQuery,
 		locale: Option<&FxHashMap<String, String>>,
 	) -> Result<(), TemplateServiceError> {
-		let pages = el
-			.get_attribute("uuid")
-			.and_then(|s| s.parse::<Uuid>().ok())
-			.and_then(|uuid| collection_pages.get(&uuid));
+		let uuid = el.get_attribute("uuid").and_then(|s| s.parse().ok());
+		let Some(uuid) = uuid else { return Ok(()) };
+		let show_teasers = el.has_attribute("show-teasers");
+		let page_size = el.get_attribute("page-size").and_then(|s| s.parse().ok());
+		let pagination_id = el
+			.get_attribute("pagination-id")
+			.and_then(|s| s.parse().ok());
+		let pages = collection_pages.get(&CollectionMarkupRef {
+			uuid,
+			show_teasers,
+			page_size,
+			pagination_id,
+		});
 		let Some(pages) = pages else { return Ok(()) };
 		let placeholder = el.get_attribute("placeholder");
 		let show_published_at = el.has_attribute("show-published-at");
-		let show_teasers = el.has_attribute("show-teasers");
+		let (next_page_link, prev_page_link) =
+			if let (Some(pagination_id), Some(page_size)) = (pagination_id, page_size) {
+				let page_n = query.get_page(pagination_id).unwrap_or(1);
+				(
+					if pages.len() > page_size {
+						Some(Self::build_pagination_link(
+							query,
+							pagination_id,
+							page_n + 1,
+						)?)
+					} else {
+						None
+					},
+					if page_n > 1 {
+						Some(Self::build_pagination_link(
+							query,
+							pagination_id,
+							page_n - 1,
+						)?)
+					} else {
+						None
+					},
+				)
+			} else {
+				(None, None)
+			};
 		let params = json!({
 			"has_pages": !pages.is_empty(),
-			"pages": pages,
+			"pages": page_size.map(|size| &pages[..size.min(pages.len())]).unwrap_or(pages),
 			"placeholder": placeholder,
 			"show_published_at": show_published_at,
 			"show_teasers": show_teasers,
+			"has_pagination": next_page_link.is_some() || prev_page_link.is_some(),
+			"next_page_link": next_page_link,
+			"prev_page_link": prev_page_link,
 			"locale": locale,
 		});
 		let html = self.handlebars.render("collection", &params)?;
@@ -138,7 +191,8 @@ impl TemplateService {
 	fn rewrite_page_html(
 		&self,
 		page: &PageDetails,
-		collection_pages: &FxHashMap<Uuid, Vec<CollectionPage>>,
+		collection_pages: &FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>,
+		query: &PageLookupQuery,
 		locale: Option<&FxHashMap<String, String>>,
 	) -> Result<String, TemplateServiceError> {
 		let out = Rc::new(RefCell::new(Vec::new()));
@@ -147,7 +201,7 @@ impl TemplateService {
 			lol_html::Settings {
 				element_content_handlers: vec![
 					lol_html::element!("collection[uuid]", move |el| {
-						self.render_collection(el, collection_pages, locale)?;
+						self.render_collection(el, collection_pages, query, locale)?;
 						Ok(())
 					}),
 					lol_html::element!("oembed[url]", move |el| {
@@ -184,13 +238,14 @@ impl TemplateService {
 		site: SiteDetails,
 		page: PageDetails,
 		available_langs: Vec<Option<String>>,
-		collection_pages: FxHashMap<Uuid, Vec<CollectionPage>>,
+		collection_pages: FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>,
+		query: PageLookupQuery,
 	) -> Result<String, TemplateServiceError> {
 		let locale = self.get_localized_strings_with_fallback(
 			page.lang.as_deref(),
 			site.fallback_lang.as_deref(),
 		);
-		let text = self.rewrite_page_html(&page, &collection_pages, locale)?;
+		let text = self.rewrite_page_html(&page, &collection_pages, &query, locale)?;
 		let params = json!({
 			"path": &page.path,
 			"title": &page.title,

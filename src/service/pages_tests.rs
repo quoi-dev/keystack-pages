@@ -1,6 +1,8 @@
 use assert_matches::assert_matches;
 use uuid::Uuid;
-use crate::model::{PageCreateReq, PageLookupOutcome, PageType, PageUpdateReq, SiteCreateReq};
+use crate::model::{
+	CollectionMarkupRef, PageCreateReq, PageLookupOutcome, PageType, PageUpdateReq, SiteCreateReq,
+};
 use crate::service::{AppState, PageService, PageServiceError};
 
 #[tokio::test]
@@ -221,25 +223,41 @@ async fn test_page_lookup() {
 		.await
 		.unwrap();
 
-	let redirect = state.pages.lookup(&domain, "/foo", &["fr"]).await.unwrap();
+	let redirect = state
+		.pages
+		.lookup(&domain, "/foo", &["fr"], &Default::default())
+		.await
+		.unwrap();
 	match redirect {
 		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/fr/foo"),
 		_ => panic!("Unexpected result: {redirect:?}"),
 	}
 
-	let redirect = state.pages.lookup(&domain, "/foo", &["en"]).await.unwrap();
+	let redirect = state
+		.pages
+		.lookup(&domain, "/foo", &["en"], &Default::default())
+		.await
+		.unwrap();
 	match redirect {
 		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/en/foo"),
 		_ => panic!("Unexpected result: {redirect:?}"),
 	}
 
-	let redirect = state.pages.lookup(&domain, "/foo", &["ru"]).await.unwrap();
+	let redirect = state
+		.pages
+		.lookup(&domain, "/foo", &["ru"], &Default::default())
+		.await
+		.unwrap();
 	match redirect {
 		PageLookupOutcome::Redirect { url, .. } => assert_eq!(url, "/en/foo"),
 		_ => panic!("Unexpected result: {redirect:?}"),
 	}
 
-	let found = state.pages.lookup(&domain, "/fr/foo", &[]).await.unwrap();
+	let found = state
+		.pages
+		.lookup(&domain, "/fr/foo", &[], &Default::default())
+		.await
+		.unwrap();
 	match found {
 		PageLookupOutcome::PageFound {
 			page,
@@ -253,7 +271,11 @@ async fn test_page_lookup() {
 		_ => panic!("Unexpected result: {found:?}"),
 	}
 
-	let found = state.pages.lookup(&domain, "/bar", &[]).await.unwrap();
+	let found = state
+		.pages
+		.lookup(&domain, "/bar", &[], &Default::default())
+		.await
+		.unwrap();
 	match found {
 		PageLookupOutcome::PageFound {
 			page,
@@ -266,12 +288,21 @@ async fn test_page_lookup() {
 		_ => panic!("Unexpected result: {found:?}"),
 	}
 
-	let not_found = state.pages.lookup(&domain, "/", &[]).await.unwrap();
+	let not_found = state
+		.pages
+		.lookup(&domain, "/", &[], &Default::default())
+		.await
+		.unwrap();
 	assert_matches!(not_found, PageLookupOutcome::PageNotFound { .. });
 
 	let not_found = state
 		.pages
-		.lookup(&format!("{}.example.com", Uuid::now_v7()), "/", &[])
+		.lookup(
+			&format!("{}.example.com", Uuid::now_v7()),
+			"/",
+			&[],
+			&Default::default(),
+		)
 		.await
 		.unwrap();
 	assert_matches!(not_found, PageLookupOutcome::DomainNotFound { .. });
@@ -311,7 +342,7 @@ async fn test_page_lookup_with_non_ascii_path() {
 
 	let redirect = state
 		.pages
-		.lookup(&domain, "/r%C3%A9sum%C3%A9", &["fr"])
+		.lookup(&domain, "/r%C3%A9sum%C3%A9", &["fr"], &Default::default())
 		.await
 		.unwrap();
 	match redirect {
@@ -321,7 +352,7 @@ async fn test_page_lookup_with_non_ascii_path() {
 
 	let found = state
 		.pages
-		.lookup(&domain, "/fr/r%C3%A9sum%C3%A9", &[])
+		.lookup(&domain, "/fr/r%C3%A9sum%C3%A9", &[], &Default::default())
 		.await
 		.unwrap();
 	match found {
@@ -377,7 +408,11 @@ async fn test_not_found_page_lookup() {
 		.await
 		.unwrap();
 
-	let not_found = state.pages.lookup(&domain, "/bar", &["fr"]).await.unwrap();
+	let not_found = state
+		.pages
+		.lookup(&domain, "/bar", &["fr"], &Default::default())
+		.await
+		.unwrap();
 	match not_found {
 		PageLookupOutcome::PageNotFound {
 			page: Some(page), ..
@@ -387,7 +422,11 @@ async fn test_not_found_page_lookup() {
 		_ => panic!("Unexpected result: {not_found:?}"),
 	}
 
-	let not_found = state.pages.lookup(&domain, "/bar", &[]).await.unwrap();
+	let not_found = state
+		.pages
+		.lookup(&domain, "/bar", &[], &Default::default())
+		.await
+		.unwrap();
 	match not_found {
 		PageLookupOutcome::PageNotFound {
 			page: Some(page), ..
@@ -410,11 +449,27 @@ fn test_extract_collection_uuids() {
 		<collection uuid=abc></collection>\n\
 		<collection uuid=\"abc\"></collection>\n\
 		<hr>\n\
-		<collection uuid=\"{uuid2}\" show-teasers></collection>"
+		<collection uuid=\"{uuid2}\" show-teasers page-size=10 pagination-id=0></collection>"
 	);
-	let extracted = PageService::extract_collection_uuids(&html).unwrap();
+	let extracted = PageService::extract_collection_refs(&html).unwrap();
 
-	assert_eq!(extracted, vec![(uuid1, false), (uuid2, true)]);
+	assert_eq!(
+		extracted,
+		vec![
+			CollectionMarkupRef {
+				uuid: uuid1,
+				show_teasers: false,
+				page_size: None,
+				pagination_id: None
+			},
+			CollectionMarkupRef {
+				uuid: uuid2,
+				show_teasers: true,
+				page_size: Some(10),
+				pagination_id: Some(0)
+			},
+		]
+	);
 }
 
 #[test]

@@ -277,6 +277,14 @@ figure.media > iframe {
 	flex-direction: column;
 	gap: calc(var(--pico-spacing) / 2);
 	
+	header, footer {
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		gap: calc(var(--pico-spacing) / 2);
+	}
+	
 	.item {
 		display: flex;
 		flex-direction: column;
@@ -319,4 +327,12 @@ figure.media > iframe {
 			color: var(--pico-muted-color);
 		}
 	}
+}
+
+.collection-pagination {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	justify-content: space-between;
+	gap: calc(var(--pico-spacing) / 2);
 }

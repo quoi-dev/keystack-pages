@@ -8,8 +8,9 @@ use sqlx::{PgPool, PgTransaction};
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{
-	CollectionPage, PageCreateReq, PageDetails, PageDetailsRow, PageInsertParams,
-	PageLookupOutcome, PageRow, PageType, PageUpdateParams, PageUpdateReq,
+	CollectionMarkupRef, CollectionPage, PageCreateReq, PageDetails, PageDetailsRow,
+	PageInsertParams, PageLookupOutcome, PageLookupQuery, PageRow, PageType, PageUpdateParams,
+	PageUpdateReq,
 };
 use crate::repository::{
 	delete_page, delete_unused_page_collections, delete_unused_page_files, find_all_page_langs,
@@ -283,16 +284,25 @@ impl PageService {
 		Ok(row)
 	}
 
-	fn extract_collection_uuids(html: &str) -> Result<Vec<(Uuid, bool)>, PageServiceError> {
+	fn extract_collection_refs(html: &str) -> Result<Vec<CollectionMarkupRef>, PageServiceError> {
 		let out = Rc::new(RefCell::new(Vec::new()));
 		let cloned_out = out.clone();
 		let mut rewriter = lol_html::HtmlRewriter::new(
 			lol_html::Settings {
 				element_content_handlers: vec![lol_html::element!("collection[uuid]", move |el| {
+					let uuid = el.get_attribute("uuid").and_then(|s| s.parse().ok());
+					let Some(uuid) = uuid else { return Ok(()) };
 					let show_teasers = el.has_attribute("show-teasers");
-					el.get_attribute("uuid")
-						.and_then(|s| s.parse().ok())
-						.inspect(|uuid| cloned_out.borrow_mut().push((*uuid, show_teasers)));
+					let page_size = el.get_attribute("page-size").and_then(|s| s.parse().ok());
+					let pagination_id = el
+						.get_attribute("pagination-id")
+						.and_then(|s| s.parse().ok());
+					cloned_out.borrow_mut().push(CollectionMarkupRef {
+						uuid,
+						show_teasers,
+						page_size,
+						pagination_id,
+					});
 					Ok(())
 				})],
 				..lol_html::Settings::default()
@@ -309,29 +319,35 @@ impl PageService {
 	async fn fetch_collection_pages(
 		tx: &mut PgTransaction<'_>,
 		page: &PageDetails,
-	) -> Result<FxHashMap<Uuid, Vec<CollectionPage>>, PageServiceError> {
+		query: &PageLookupQuery,
+	) -> Result<FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>, PageServiceError> {
 		if page.ty != PageType::Html {
 			return Ok(FxHashMap::default());
 		}
-		let uuids = Self::extract_collection_uuids(&page.text)?;
-		let uuids_with_teasers = uuids
-			.iter()
-			.copied()
-			.filter_map(|(uuid, show_teasers)| if show_teasers { Some(uuid) } else { None })
-			.collect::<FxHashSet<_>>();
+		let refs = Self::extract_collection_refs(&page.text)?;
 		let mut out = FxHashMap::default();
-		for (uuid, _) in uuids {
-			if out.contains_key(&uuid) {
+		for collection in refs {
+			if out.contains_key(&collection) {
 				continue;
 			}
+			let page_n = collection
+				.pagination_id
+				.and_then(|id| query.get_page(id))
+				.unwrap_or(1);
 			let rows = find_published_pages_by_collection_uuid(
 				&mut **tx,
-				uuid,
+				collection.uuid,
 				page.site_uuid,
-				uuids_with_teasers.contains(&uuid),
+				collection.show_teasers,
+				collection
+					.page_size
+					.and_then(|size| (size + 1).try_into().ok()),
+				collection
+					.page_size
+					.and_then(|size| ((page_n - 1) * size).try_into().ok()),
 			)
 			.await?;
-			out.insert(uuid, rows.into_iter().map(Into::into).collect());
+			out.insert(collection, rows.into_iter().map(Into::into).collect());
 		}
 		Ok(out)
 	}
@@ -341,6 +357,7 @@ impl PageService {
 		host: &str,
 		path: &str,
 		accept_languages: &[&str],
+		query: &PageLookupQuery,
 	) -> Result<PageLookupOutcome, PageServiceError> {
 		let mut tx = self.pool.begin().await?;
 		let Some(site) = find_site_by_domain(&mut *tx, host).await? else {
@@ -356,7 +373,7 @@ impl PageService {
 		if let Some(page) = page {
 			let langs = find_all_page_langs(&mut *tx, site.uuid, &subpath).await?;
 			let page = page.into();
-			let collection_pages = Self::fetch_collection_pages(&mut tx, &page).await?;
+			let collection_pages = Self::fetch_collection_pages(&mut tx, &page, query).await?;
 			return Ok(PageLookupOutcome::PageFound {
 				site: site.into(),
 				page,
@@ -379,7 +396,7 @@ impl PageService {
 			.await?;
 			if let Some(page) = page {
 				let page = page.into();
-				let collection_pages = Self::fetch_collection_pages(&mut tx, &page).await?;
+				let collection_pages = Self::fetch_collection_pages(&mut tx, &page, query).await?;
 				return Ok(PageLookupOutcome::PageFound {
 					site: site.into(),
 					page,
@@ -431,7 +448,7 @@ impl PageService {
 			.await?;
 			if let Some(page) = page {
 				let page = page.into();
-				let collection_pages = Self::fetch_collection_pages(&mut tx, &page).await?;
+				let collection_pages = Self::fetch_collection_pages(&mut tx, &page, query).await?;
 				return Ok(PageLookupOutcome::PageNotFound {
 					site: site.into(),
 					page: Some(page),

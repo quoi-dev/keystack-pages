@@ -105,7 +105,7 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
 pub fn build_router(state: Arc<AppState>) -> Router {
 	Router::new()
 		.route("/uploads/{*path}", get(download_file))
-		.fallback(get(get_page_html))
+		.fallback(get(get_page_content))
 		.nest_service(
 			"/static",
 			ServeDir::new("./dist/static").precompressed_gzip(),

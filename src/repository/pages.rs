@@ -60,6 +60,8 @@ pub async fn find_published_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 	collection_uuid: Uuid,
 	site_uuid: Uuid,
 	fallback_teasers: bool,
+	limit: Option<i64>,
+	offset: Option<i64>,
 ) -> Result<Vec<CollectionPageRow>, PageRepositoryError> {
 	let rows = query_as::<_, CollectionPageRow>(
 		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.type, \
@@ -69,11 +71,14 @@ pub async fn find_published_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 		JOIN pages p ON p.uuid = cp.page_uuid \
 		WHERE cp.collection_uuid = $1 AND p.site_uuid = $2 AND \
 		p.published_at IS NOT NULL AND p.published_at <= CURRENT_TIMESTAMP \
-		ORDER BY cp.position NULLS LAST, p.published_at DESC",
+		ORDER BY cp.position NULLS LAST, p.published_at DESC \
+		LIMIT $4 OFFSET $5",
 	)
 	.bind(collection_uuid)
 	.bind(site_uuid)
 	.bind(fallback_teasers)
+	.bind(limit)
+	.bind(offset)
 	.fetch_all(executor)
 	.await?;
 	Ok(rows)

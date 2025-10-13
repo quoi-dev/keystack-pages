@@ -7,6 +7,7 @@ export interface CollectionOptions {
 	placeholder: string;
 	showPublishedAt: boolean;
 	showTeasers: boolean;
+	pageSize: number;
 }
 
 export interface CollectionOptionsDialogProps extends ModalBaseProps<CollectionOptions | undefined> {
@@ -62,6 +63,19 @@ export const CollectionOptionsDialog: React.FC<CollectionOptionsDialogProps> = (
 						role="switch"
 						{...register("showTeasers")}
 					/>
+				</fieldset>
+				<fieldset>
+					<label htmlFor="collection-options-page-size">Page size</label>
+					<select id="collection-options-page-size" {...register("pageSize")}>
+						<option value={5}>5</option>
+						<option value={10}>10</option>
+						<option value={15}>15</option>
+						<option value={20}>20</option>
+						<option value={25}>25</option>
+						<option value={50}>50</option>
+						<option value={100}>100</option>
+						<option value={-1}>Unlimited</option>
+					</select>
 				</fieldset>
 			</form>
 			<footer>
