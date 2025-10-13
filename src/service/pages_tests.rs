@@ -410,9 +410,20 @@ fn test_extract_collection_uuids() {
 		<collection uuid=abc></collection>\n\
 		<collection uuid=\"abc\"></collection>\n\
 		<hr>\n\
-		<collection uuid=\"{uuid2}\"></collection>"
+		<collection uuid=\"{uuid2}\" show-teasers></collection>"
 	);
 	let extracted = PageService::extract_collection_uuids(&html).unwrap();
 
-	assert_eq!(extracted, vec![uuid1, uuid2]);
+	assert_eq!(extracted, vec![(uuid1, false), (uuid2, true)]);
+}
+
+#[test]
+fn test_extract_teaser() {
+	let html = "Teaser\n<read-more mode=\"split\"></read-more>\nContent\n";
+	let teaser = PageService::extract_teaser(html).unwrap();
+	assert_eq!(teaser, Some("Teaser"));
+
+	let html = "Content\n";
+	let teaser = PageService::extract_teaser(html).unwrap();
+	assert_eq!(teaser, None);
 }

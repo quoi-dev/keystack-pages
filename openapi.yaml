@@ -880,6 +880,7 @@ components:
         lang: { type: string }
         title: { type: string }
         type: { $ref: "#/components/schemas/PageType" }
+        teaser: { type: string }
         created_at: { type: string }
         updated_at: { type: string }
         published_at: { type: string }

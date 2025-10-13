@@ -168,31 +168,40 @@ nav {
 	}
 }
 
-.ck-content .ck-collection-widget {
-	display: block;
-	margin-bottom: var(--pico-spacing);
-	padding: var(--pico-spacing);
-	background: #eee;
-	user-select: none;
-	
-	.container {
-		display: flex;
-		flex-direction: column;
-		gap: calc(var(--pico-spacing) / 2);
+.ck-content {
+	.ck-collection-widget {
+		display: block;
+		margin-bottom: var(--pico-spacing);
+		padding: var(--pico-spacing);
+		background: #eee;
+		user-select: none;
 		
-		button {
-			padding: calc(var(--pico-form-element-spacing-vertical) / 2)
-				calc(var(--pico-form-element-spacing-horizontal) / 2);
-			font-size: unset;
-		}
-		
-		@media (min-width: 768px) {
-			& {
-				flex-direction: row;
-				align-items: center;
-				justify-content: space-between;
+		.container {
+			display: flex;
+			flex-direction: column;
+			gap: calc(var(--pico-spacing) / 2);
+			
+			button {
+				padding: calc(var(--pico-form-element-spacing-vertical) / 2) calc(var(--pico-form-element-spacing-horizontal) / 2);
+				font-size: unset;
+			}
+			
+			@media (min-width: 768px) {
+				& {
+					flex-direction: row;
+					align-items: center;
+					justify-content: space-between;
+				}
 			}
 		}
+	}
+	
+	.ck-read-more-widget {
+		display: block;
+		margin-bottom: var(--pico-spacing);
+		padding: var(--pico-spacing);
+		background: #eee;
+		user-select: none;
 	}
 }
 
@@ -290,5 +299,20 @@ figure.media > iframe {
 	.placeholder {
 		font-size: 0.75em;
 		color: var(--pico-muted-color);
+	}
+}
+
+.collection-page {
+	& > footer {
+		clear: both;
+		display: flex;
+		flex-direction: row;
+		align-items: center;
+		justify-content: end;
+		
+		.published-at {
+			font-size: 0.75em;
+			color: var(--pico-muted-color);
+		}
 	}
 }

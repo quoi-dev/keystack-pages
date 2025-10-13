@@ -39,6 +39,7 @@ pub struct CollectionPageRow {
 	pub title: String,
 	#[sqlx(rename = "type")]
 	pub ty: String,
+	pub teaser: Option<String>,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	pub published_at: Option<DateTime<Utc>>,
@@ -88,6 +89,7 @@ pub struct CollectionPage {
 	pub title: String,
 	#[serde(rename = "type")]
 	pub ty: PageType,
+	pub teaser: Option<String>,
 	pub created_at: DateTime<Utc>,
 	pub updated_at: DateTime<Utc>,
 	#[serde(skip_serializing_if = "Option::is_none")]
@@ -168,6 +170,7 @@ pub struct PageInsertParams<'a> {
 	pub lang: Option<&'a str>,
 	pub title: &'a str,
 	pub ty: PageType,
+	pub teaser: Option<&'a str>,
 	pub text: &'a str,
 	pub published: bool,
 }
@@ -179,6 +182,7 @@ pub struct PageUpdateParams<'a> {
 	pub lang: Option<&'a str>,
 	pub title: &'a str,
 	pub ty: PageType,
+	pub teaser: Option<&'a str>,
 	pub text: &'a str,
 }
 
@@ -232,6 +236,7 @@ impl From<CollectionPageRow> for CollectionPage {
 			lang: row.lang,
 			title: row.title,
 			ty: row.ty.parse().unwrap_or(PageType::Text),
+			teaser: row.teaser,
 			created_at: row.created_at,
 			updated_at: row.updated_at,
 			published_at: row.published_at,

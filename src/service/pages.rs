@@ -1,5 +1,5 @@
 use std::{borrow::Cow, sync::Arc};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 use lol_html::errors::RewritingError;
 use regex::Regex;
@@ -159,9 +159,37 @@ impl PageService {
 		Ok(row)
 	}
 
+	fn extract_teaser(html: &str) -> Result<Option<&str>, PageServiceError> {
+		let mut offset = 0;
+		let found = Rc::new(Cell::new(false));
+		let cloned_found = found.clone();
+		let mut rewriter = lol_html::HtmlRewriter::new(
+			lol_html::Settings {
+				element_content_handlers: vec![lol_html::element!("read-more", move |_el| {
+					cloned_found.set(true);
+					Ok(())
+				})],
+				..lol_html::Settings::default()
+			},
+			|chunk: &[u8]| {
+				if !found.get() {
+					offset += chunk.len();
+				}
+			},
+		);
+		rewriter.write(html.as_bytes())?;
+		rewriter.end()?;
+		if found.get() {
+			Ok(Some(&html[..offset].trim()))
+		} else {
+			Ok(None)
+		}
+	}
+
 	pub async fn create(&self, req: PageCreateReq) -> Result<PageDetailsRow, PageServiceError> {
 		let path = self.normalize_path(&req.path)?;
 		let lang = self.normalize_lang(req.lang.as_deref())?;
+		let teaser = Self::extract_teaser(&req.text)?;
 		let mut tx = self.pool.begin().await?;
 		let mut row = insert_page(
 			&mut *tx,
@@ -171,6 +199,7 @@ impl PageService {
 				lang: lang.as_deref(),
 				title: req.title.trim(),
 				ty: req.ty,
+				teaser,
 				text: if req.ty != PageType::Text {
 					req.text.trim()
 				} else {
@@ -199,6 +228,7 @@ impl PageService {
 	) -> Result<PageDetailsRow, PageServiceError> {
 		let path = self.normalize_path(&req.path)?;
 		let lang = self.normalize_lang(req.lang.as_deref())?;
+		let teaser = Self::extract_teaser(&req.text)?;
 		let mut tx = self.pool.begin().await?;
 		let mut row = update_page(
 			&mut *tx,
@@ -209,6 +239,7 @@ impl PageService {
 				lang: lang.as_deref(),
 				title: req.title.trim(),
 				ty: req.ty,
+				teaser,
 				text: if req.ty != PageType::Text {
 					req.text.trim()
 				} else {
@@ -252,15 +283,16 @@ impl PageService {
 		Ok(row)
 	}
 
-	fn extract_collection_uuids(html: &str) -> Result<Vec<Uuid>, PageServiceError> {
+	fn extract_collection_uuids(html: &str) -> Result<Vec<(Uuid, bool)>, PageServiceError> {
 		let out = Rc::new(RefCell::new(Vec::new()));
 		let cloned_out = out.clone();
 		let mut rewriter = lol_html::HtmlRewriter::new(
 			lol_html::Settings {
 				element_content_handlers: vec![lol_html::element!("collection[uuid]", move |el| {
+					let show_teasers = el.has_attribute("show-teasers");
 					el.get_attribute("uuid")
 						.and_then(|s| s.parse().ok())
-						.inspect(|uuid| cloned_out.borrow_mut().push(*uuid));
+						.inspect(|uuid| cloned_out.borrow_mut().push((*uuid, show_teasers)));
 					Ok(())
 				})],
 				..lol_html::Settings::default()
@@ -282,13 +314,23 @@ impl PageService {
 			return Ok(FxHashMap::default());
 		}
 		let uuids = Self::extract_collection_uuids(&page.text)?;
+		let uuids_with_teasers = uuids
+			.iter()
+			.copied()
+			.filter_map(|(uuid, show_teasers)| if show_teasers { Some(uuid) } else { None })
+			.collect::<FxHashSet<_>>();
 		let mut out = FxHashMap::default();
-		for uuid in uuids {
+		for (uuid, _) in uuids {
 			if out.contains_key(&uuid) {
 				continue;
 			}
-			let rows =
-				find_published_pages_by_collection_uuid(&mut **tx, uuid, page.site_uuid).await?;
+			let rows = find_published_pages_by_collection_uuid(
+				&mut **tx,
+				uuid,
+				page.site_uuid,
+				uuids_with_teasers.contains(&uuid),
+			)
+			.await?;
 			out.insert(uuid, rows.into_iter().map(Into::into).collect());
 		}
 		Ok(out)

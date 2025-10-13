@@ -41,7 +41,7 @@ pub async fn find_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 	site_uuid: Uuid,
 ) -> Result<Vec<CollectionPageRow>, PageRepositoryError> {
 	let rows = query_as::<_, CollectionPageRow>(
-		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.type, \
+		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.type, p.teaser, \
 		p.created_at, p.updated_at, p.published_at, cp.position \
 		FROM collection_pages cp \
 		JOIN pages p ON p.uuid = cp.page_uuid \
@@ -59,9 +59,11 @@ pub async fn find_published_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 	executor: E,
 	collection_uuid: Uuid,
 	site_uuid: Uuid,
+	fallback_teasers: bool,
 ) -> Result<Vec<CollectionPageRow>, PageRepositoryError> {
 	let rows = query_as::<_, CollectionPageRow>(
 		"SELECT p.uuid, p.site_uuid, p.path, p.lang, p.title, p.type, \
+		CASE WHEN $3 THEN COALESCE(p.teaser, p.text) ELSE p.teaser END AS teaser, \
 		p.created_at, p.updated_at, p.published_at, cp.position \
 		FROM collection_pages cp \
 		JOIN pages p ON p.uuid = cp.page_uuid \
@@ -71,6 +73,7 @@ pub async fn find_published_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 	)
 	.bind(collection_uuid)
 	.bind(site_uuid)
+	.bind(fallback_teasers)
 	.fetch_all(executor)
 	.await?;
 	Ok(rows)
@@ -138,8 +141,8 @@ pub async fn insert_page<'a, E: PgExecutor<'a>>(
 	params: PageInsertParams<'_>,
 ) -> Result<PageDetailsRow, PageRepositoryError> {
 	let row = query_as::<_, PageDetailsRow>(
-		"INSERT INTO pages (site_uuid, path, lang, title, type, text, published_at) \
-		VALUES ($1, $2, $3, $4, $5, $6, CASE WHEN $7 THEN CURRENT_TIMESTAMP ELSE NULL END) \
+		"INSERT INTO pages (site_uuid, path, lang, title, type, teaser, text, published_at) \
+		VALUES ($1, $2, $3, $4, $5, $6, $7, CASE WHEN $8 THEN CURRENT_TIMESTAMP ELSE NULL END) \
 		RETURNING uuid, site_uuid, path, lang, title, type, text, created_at, updated_at, published_at",
 	)
 	.bind(params.site_uuid)
@@ -147,6 +150,7 @@ pub async fn insert_page<'a, E: PgExecutor<'a>>(
 	.bind(params.lang)
 	.bind(params.title)
 	.bind(params.ty.to_string())
+	.bind(params.teaser)
 	.bind(params.text)
 	.bind(params.published)
 	.fetch_one(executor)
@@ -172,7 +176,7 @@ pub async fn update_page<'a, E: PgExecutor<'a>>(
 ) -> Result<PageDetailsRow, PageRepositoryError> {
 	let row = query_as::<_, PageDetailsRow>(
 		"UPDATE pages \
-		SET site_uuid = $2, path = $3, lang = $4, title = $5, type = $6, text = $7, \
+		SET site_uuid = $2, path = $3, lang = $4, title = $5, type = $6, teaser = $7, text = $8, \
 		updated_at = CURRENT_TIMESTAMP \
 		WHERE uuid = $1 \
 		RETURNING uuid, site_uuid, path, lang, title, type, text, created_at, updated_at, published_at",
@@ -183,6 +187,7 @@ pub async fn update_page<'a, E: PgExecutor<'a>>(
 	.bind(params.lang)
 	.bind(params.title)
 	.bind(params.ty.to_string())
+	.bind(params.teaser)
 	.bind(params.text)
 	.fetch_optional(executor)
 	.await

@@ -6,6 +6,7 @@ import {useForm} from "react-hook-form";
 export interface CollectionOptions {
 	placeholder: string;
 	showPublishedAt: boolean;
+	showTeasers: boolean;
 }
 
 export interface CollectionOptionsDialogProps extends ModalBaseProps<CollectionOptions | undefined> {
@@ -51,6 +52,15 @@ export const CollectionOptionsDialog: React.FC<CollectionOptionsDialogProps> = (
 						type="checkbox"
 						role="switch"
 						{...register("showPublishedAt")}
+					/>
+				</fieldset>
+				<fieldset>
+					<label htmlFor="collection-options-show-teasers">Show teasers</label>
+					<input
+						id="collection-options-show-teasers"
+						type="checkbox"
+						role="switch"
+						{...register("showTeasers")}
 					/>
 				</fieldset>
 			</form>

@@ -41,6 +41,7 @@ import {PageCollections} from "../ckeditor-plugin/PageCollections.ts";
 import {useShowModal} from "./ModalProvider.tsx";
 import {useParams} from "react-router";
 import {useCollections} from "../hook/useCollections.ts";
+import {ReadMore} from "../ckeditor-plugin/ReadMore.ts";
 
 interface PageEditorProps<TFieldValues extends FieldValues> {
 	control: Control<TFieldValues>;
@@ -141,7 +142,8 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				ImageStyle,
 				LinkImage,
 				ImageUploader,
-				PageCollections
+				PageCollections,
+				ReadMore
 			],
 			toolbar: {
 				items: [
@@ -167,6 +169,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					"code",
 					"codeBlock",
 					"insertTable",
+					"readMore",
 					"collection",
 					"|",
 					"undo",

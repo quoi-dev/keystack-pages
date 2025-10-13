@@ -52,7 +52,7 @@ export class PageCollections extends Plugin {
 		this.editor.model.schema.register("collection", {
 			isObject: true,
 			isBlock: true,
-			allowAttributes: ["uuid", "placeholder", "showPublishedAt"],
+			allowAttributes: ["uuid", "placeholder", "showPublishedAt", "showTeasers"],
 			allowIn: "$root"
 		});
 		this.editor.model.schema.addChildCheck((ctx, childRef) => {
@@ -69,10 +69,12 @@ export class PageCollections extends Plugin {
 				const uuid = viewEl.getAttribute("uuid") || "";
 				const placeholder = viewEl.getAttribute("placeholder");
 				const showPublishedAt = !!viewEl.getAttribute("show-published-at");
+				const showTeasers = !!viewEl.getAttribute("show-teasers");
 				return writer.createElement("collection", {
 					uuid,
 					placeholder: placeholder ?? "",
-					showPublishedAt
+					showPublishedAt,
+					showTeasers
 				});
 			}
 		});
@@ -88,6 +90,9 @@ export class PageCollections extends Plugin {
 				}
 				if (modelEl.getAttribute("showPublishedAt")) {
 					attrs["show-published-at"] = true;
+				}
+				if (modelEl.getAttribute("showTeasers")) {
+					attrs["show-teasers"] = true;
 				}
 				return writer.createEmptyElement("collection", attrs);
 			}
@@ -149,13 +154,15 @@ export class PageCollections extends Plugin {
 		const res = await this.showModal(CollectionOptionsDialog, {
 			options: {
 				placeholder: modelEl.getAttribute("placeholder") as string,
-				showPublishedAt: modelEl.getAttribute("showPublishedAt") as boolean
+				showPublishedAt: modelEl.getAttribute("showPublishedAt") as boolean,
+				showTeasers: modelEl.getAttribute("showTeasers") as boolean
 			}
 		});
 		if (res === undefined) return;
 		this.editor.model.change(writer => {
 			writer.setAttribute("placeholder", res.placeholder, modelEl);
 			writer.setAttribute("showPublishedAt", res.showPublishedAt, modelEl);
+			writer.setAttribute("showTeasers", res.showTeasers, modelEl);
 		});
 	}
 

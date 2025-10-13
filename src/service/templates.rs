@@ -1,3 +1,6 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+use std::string::FromUtf8Error;
 use std::sync::Arc;
 use handlebars::Handlebars;
 use lol_html::errors::RewritingError;
@@ -18,6 +21,9 @@ pub enum TemplateServiceError {
 
 	#[error(transparent)]
 	Rewriting(#[from] RewritingError),
+
+	#[error(transparent)]
+	FromUtf8(#[from] FromUtf8Error),
 }
 
 pub struct TemplateService {
@@ -65,11 +71,13 @@ impl TemplateService {
 		let Some(pages) = pages else { return Ok(()) };
 		let placeholder = el.get_attribute("placeholder");
 		let show_published_at = el.has_attribute("show-published-at");
+		let show_teasers = el.has_attribute("show-teasers");
 		let params = json!({
 			"has_pages": !pages.is_empty(),
 			"pages": pages,
 			"placeholder": placeholder,
 			"show_published_at": show_published_at,
+			"show_teasers": show_teasers,
 		});
 		let html = self.handlebars.render("collection", &params)?;
 		el.replace(&html, ContentType::Html);
@@ -100,9 +108,10 @@ impl TemplateService {
 		page: &PageDetails,
 		collection_pages: &FxHashMap<Uuid, Vec<CollectionPage>>,
 	) -> Result<String, TemplateServiceError> {
-		let html = lol_html::rewrite_str(
-			&page.text,
-			lol_html::RewriteStrSettings {
+		let out = Rc::new(RefCell::new(Vec::new()));
+		let cloned_out = out.clone();
+		let mut rewriter = lol_html::HtmlRewriter::new(
+			lol_html::Settings {
 				element_content_handlers: vec![
 					lol_html::element!("collection[uuid]", move |el| {
 						self.render_collection(el, collection_pages)?;
@@ -112,11 +121,29 @@ impl TemplateService {
 						self.render_oembed(el)?;
 						Ok(())
 					}),
+					lol_html::element!("read-more[mode]", move |el| {
+						if let Some(mode) = el.get_attribute("mode") {
+							if mode == "split" {
+								cloned_out.borrow_mut().clear();
+							}
+						}
+						el.remove();
+						Ok(())
+					}),
 				],
-				..lol_html::RewriteStrSettings::default()
+				..lol_html::Settings::default()
 			},
-		)?;
-		Ok(html)
+			|chunk: &[u8]| {
+				out.borrow_mut().extend_from_slice(chunk);
+			},
+		);
+		rewriter.write(page.text.as_bytes())?;
+		rewriter.end()?;
+		Ok(String::from_utf8(
+			Rc::try_unwrap(out)
+				.map(RefCell::into_inner)
+				.unwrap_or_else(|_| Vec::new()),
+		)?)
 	}
 
 	pub fn render_page(
