@@ -66,7 +66,7 @@ export const CollectionOptionsDialog: React.FC<CollectionOptionsDialogProps> = (
 				</fieldset>
 				<fieldset>
 					<label htmlFor="collection-options-page-size">Page size</label>
-					<select id="collection-options-page-size" {...register("pageSize")}>
+					<select id="collection-options-page-size" {...register("pageSize", {valueAsNumber: true})}>
 						<option value={5}>5</option>
 						<option value={10}>10</option>
 						<option value={15}>15</option>
