@@ -275,6 +275,7 @@ impl PageLookupQuery {
 		self.extra
 			.get(&format!("p{id}"))
 			.and_then(|s| s.parse().ok())
+			.map(|n: usize| n.max(1))
 	}
 
 	pub fn set_page(&mut self, id: usize, page: usize) {
