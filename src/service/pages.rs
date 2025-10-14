@@ -382,6 +382,9 @@ impl PageService {
 		let mut url_writer = writer.start_urlset()?;
 		let rows = find_published_pages_by_site_uuid(&mut **tx, site.uuid).await?;
 		for row in rows {
+			if Some(&row.path) == site.not_found_path.as_ref() {
+				continue;
+			}
 			let url = if let Some(lang) = row.lang {
 				format!("{}/{}{}", base_url, lang, row.path)
 			} else {
