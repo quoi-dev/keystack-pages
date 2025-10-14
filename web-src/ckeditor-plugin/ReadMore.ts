@@ -74,10 +74,11 @@ export class ReadMore extends Plugin {
 		this.editor.conversion.for("editingDowncast").elementToElement({
 			model: "read-more",
 			view: (modelEl, {writer}) => {
-				const container = writer.createContainerElement("div", {
-					class: "ck-read-more-widget"
-				});
 				const mode = (modelEl.getAttribute("mode") as string | undefined) ?? "join";
+				const container = writer.createContainerElement("div", {
+					class: "ck-read-more-widget",
+					style: mode === "split" ? "clear: both" : ""
+				});
 				const ui = writer.createUIElement("span", null, domDoc => {
 					const el = domDoc.createElement("span");
 					el.innerText = `Read more (${mode})`;

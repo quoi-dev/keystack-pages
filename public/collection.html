@@ -1,6 +1,6 @@
 {{#if show_teasers}}
 {{#if has_pagination}}
-<article class="collection-pagination">
+<div class="collection-pagination">
 	{{#if prev_page_link}}
 	<a href="{{prev_page_link}}">{{locale.prev_page}}</a>
 	{{else}}
@@ -11,7 +11,7 @@
 	{{else}}
 	<span>&nbsp;</span>
 	{{/if}}
-</article>
+</div>
 {{/if}}
 {{#if has_pages}}
 {{#each pages}}
@@ -40,7 +40,7 @@
 </article>
 {{/if}}
 {{#if has_pagination}}
-<article class="collection-pagination">
+<div class="collection-pagination">
 	{{#if prev_page_link}}
 	<a href="{{prev_page_link}}">{{locale.prev_page}}</a>
 	{{else}}
@@ -51,7 +51,7 @@
 	{{else}}
 	<span>&nbsp;</span>
 	{{/if}}
-</article>
+</div>
 {{/if}}
 {{else}}
 <article class="collection">
