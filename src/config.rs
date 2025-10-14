@@ -24,6 +24,8 @@ pub struct AppConfig {
 	pub s3_bucket: String,
 	pub upload_paths_secret: String,
 	pub http_client_timeout: u64,
+	pub language_tool_auth: Option<String>,
+	pub language_tool_url: Option<String>,
 }
 
 fn env_or_none(name: &str) -> Option<String> {
@@ -66,6 +68,8 @@ impl AppConfig {
 			s3_bucket: env("S3_BUCKET"),
 			upload_paths_secret: env("UPLOAD_PATHS_SECRET"),
 			http_client_timeout: parse_env_or_none("HTTP_CLIENT_TIMEOUT").unwrap_or(60),
+			language_tool_auth: env_or_none("LANGUAGE_TOOL_AUTH"),
+			language_tool_url: env_or_none("LANGUAGE_TOOL_URL"),
 		})
 	}
 
@@ -91,6 +95,8 @@ impl AppConfig {
 			s3_bucket: "bucket".into(),
 			upload_paths_secret: "upload_paths_secret".into(),
 			http_client_timeout: 60,
+			language_tool_auth: None,
+			language_tool_url: None,
 		})
 	}
 }

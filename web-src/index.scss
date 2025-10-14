@@ -204,6 +204,25 @@ nav {
 		background: #eee;
 		user-select: none;
 	}
+	
+	.lt-error {
+		text-decoration-line: underline;
+		text-decoration-style: wavy;
+		text-decoration-color: #e53935;
+		text-underline-offset: 2px;
+		text-decoration-thickness: from-font;
+	}
+}
+
+.ck .ck-lt-tooltip {
+	white-space: pre-wrap;
+	padding: 0.5rem;
+	
+	.ck-lt-actions .ck-link {
+		text-decoration: underline;
+		text-decoration-style: solid;
+		cursor: pointer;
+	}
 }
 
 .image {

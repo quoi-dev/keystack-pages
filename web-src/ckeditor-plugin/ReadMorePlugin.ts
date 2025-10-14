@@ -23,7 +23,6 @@ class InsertReadMoreCommand extends Command {
 	}
 
 	execute(options: {mode?: ReadMoreMode} = {}) {
-		console.log(options);
 		if (this.exists()) return;
 		const mode = options.mode ?? "join";
 		this.editor.model.change(writer => {

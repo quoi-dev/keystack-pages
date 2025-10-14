@@ -42,6 +42,8 @@ import {useShowModal} from "./ModalProvider.tsx";
 import {useParams} from "react-router";
 import {useCollections} from "../hook/useCollections.ts";
 import {ReadMorePlugin} from "../ckeditor-plugin/ReadMorePlugin.ts";
+import {LanguageToolPlugin} from "../ckeditor-plugin/LanguageToolPlugin.ts";
+import * as api from "../client";
 
 interface PageEditorProps<TFieldValues extends FieldValues> {
 	control: Control<TFieldValues>;
@@ -143,7 +145,8 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				LinkImage,
 				ImageUploaderPlugin,
 				CollectionsPlugin,
-				ReadMorePlugin
+				ReadMorePlugin,
+				LanguageToolPlugin
 			],
 			toolbar: {
 				items: [
@@ -232,6 +235,15 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 			collections: {
 				getCollections: () => collections,
 				showModal
+			},
+			languageTool: {
+				checkFn: async req => {
+					const res = await api.languageToolCheck({body: req});
+					if (res.error) {
+						throw new Error(res.error.error ?? `Error ${res.response.status}`);
+					}
+					return res.data;
+				}
 			}
 		}),
 		[collections]

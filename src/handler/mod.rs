@@ -1,4 +1,5 @@
 mod auth;
+mod language_tool;
 mod pages;
 mod sites;
 mod collections;
@@ -13,6 +14,7 @@ use tower_http::services::{ServeDir, ServeFile};
 use crate::service::AppState;
 
 use auth::*;
+use language_tool::*;
 use pages::*;
 use sites::*;
 use collections::*;
@@ -48,6 +50,7 @@ pub fn build_admin_router(state: Arc<AppState>) -> Router {
 		// Auth
 		.route("/api/auth/oauth-ctx", get(get_oauth_context))
 		.route("/api/auth", get(get_my_details))
+		.route("/api/language-tool/check", post(language_tool_check))
 		// Sites
 		.route("/api/sites", get(get_all_sites))
 		.route("/api/site", post(create_site))

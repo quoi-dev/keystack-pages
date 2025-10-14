@@ -14,6 +14,15 @@ import {CollectionSelectDialog} from "../component/CollectionSelectDialog.tsx";
 import {CollectionOptionsDialog} from "../component/CollectionOptionsDialog.tsx";
 import {Observable, Subscription} from "rxjs";
 
+declare module "ckeditor5" {
+	interface EditorConfig {
+		collections?: {
+			showModal: ShowModalFunction;
+			getCollections: () => Observable<api.Collection[]>;
+		};
+	}
+}
+
 class InsertCollectionCommand extends Command {
 	execute(options: any) {
 		const uuid = options?.uuid ?? "";
@@ -49,14 +58,12 @@ export class CollectionsPlugin extends Plugin {
 	}
 
 	init() {
-		const showModal = this.editor.config.get("collections.showModal") as ShowModalFunction | undefined;
+		const showModal = this.editor.config.get("collections.showModal");
 		if (!showModal) {
 			throw new Error("missing showModal");
 		}
 		this.showModal = showModal;
-		const getCollections = this.editor.config.get("collections.getCollections") as
-			| (() => Observable<api.Collection[]>)
-			| undefined;
+		const getCollections = this.editor.config.get("collections.getCollections");
 		if (!getCollections) {
 			throw new Error("missing getCollections");
 		}

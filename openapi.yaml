@@ -47,6 +47,40 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResp" }
   
+  /api/language-tool/check:
+    post:
+      operationId: languageToolCheck
+      summary: Proxy LanguageTool check endpoint
+      tags: [languageTool]
+      security:
+        - oauth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/LanguageToolCheckReq" }
+      responses:
+        200:
+          description: Success
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/LanguageToolCheckResp" }
+        401:
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        501:
+          description: Not configured
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+        500:
+          description: Internal server error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ErrorResp" }
+  
   /api/sites:
     get:
       operationId: getAllSites
@@ -987,3 +1021,115 @@ components:
       properties:
         url: { type: string }
       required: [url]
+    
+    LanguageToolCheckLevel:
+      type: string
+      enum: [default, picky]
+    
+    LanguageToolCheckReq:
+      type: object
+      properties:
+        text: { type: string }
+        data: { type: string }
+        language: { type: string }
+        dicts: { type: string }
+        motherTongue: { type: string }
+        preferredVariants: { type: string }
+        enabledRules: { type: string }
+        disabledRules: { type: string }
+        enabledCategories: { type: string }
+        disabledCategories: { type: string }
+        enabledOnly: { type: boolean }
+        level: { $ref: "#/components/schemas/LanguageToolCheckLevel" }
+      required: [language]
+    
+    LanguageToolCheckResp:
+      type: object
+      properties:
+        software: { $ref: "#/components/schemas/LanguageToolSoftware" }
+        language: { $ref: "#/components/schemas/LanguageToolLanguage" }
+        matches:
+          type: array
+          items: { $ref: "#/components/schemas/LanguageToolMatch" }
+      required: [software, language, matches]
+    
+    LanguageToolSoftware:
+      type: object
+      properties:
+        name: { type: string }
+        version: { type: string }
+        buildDate: { type: string }
+        apiVersion: { type: integer }
+        status: { type: string }
+        premium: { type: boolean }
+      required: [name, version, buildDate, apiVersion]
+    
+    LanguageToolLanguage:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+        detectedLanguage: { $ref: "#/components/schemas/LanguageToolDetectedLanguage" }
+      required: [name, code, detectedLanguage]
+    
+    LanguageToolDetectedLanguage:
+      type: object
+      properties:
+        name: { type: string }
+        code: { type: string }
+      required: [name, code]
+    
+    LanguageToolMatch:
+      type: object
+      properties:
+        message: { type: string }
+        shortMessage: { type: string }
+        offset: { type: integer }
+        length: { type: integer }
+        replacements:
+          type: array
+          items: { $ref: "#/components/schemas/LanguageToolReplacement" }
+        context: { $ref: "#/components/schemas/LanguageToolContext" }
+        sentence: { type: string }
+        rule: { $ref: "#/components/schemas/LanguageToolRule" }
+      required: [message, offset, length, replacements, context, sentence, rule]
+    
+    LanguageToolReplacement:
+      type: object
+      properties:
+        value: { type: string }
+      required: [value]
+    
+    LanguageToolContext:
+      type: object
+      properties:
+        text: { type: string }
+        offset: { type: integer }
+        length: { type: integer }
+      required: [text, offset, length]
+    
+    LanguageToolRule:
+      type: object
+      properties:
+        id: { type: string }
+        subId: { type: string }
+        description: { type: string }
+        urls:
+          type: array
+          items: { $ref: "#/components/schemas/LanguageToolRuleUrl" }
+        issueType: { type: string }
+        category: { $ref: "#/components/schemas/LanguageToolRuleCategory" }
+      required: [id, description, category]
+    
+    LanguageToolRuleUrl:
+      type: object
+      properties:
+        value: { type: string }
+      required: [value]
+    
+    LanguageToolRuleCategory:
+      type: object
+      properties:
+        id: { type: string }
+        name: { type: string }
+      required: [id, name]

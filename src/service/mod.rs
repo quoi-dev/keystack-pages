@@ -1,4 +1,5 @@
 mod auth;
+mod language_tool;
 mod templates;
 mod sites;
 mod pages;
@@ -6,6 +7,7 @@ mod collections;
 mod files;
 
 pub use auth::*;
+pub use language_tool::*;
 pub use templates::*;
 pub use sites::*;
 pub use pages::*;
@@ -24,6 +26,7 @@ pub struct AppState {
 	#[allow(dead_code)]
 	pub client: reqwest::Client,
 	pub auth: Arc<AuthService>,
+	pub language_tool: Arc<LanguageToolService>,
 	pub templates: Arc<TemplateService>,
 	pub sites: Arc<SiteService>,
 	pub pages: Arc<PageService>,
@@ -39,6 +42,7 @@ impl AppState {
 			.build()
 			.expect("Failed to create HTTP client");
 		let auth = AuthService::new(config.clone(), client.clone());
+		let language_tool = LanguageToolService::new(config.clone(), client.clone());
 		let templates = TemplateService::new();
 		let files = FileService::new(config.clone(), pool.clone());
 		let pages = PageService::new(pool.clone(), files.clone());
@@ -50,6 +54,7 @@ impl AppState {
 			pool,
 			client,
 			auth,
+			language_tool,
 			templates,
 			sites,
 			pages,
