@@ -171,6 +171,7 @@ nav {
 .ck-content {
 	.ck-collection-widget {
 		display: block;
+		clear: both;
 		margin-bottom: var(--pico-spacing);
 		padding: var(--pico-spacing);
 		background: #eee;
@@ -273,6 +274,7 @@ figure.media > iframe {
 }
 
 .collection {
+	clear: both;
 	display: flex;
 	flex-direction: column;
 	gap: calc(var(--pico-spacing) / 2);
@@ -311,6 +313,8 @@ figure.media > iframe {
 }
 
 .collection-page {
+	clear: both;
+	
 	& > footer {
 		clear: both;
 		display: flex;
@@ -330,6 +334,7 @@ figure.media > iframe {
 }
 
 .collection-pagination {
+	clear: both;
 	display: flex;
 	flex-direction: row;
 	align-items: center;
