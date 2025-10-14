@@ -30,6 +30,7 @@ async fn updating_page_to_existing_path_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -102,6 +103,7 @@ async fn updating_page_to_existing_lang_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -174,6 +176,7 @@ async fn test_page_lookup() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -321,6 +324,7 @@ async fn test_page_lookup_with_non_ascii_path() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -374,6 +378,7 @@ async fn test_not_found_page_lookup() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: Some("/foo".into()),
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();

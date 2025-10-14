@@ -140,6 +140,12 @@ pub enum PageLookupOutcome {
 		collection_pages: FxHashMap<CollectionMarkupRef, Vec<CollectionPage>>,
 	},
 	DomainNotFound,
+	SitemapFound {
+		content: String,
+	},
+	RobotsFound {
+		content: String,
+	},
 }
 
 #[derive(Debug, Clone, Deserialize)]

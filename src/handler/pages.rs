@@ -4,6 +4,8 @@ use axum::http::Uri;
 use axum::response::{Html, IntoResponse, Redirect, Response};
 use axum::Json;
 use axum_extra::extract::{Form, Host, Query};
+use axum_extra::headers::ContentType;
+use axum_extra::TypedHeader;
 use reqwest::StatusCode;
 use uuid::Uuid;
 use crate::extractor::{AcceptLanguages, Auth};
@@ -67,6 +69,12 @@ pub async fn get_page_content(
 				StatusCode::NOT_FOUND,
 				"Page not found",
 			))
+		}
+		PageLookupOutcome::SitemapFound { content } => {
+			Ok((TypedHeader(ContentType::xml()), content).into_response())
+		}
+		PageLookupOutcome::RobotsFound { content } => {
+			Ok((TypedHeader(ContentType::text_utf8()), content).into_response())
 		}
 	}
 }

@@ -35,6 +35,22 @@ pub async fn find_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
 	Ok(rows)
 }
 
+pub async fn find_published_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
+	executor: E,
+	site_uuid: Uuid,
+) -> Result<Vec<PageRow>, PageRepositoryError> {
+	let rows = query_as::<_, PageRow>(
+		"SELECT uuid, site_uuid, path, lang, title, type, created_at, updated_at, published_at \
+		FROM pages \
+		WHERE site_uuid = $1 AND published_at IS NOT NULL AND published_at <= CURRENT_TIMESTAMP \
+		ORDER BY path, lang",
+	)
+	.bind(site_uuid)
+	.fetch_all(executor)
+	.await?;
+	Ok(rows)
+}
+
 pub async fn find_pages_by_collection_uuid<'a, E: PgExecutor<'a>>(
 	executor: E,
 	collection_uuid: Uuid,

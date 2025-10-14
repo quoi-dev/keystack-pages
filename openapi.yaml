@@ -828,8 +828,9 @@ components:
         privacy_policy_url: { type: string }
         favicon_url: { type: string }
         not_found_path: { type: string }
+        sitemap_enabled: { type: boolean }
         created_at: { type: string }
-      required: [ uuid, domain, created_at ]
+      required: [ uuid, domain, sitemap_enabled, created_at ]
 
     SiteCreateReq:
       type: object
@@ -840,7 +841,8 @@ components:
         privacy_policy_url: { type: string }
         favicon_url: { type: string }
         not_found_path: { type: string }
-      required: [domain]
+        sitemap_enabled: { type: boolean }
+      required: [domain, sitemap_enabled]
     
     SiteUpdateReq:
       type: object
@@ -851,7 +853,8 @@ components:
         privacy_policy_url: { type: string }
         favicon_url: { type: string }
         not_found_path: { type: string }
-      required: [ domain ]
+        sitemap_enabled: { type: boolean }
+      required: [ domain, sitemap_enabled ]
     
     PageType:
       type: string

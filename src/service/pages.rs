@@ -1,16 +1,20 @@
 use std::{borrow::Cow, sync::Arc};
 use std::cell::{Cell, RefCell};
+use std::net::SocketAddr;
 use std::rc::Rc;
+use std::string::FromUtf8Error;
 use lol_html::errors::RewritingError;
 use regex::Regex;
 use rustc_hash::{FxHashMap, FxHashSet};
+use sitemap::structs::UrlEntry;
+use sitemap::writer::SiteMapWriter;
 use sqlx::{PgPool, PgTransaction};
 use thiserror::Error;
 use uuid::Uuid;
 use crate::model::{
 	CollectionMarkupRef, CollectionPage, PageCreateReq, PageDetails, PageDetailsRow,
 	PageInsertParams, PageLookupOutcome, PageLookupQuery, PageRow, PageType, PageUpdateParams,
-	PageUpdateReq,
+	PageUpdateReq, SiteDetailsRow,
 };
 use crate::repository::{
 	delete_page, delete_unused_page_collections, delete_unused_page_files, find_all_page_langs,
@@ -18,7 +22,7 @@ use crate::repository::{
 	find_pages_by_site_uuid, find_site_by_domain, insert_page, insert_page_collections,
 	insert_page_files, update_page, update_page_published_at, CollectionPagesRepositoryError,
 	PageFilesRepositoryError, PageRepositoryError, SiteRepositoryError,
-	find_published_pages_by_collection_uuid,
+	find_published_pages_by_collection_uuid, find_published_pages_by_site_uuid,
 };
 use crate::service::FileService;
 
@@ -44,6 +48,12 @@ pub enum PageServiceError {
 
 	#[error(transparent)]
 	Rewriting(#[from] RewritingError),
+
+	#[error(transparent)]
+	Sitemap(#[from] sitemap::Error),
+
+	#[error(transparent)]
+	Utf8(#[from] FromUtf8Error),
 
 	#[error("Page with uuid={0} not found")]
 	PageNotFound(Uuid),
@@ -352,6 +362,46 @@ impl PageService {
 		Ok(out)
 	}
 
+	fn build_site_base_url(site: &SiteDetailsRow) -> String {
+		if site.domain.parse::<SocketAddr>().is_ok()
+			|| matches!(site.domain.split_once(':'), Some(("localhost", _)))
+		{
+			format!("http://{}", site.domain)
+		} else {
+			format!("https://{}", site.domain)
+		}
+	}
+
+	async fn build_sitemap(
+		tx: &mut PgTransaction<'_>,
+		site: &SiteDetailsRow,
+	) -> Result<PageLookupOutcome, PageServiceError> {
+		let base_url = Self::build_site_base_url(site);
+		let mut out = Vec::new();
+		let writer = SiteMapWriter::new(&mut out);
+		let mut url_writer = writer.start_urlset()?;
+		let rows = find_published_pages_by_site_uuid(&mut **tx, site.uuid).await?;
+		for row in rows {
+			let url = if let Some(lang) = row.lang {
+				format!("{}/{}{}", base_url, lang, row.path)
+			} else {
+				format!("{}{}", base_url, row.path)
+			};
+			url_writer.url(UrlEntry::builder().loc(url).lastmod(row.updated_at.into()))?;
+		}
+		url_writer.end()?;
+		Ok(PageLookupOutcome::SitemapFound {
+			content: String::from_utf8(out)?,
+		})
+	}
+
+	fn build_robots(site: &SiteDetailsRow) -> Result<PageLookupOutcome, PageServiceError> {
+		let base_url = Self::build_site_base_url(site);
+		Ok(PageLookupOutcome::RobotsFound {
+			content: format!("Sitemap: {base_url}/sitemap.xml\n"),
+		})
+	}
+
 	pub async fn lookup(
 		&self,
 		host: &str,
@@ -365,6 +415,13 @@ impl PageService {
 		};
 		let decoded_path = urlencoding::decode(path).unwrap_or_else(|_| Cow::Borrowed(path));
 		let trimmed_path = decoded_path.trim_start_matches('/');
+		if site.sitemap_enabled {
+			match trimmed_path {
+				"sitemap.xml" => return Self::build_sitemap(&mut tx, &site).await,
+				"robots.txt" => return Self::build_robots(&site),
+				_ => {}
+			}
+		}
 		let (lang, subpath) = trimmed_path.split_once('/').unwrap_or((trimmed_path, ""));
 		let subpath = format!("/{subpath}");
 		let page =

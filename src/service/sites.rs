@@ -156,6 +156,7 @@ impl SiteService {
 				favicon_url,
 				favicon_file_uuid,
 				not_found_path,
+				sitemap_enabled: req.sitemap_enabled,
 			},
 		)
 		.await?;
@@ -192,6 +193,7 @@ impl SiteService {
 				favicon_url,
 				favicon_file_uuid,
 				not_found_path,
+				sitemap_enabled: req.sitemap_enabled,
 			},
 		)
 		.await?;

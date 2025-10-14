@@ -15,6 +15,7 @@ interface SiteDetailsFormData {
 	faviconUrl: string;
 	favicon: File[];
 	notFoundPath: string;
+	sitemapEnabled: boolean;
 }
 
 export const SiteDetails: React.FC = () => {
@@ -57,7 +58,8 @@ export const SiteDetails: React.FC = () => {
 			privacyPolicyUrl: site?.privacy_policy_url ?? "",
 			faviconUrl: site?.favicon_url ?? "",
 			favicon: [],
-			notFoundPath: site?.not_found_path ?? ""
+			notFoundPath: site?.not_found_path ?? "",
+			sitemapEnabled: site?.sitemap_enabled ?? true
 		});
 	}, [site]);
 
@@ -97,7 +99,8 @@ export const SiteDetails: React.FC = () => {
 										google_tag_id: data.googleTagId,
 										privacy_policy_url: data.privacyPolicyUrl,
 										favicon_url: data.faviconUrl,
-										not_found_path: data.notFoundPath
+										not_found_path: data.notFoundPath,
+										sitemap_enabled: data.sitemapEnabled
 									}
 								})
 							: await api.createSite({
@@ -107,7 +110,8 @@ export const SiteDetails: React.FC = () => {
 										google_tag_id: data.googleTagId,
 										privacy_policy_url: data.privacyPolicyUrl,
 										favicon_url: data.faviconUrl,
-										not_found_path: data.notFoundPath
+										not_found_path: data.notFoundPath,
+										sitemap_enabled: data.sitemapEnabled
 									}
 								});
 					if (res.error) {
@@ -210,6 +214,16 @@ export const SiteDetails: React.FC = () => {
 					<label htmlFor="site-not-found-path">Not found page path</label>
 					<input id="site-not-found-path" type="text" disabled={loading} {...register("notFoundPath")} />
 					<small>Shouldn't include language code.</small>
+				</fieldset>
+				<fieldset>
+					<label htmlFor="site-sitemap-enabled">Sitemap enabled</label>
+					<input
+						id="site-sitemap-enabled"
+						type="checkbox"
+						role="switch"
+						disabled={loading}
+						{...register("sitemapEnabled")}
+					/>
 				</fieldset>
 				<div className="grid">
 					<button type="submit" disabled={loading} aria-busy={loading}>

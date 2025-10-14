@@ -17,6 +17,7 @@ async fn creating_site_with_existing_domain_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -30,6 +31,7 @@ async fn creating_site_with_existing_domain_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await;
 
@@ -49,6 +51,7 @@ async fn creating_site_with_empty_domain_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await;
 
@@ -73,6 +76,7 @@ async fn creating_site_normalizes_domain() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -95,6 +99,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -108,6 +113,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -123,6 +129,7 @@ async fn updating_site_to_existing_domain_returns_error() {
 				privacy_policy_url: None,
 				favicon_url: None,
 				not_found_path: None,
+				sitemap_enabled: true,
 			},
 		)
 		.await;
@@ -147,6 +154,7 @@ async fn updating_site_with_empty_domain_returns_error() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -162,6 +170,7 @@ async fn updating_site_with_empty_domain_returns_error() {
 				privacy_policy_url: None,
 				favicon_url: None,
 				not_found_path: None,
+				sitemap_enabled: true,
 			},
 		)
 		.await;
@@ -186,6 +195,7 @@ async fn updating_site_normalizes_domain() {
 			privacy_policy_url: None,
 			favicon_url: None,
 			not_found_path: None,
+			sitemap_enabled: true,
 		})
 		.await
 		.unwrap();
@@ -204,6 +214,7 @@ async fn updating_site_normalizes_domain() {
 				privacy_policy_url: None,
 				favicon_url: None,
 				not_found_path: None,
+				sitemap_enabled: true,
 			},
 		)
 		.await

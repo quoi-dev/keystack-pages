@@ -1,0 +1,2 @@
+ALTER TABLE sites ADD COLUMN IF NOT EXISTS sitemap_enabled BOOLEAN DEFAULT true;
+ALTER TABLE sites ALTER COLUMN sitemap_enabled DROP DEFAULT;

@@ -36,6 +36,7 @@ rustc-hash = "2"
 ahash = { version = "0.8", features = ["serde"] }
 lol_html = "2.7"
 serde_qs = "0.15"
+sitemap = "0.4"
 
 [dev-dependencies]
 testcontainers-modules = { version = "0.13", features = ["postgres"] }
