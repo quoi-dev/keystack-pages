@@ -37,7 +37,7 @@ class InsertReadMoreCommand extends Command {
 	}
 }
 
-export class ReadMore extends Plugin {
+export class ReadMorePlugin extends Plugin {
 	static get requires() {
 		return [Widget];
 	}

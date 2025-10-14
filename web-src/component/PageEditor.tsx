@@ -36,12 +36,12 @@ import {
 	ImageStyle,
 	LinkImage
 } from "ckeditor5";
-import {ImageUploader} from "../ckeditor-plugin/ImageUploader.ts";
-import {PageCollections} from "../ckeditor-plugin/PageCollections.ts";
+import {ImageUploaderPlugin} from "../ckeditor-plugin/ImageUploaderPlugin.ts";
+import {CollectionsPlugin} from "../ckeditor-plugin/CollectionsPlugin.ts";
 import {useShowModal} from "./ModalProvider.tsx";
 import {useParams} from "react-router";
 import {useCollections} from "../hook/useCollections.ts";
-import {ReadMore} from "../ckeditor-plugin/ReadMore.ts";
+import {ReadMorePlugin} from "../ckeditor-plugin/ReadMorePlugin.ts";
 
 interface PageEditorProps<TFieldValues extends FieldValues> {
 	control: Control<TFieldValues>;
@@ -141,9 +141,9 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 				ImageResize,
 				ImageStyle,
 				LinkImage,
-				ImageUploader,
-				PageCollections,
-				ReadMore
+				ImageUploaderPlugin,
+				CollectionsPlugin,
+				ReadMorePlugin
 			],
 			toolbar: {
 				items: [
@@ -229,7 +229,7 @@ export const PageEditor = <TFieldValues extends FieldValues>({
 					{language: "yaml", label: "YAML"}
 				]
 			},
-			pageCollections: {
+			collections: {
 				getCollections: () => collections,
 				showModal
 			}

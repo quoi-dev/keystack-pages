@@ -26,7 +26,7 @@ class ImageUploadAdapter implements UploadAdapter {
 	}
 }
 
-export class ImageUploader extends Plugin {
+export class ImageUploaderPlugin extends Plugin {
 	init() {
 		this.editor.plugins.get("FileRepository").createUploadAdapter = (loader: FileLoader) => {
 			return new ImageUploadAdapter(loader);

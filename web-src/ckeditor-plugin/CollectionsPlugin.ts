@@ -14,7 +14,7 @@ import {CollectionSelectDialog} from "../component/CollectionSelectDialog.tsx";
 import {CollectionOptionsDialog} from "../component/CollectionOptionsDialog.tsx";
 import {Observable, Subscription} from "rxjs";
 
-class InsertPageCollectionCommand extends Command {
+class InsertCollectionCommand extends Command {
 	execute(options: any) {
 		const uuid = options?.uuid ?? "";
 		this.editor.model.change(writer => {
@@ -39,7 +39,7 @@ class InsertPageCollectionCommand extends Command {
 	}
 }
 
-export class PageCollections extends Plugin {
+export class CollectionsPlugin extends Plugin {
 	private showModal!: ShowModalFunction;
 	private collectionsSubscription!: Subscription;
 	private collections: api.Collection[] | undefined = undefined;
@@ -49,12 +49,12 @@ export class PageCollections extends Plugin {
 	}
 
 	init() {
-		const showModal = this.editor.config.get("pageCollections.showModal") as ShowModalFunction | undefined;
+		const showModal = this.editor.config.get("collections.showModal") as ShowModalFunction | undefined;
 		if (!showModal) {
 			throw new Error("missing showModal");
 		}
 		this.showModal = showModal;
-		const getCollections = this.editor.config.get("pageCollections.getCollections") as
+		const getCollections = this.editor.config.get("collections.getCollections") as
 			| (() => Observable<api.Collection[]>)
 			| undefined;
 		if (!getCollections) {
@@ -156,7 +156,7 @@ export class PageCollections extends Plugin {
 				return toWidget(container, writer, {label: "Collection"});
 			}
 		});
-		this.editor.commands.add("insertCollection", new InsertPageCollectionCommand(this.editor));
+		this.editor.commands.add("insertCollection", new InsertCollectionCommand(this.editor));
 		this.editor.ui.componentFactory.add("collection", locale => {
 			const button = new ButtonView(locale);
 			button.set({
