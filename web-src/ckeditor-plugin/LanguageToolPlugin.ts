@@ -35,6 +35,7 @@ interface PlainTextMapping {
 	start: number;
 	stop: number;
 	item: ModelItem;
+	ignore: boolean;
 }
 
 class LanguageToolBalloonView extends View {
@@ -249,6 +250,27 @@ export class LanguageToolPlugin extends Plugin {
 		this.checkTimeout = null;
 	}
 
+	private isInlineCodeText(item: any): boolean {
+		if (!item) {
+			return false;
+		}
+		if (!(item.is && (item.is("$text") || item.is("$textProxy")))) {
+			return false;
+		}
+		return typeof item.hasAttribute === "function" && item.hasAttribute("code");
+	}
+
+	private isInsideCodeBlock(item: ModelItem): boolean {
+		let p: any = item;
+		while (p && p.parent) {
+			p = p.parent;
+			if (p.is && p.is("element", "codeBlock")) {
+				return true;
+			}
+		}
+		return false;
+	}
+
 	private getPlainText(): {text: string; mappings: PlainTextMapping[]} {
 		const root = this.editor.model.document.getRoot();
 		if (!root) return {text: "", mappings: []};
@@ -257,10 +279,18 @@ export class LanguageToolPlugin extends Plugin {
 		let cur = 0;
 		for (const item of this.editor.model.createRangeIn(root).getItems()) {
 			if (item.is("$text") || item.is("$textProxy")) {
+				if (this.isInsideCodeBlock(item)) {
+					continue;
+				}
 				const start = cur;
 				chunks.push(item.data);
 				cur += item.data.length;
-				mappings.push({start, stop: cur, item});
+				mappings.push({
+					start,
+					stop: cur,
+					item,
+					ignore: this.isInlineCodeText(item)
+				});
 			} else if (item.is("element")) {
 				const prevChunk = chunks.length ? chunks[chunks.length - 1] : undefined;
 				if (this.editor.model.schema.isBlock(item)) {
@@ -291,14 +321,14 @@ export class LanguageToolPlugin extends Plugin {
 		mappings: PlainTextMapping[],
 		startIndex: number,
 		offset: number
-	): {next: number; pos?: ModelPosition} {
+	): {next: number; pos?: ModelPosition; mapping?: PlainTextMapping} {
 		for (let i = startIndex; i < mappings.length; i++) {
 			const mapping = mappings[i];
 			if (mapping.stop < offset) continue;
 			if (mapping.start <= offset && mapping.stop >= offset) {
 				const before = this.editor.model.createPositionBefore(mapping.item);
 				const pos = before.getShiftedBy(offset - mapping.start);
-				return {next: i, pos};
+				return {next: i, pos, mapping};
 			} else {
 				return {next: i};
 			}
@@ -328,6 +358,7 @@ export class LanguageToolPlugin extends Plugin {
 				const mappedEnd = this.mapPlainTextPos(mappings, mappingIndex, match.offset + match.length);
 				mappingIndex = mappedEnd.next;
 				if (!mappedStart.pos || !mappedEnd.pos) continue;
+				if (mappedStart.mapping?.ignore || mappedEnd.mapping?.ignore) continue;
 				const range = this.editor.model.createRange(mappedStart.pos, mappedEnd.pos);
 				const id = `lt:${nextMarkerId++}`;
 				this.markerMatches.set(id, match);
