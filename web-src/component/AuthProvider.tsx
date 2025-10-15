@@ -14,6 +14,7 @@ import {client} from "../client/client.gen.ts";
 export const OAUTH_REFRESH_TOKEN_KEY = "keystack-oauth-refresh-token";
 export const OAUTH_ACCESS_TOKEN_KEY = "keystack-oauth-access-token";
 const OAUTH_CODE_VERIFIER_KEY = "keystack-oauth-code-verifier";
+const OAUTH_STATE_KEY = "keystack-oauth-state";
 
 interface OAuthTokenResp {
 	access_token: string;
@@ -73,13 +74,19 @@ const createCodeChallenge = async (codeVerifier: string): Promise<string> => {
 	return base64UrlEncode(digest);
 };
 
-const buildAuthorizeUrl = (ctx: api.OAuthContext, redirectUri: string, codeChallenge: string): string => {
+const buildAuthorizeUrl = (
+	ctx: api.OAuthContext,
+	redirectUri: string,
+	codeChallenge: string,
+	state: string
+): string => {
 	const url = new URL(ctx.authorize_url, location.origin);
 	url.searchParams.set("response_type", "code");
 	url.searchParams.set("client_id", ctx.client_id);
 	url.searchParams.set("redirect_uri", redirectUri);
 	url.searchParams.set("code_challenge_method", "S256");
 	url.searchParams.set("code_challenge", codeChallenge);
+	url.searchParams.set("state", state);
 	return url.toString();
 };
 
@@ -210,6 +217,7 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 					const oauthCtx = await getOAuthContext();
 					const url = new URL(window.location.href);
 					const code = url.searchParams.get("code");
+					const state = url.searchParams.get("state");
 					url.hash = "";
 					if (code === null) {
 						const error = url.searchParams.get("error");
@@ -224,17 +232,27 @@ export const AuthProvider: React.FC<PropsWithChildren> = ({children}) => {
 						const codeVerifier = generateCodeVerifier();
 						sessionStorage.setItem(OAUTH_CODE_VERIFIER_KEY, codeVerifier);
 						const codeChallenge = await createCodeChallenge(codeVerifier);
-						window.location.href = buildAuthorizeUrl(oauthCtx, url.toString(), codeChallenge);
+						const state = generateCodeVerifier();
+						sessionStorage.setItem(OAUTH_STATE_KEY, state);
+						window.location.href = buildAuthorizeUrl(oauthCtx, url.toString(), codeChallenge, state);
 						return;
 					} else {
+						const storedState = sessionStorage.getItem(OAUTH_STATE_KEY);
+						if (storedState === null) {
+							throw new Error("Missing stored OAuth state");
+						}
+						if (state !== storedState) {
+							throw new Error("Invalid OAuth state");
+						}
 						const codeVerifier = sessionStorage.getItem(OAUTH_CODE_VERIFIER_KEY);
 						if (codeVerifier === null) {
-							throw new Error("Missing PKCE code verifier");
+							throw new Error("Missing stored PKCE code verifier");
 						}
 						url.searchParams.delete("code");
 						url.searchParams.delete("state");
 						const res = await exchangeAuthorizationCode(oauthCtx, code, url.toString(), codeVerifier);
 						sessionStorage.removeItem(OAUTH_CODE_VERIFIER_KEY);
+						sessionStorage.removeItem(OAUTH_STATE_KEY);
 						accessToken = res.access_token;
 						localStorage.setItem(OAUTH_ACCESS_TOKEN_KEY, res.access_token);
 						if (res.refresh_token !== undefined) {
