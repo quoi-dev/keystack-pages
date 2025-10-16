@@ -53,11 +53,14 @@ pub struct SiteService {
 	pool: PgPool,
 	files: Arc<FileService>,
 	pages: Arc<PageService>,
+	domain_pattern: Regex,
 	google_tag_id_pattern: Regex,
 }
 
 impl SiteService {
 	pub fn new(pool: PgPool, files: Arc<FileService>, pages: Arc<PageService>) -> Arc<Self> {
+		let domain_pattern =
+			Regex::new("^[a-zA-Z0-9.-]+(:[0-9]+)?$").expect("Unable to compile domain pattern");
 		let google_tag_id_pattern =
 			Regex::new("^G-[A-Z0-9]+$").expect("Unable to compile Google Tag ID pattern");
 
@@ -65,6 +68,7 @@ impl SiteService {
 			pool,
 			files,
 			pages,
+			domain_pattern,
 			google_tag_id_pattern,
 		})
 	}
@@ -81,7 +85,7 @@ impl SiteService {
 
 	fn normalize_domain(&self, domain: &str) -> Result<String, SiteServiceError> {
 		let domain = domain.trim();
-		if domain.is_empty() {
+		if !self.domain_pattern.is_match(domain) {
 			return Err(SiteServiceError::InvalidDomain(domain.into()));
 		}
 		Ok(domain.to_ascii_lowercase())
