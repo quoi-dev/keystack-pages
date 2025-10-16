@@ -14,7 +14,7 @@ declare module "ckeditor5" {
 		languageTool?: {
 			authorization?: string;
 			checkUrl?: string;
-			checkFn?: (req: LanguageToolCheckReq) => Promise<LanguageToolResp>;
+			checkFn?: (req: LanguageToolCheckReq) => Promise<LanguageToolCheckResp>;
 		};
 	}
 }
@@ -27,7 +27,7 @@ interface LanguageToolMatch {
 	rule?: {id?: string; description?: string};
 }
 
-interface LanguageToolResp {
+interface LanguageToolCheckResp {
 	matches: LanguageToolMatch[];
 }
 
@@ -371,7 +371,7 @@ export class LanguageToolPlugin extends Plugin {
 		});
 	}
 
-	private async callCheckUrl(req: LanguageToolCheckReq): Promise<LanguageToolResp> {
+	private async callCheckUrl(req: LanguageToolCheckReq): Promise<LanguageToolCheckResp> {
 		const authorization = this.editor.config.get("languageTool.authorization");
 		const url = this.editor.config.get("languageTool.checkUrl");
 		const fn = this.editor.config.get("languageTool.checkFn");
