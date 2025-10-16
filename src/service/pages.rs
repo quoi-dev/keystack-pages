@@ -1,6 +1,7 @@
 use std::{borrow::Cow, sync::Arc};
 use std::cell::{Cell, RefCell};
 use std::net::SocketAddr;
+use std::num::TryFromIntError;
 use std::rc::Rc;
 use std::string::FromUtf8Error;
 use lol_html::errors::RewritingError;
@@ -14,7 +15,7 @@ use uuid::Uuid;
 use crate::model::{
 	CollectionMarkupRef, CollectionPage, PageCreateReq, PageDetails, PageDetailsRow,
 	PageInsertParams, PageLookupOutcome, PageLookupQuery, PageRow, PageType, PageUpdateParams,
-	PageUpdateReq, SiteDetailsRow,
+	PageUpdateReq, PagedQuery, PagedResp, SiteDetailsRow,
 };
 use crate::repository::{
 	delete_page, delete_unused_page_collections, delete_unused_page_files, find_all_page_langs,
@@ -23,6 +24,7 @@ use crate::repository::{
 	insert_page_files, update_page, update_page_published_at, CollectionPagesRepositoryError,
 	PageFilesRepositoryError, PageRepositoryError, SiteRepositoryError,
 	find_published_pages_by_collection_uuid, find_published_pages_by_site_uuid,
+	find_page_count_by_site_uuid,
 };
 use crate::service::FileService;
 
@@ -54,6 +56,9 @@ pub enum PageServiceError {
 
 	#[error(transparent)]
 	Utf8(#[from] FromUtf8Error),
+
+	#[error(transparent)]
+	TryFromInt(#[from] TryFromIntError),
 
 	#[error("Page with uuid={0} not found")]
 	PageNotFound(Uuid),
@@ -156,9 +161,18 @@ impl PageService {
 	pub async fn find_all_by_site_uuid(
 		&self,
 		site_uuid: Uuid,
-	) -> Result<Vec<PageRow>, PageServiceError> {
-		let rows = find_pages_by_site_uuid(&self.pool, site_uuid).await?;
-		Ok(rows)
+		query: PagedQuery,
+	) -> Result<PagedResp<PageRow>, PageServiceError> {
+		let mut tx = self.pool.begin().await?;
+		let count = find_page_count_by_site_uuid(&mut *tx, site_uuid).await?;
+		let rows = find_pages_by_site_uuid(
+			&mut *tx,
+			site_uuid,
+			query.page_size.try_into()?,
+			(query.page * query.page_size).try_into()?,
+		)
+		.await?;
+		Ok(PagedResp::new(rows, count as u64, query))
 	}
 
 	pub async fn find_details(&self, uuid: Uuid) -> Result<PageDetailsRow, PageServiceError> {

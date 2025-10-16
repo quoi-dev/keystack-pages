@@ -11,7 +11,7 @@ use uuid::Uuid;
 use crate::extractor::{AcceptLanguages, Auth};
 use crate::model::{
 	ErrorResp, Page, PageCreateReq, PageDetails, PageLookupOutcome, PageLookupQuery, PageType,
-	PageUpdateReq,
+	PageUpdateReq, PagedQuery, PagedResp,
 };
 use crate::service::{AppState, PageServiceError};
 
@@ -89,9 +89,11 @@ pub async fn get_pages_by_site_uuid(
 	State(state): State<Arc<AppState>>,
 	Auth(_): Auth,
 	Path(site_uuid): Path<Uuid>,
-) -> Result<Json<Vec<Page>>, ErrorResp> {
-	let rows = state.pages.find_all_by_site_uuid(site_uuid).await?;
-	Ok(Json(rows.into_iter().map(Into::into).collect()))
+	Query(query): Query<PagedQuery>,
+) -> Result<Json<PagedResp<Page>>, ErrorResp> {
+	query.validate()?;
+	let rows = state.pages.find_all_by_site_uuid(site_uuid, query).await?;
+	Ok(Json(rows.map(Into::into)))
 }
 
 pub async fn get_page_details(

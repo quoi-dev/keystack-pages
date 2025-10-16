@@ -270,14 +270,24 @@ paths:
           in: path
           required: true
           schema: { type: string }
+        - name: page
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: page_size
+          in: query
+          required: true
+          schema:
+            type: integer
+            format: int32
       responses:
         200:
           description: Success
           content:
             application/json:
-              schema:
-                type: array
-                items: { $ref: "#/components/schemas/Page" }
+              schema: { $ref: "#/components/schemas/PagedPageList" }
         401:
           description: Unauthorized
           content:
@@ -907,6 +917,18 @@ components:
         updated_at: { type: string }
         published_at: { type: string }
       required: [uuid, site_uuid, path, title, type, created_at, updated_at]
+
+    PagedPageList:
+      type: object
+      properties:
+        total_count: { type: integer }
+        page_count: { type: integer }
+        page_size: { type: integer }
+        page: { type: integer }
+        items:
+          type: array
+          items: { $ref: "#/components/schemas/Page" }
+      required: [total_count, page_count, page_size, page, items]
 
     CollectionPage:
       type: object

@@ -19,17 +19,33 @@ pub enum PageRepositoryError {
 	PathExists(Uuid, String, Option<String>),
 }
 
+pub async fn find_page_count_by_site_uuid<'a, E: PgExecutor<'a>>(
+	executor: E,
+	site_uuid: Uuid,
+) -> Result<i64, PageRepositoryError> {
+	let count = query_scalar::<_, i64>("SELECT COUNT(*) FROM pages	WHERE site_uuid = $1")
+		.bind(site_uuid)
+		.fetch_one(executor)
+		.await?;
+	Ok(count)
+}
+
 pub async fn find_pages_by_site_uuid<'a, E: PgExecutor<'a>>(
 	executor: E,
 	site_uuid: Uuid,
+	limit: i32,
+	offset: i32,
 ) -> Result<Vec<PageRow>, PageRepositoryError> {
 	let rows = query_as::<_, PageRow>(
 		"SELECT uuid, site_uuid, path, lang, title, type, created_at, updated_at, published_at \
 		FROM pages \
 		WHERE site_uuid = $1 \
-		ORDER BY path, lang",
+		ORDER BY path, lang \
+		LIMIT $2 OFFSET $3",
 	)
 	.bind(site_uuid)
+	.bind(limit)
+	.bind(offset)
 	.fetch_all(executor)
 	.await?;
 	Ok(rows)
