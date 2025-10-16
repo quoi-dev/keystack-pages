@@ -61,10 +61,10 @@ export const PageList: React.FC = () => {
 					<thead>
 						<tr>
 							<th>Path</th>
-							<th>Language</th>
+							<th style={{width: 0}}>Language</th>
 							<th>Title</th>
 							<th style={{width: 0}}>Published</th>
-							<th>Created at</th>
+							<th style={{width: 0, whiteSpace: "nowrap"}}>Created at</th>
 						</tr>
 					</thead>
 					<tbody>

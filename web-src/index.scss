@@ -157,6 +157,12 @@ nav {
 	}
 }
 
+table {
+	.date-time {
+		white-space: nowrap;
+	}
+}
+
 .ck-content {
 	address, blockquote, dl, ol, p, pre, table, ul {
 		color: black;

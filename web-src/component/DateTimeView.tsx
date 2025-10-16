@@ -13,5 +13,5 @@ export const DateTimeView: React.FC<DateTimeViewProps> = ({value, render}) => {
 	if (render) {
 		return render(text);
 	}
-	return <>{text}</>;
+	return <span className="date-time">{text}</span>;
 };

@@ -61,7 +61,7 @@ export const CollectionList: React.FC = () => {
 					<thead>
 						<tr>
 							<th>Name</th>
-							<th>Created at</th>
+							<th style={{width: 0, whiteSpace: "nowrap"}}>Created at</th>
 						</tr>
 					</thead>
 					<tbody>

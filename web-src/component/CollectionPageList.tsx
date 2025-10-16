@@ -131,7 +131,7 @@ export const CollectionPageList: React.FC<CollectionPageListProps> = ({collectio
 						<tr>
 							<th style={{width: 0}}>Position</th>
 							<th>Path</th>
-							<th>Language</th>
+							<th style={{width: 0}}>Language</th>
 							<th>Title</th>
 							<th style={{width: 0}}>Published</th>
 						</tr>

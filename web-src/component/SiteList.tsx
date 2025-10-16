@@ -49,7 +49,7 @@ export const SiteList: React.FC = () => {
 					<thead>
 						<tr>
 							<th>Domain</th>
-							<th>Created at</th>
+							<th style={{width: 0, whiteSpace: "nowrap"}}>Created at</th>
 						</tr>
 					</thead>
 					<tbody>
