@@ -9,9 +9,14 @@ Content Management System (CMS)
 - Multi-site support (distinguished via `Host` header)
 - HTML and plain text pages
 - Specify any page path (except for `/static/` and `/uploads/`)
+- Image uploading to S3-compatible storage
 - Favicons
+- Page collections (add pages to collection, setup order and 
+  insert collection index with optional pagination into other pages)
+- Optional page teasers to display inside collection index
 - Google Site Tag with optional privacy policy and 
   Cookie consent popup
+- Grammar and spelling check via LanguageTool
 
 ## Configuration
 
@@ -40,9 +45,16 @@ Content Management System (CMS)
 - `S3_BUCKET` (required) - S3 bucket name for file uploads
 - `UPLOAD_PATHS_SECRET` (required) - Secret key to encrypt upload paths.
   Recommended 32+ alphanumeric random characters. Change will invalidate
-  all uploaded file references.
+  all uploaded file references
 - `HTTP_CLIENT_TIMEOUT` (optional) - Timeout in seconds 
-  applied when calling OAuth provider. Defaults to 60 seconds.
+  applied when calling OAuth provider or LanguageTool.
+  Defaults to 60 seconds
+- `LANGUAGE_TOOL_AUTH` (optional) - `Authorization` header value
+  to be set when calling LanguageTool API. If not set,
+  LanguageTool considered as be available without authentication
+- `LANGUAGE_TOOL_URL` (optional) - LanguageTool `/v2/check` exact
+  endpoint url. If not set, grammar and spelling check won't be
+  available
 
 ## Tech stack
 
@@ -59,6 +71,7 @@ Content Management System (CMS)
 - React
 - React Router
 - @hey-api/openapi-ts
+- CKEditor 5
 
 ## Tips and tricks
 
@@ -67,6 +80,13 @@ Content Management System (CMS)
 ```shell
 npm install -g pnpm # If missing
 pnpm install
+```
+
+### Build frontend
+
+```shell
+pnpm openapi-ts # First time or if OpenAPI spec was changed
+pnpm build
 ```
 
 ### Format code
@@ -86,5 +106,4 @@ Pre-commit hook runs code formatting utilities before each commit
 
 ## AI agent instructions
 
-AI agents can find project instructions in [AGENTS.md](/AGENTS.md) file.
-
+AI agents can find project instructions in [AGENTS.md](/AGENTS.md) file
