@@ -8,7 +8,8 @@ Content Management System (CMS)
   (preferably [KeyStack Auth](https://github.com/quoi-dev/keystack-auth))
 - Multi-site support (distinguished via `Host` header)
 - HTML and plain text pages
-- Specify any page path (except for `/static/` and `/uploads/`)
+- Specify any page path
+  (except for `/static/`, `/uploads/` and `/api/`)
 - Image uploading to S3-compatible storage
 - Favicons
 - Page collections (add pages to collection, setup order and 

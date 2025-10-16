@@ -129,8 +129,10 @@ impl PageService {
 		}
 		if path == "/static"
 			|| path == "/uploads"
+			|| path == "/api"
 			|| path.starts_with("/static/")
 			|| path.starts_with("/uploads/")
+			|| path.starts_with("/api/")
 		{
 			return Err(PageServiceError::InvalidPath(path.into()));
 		}

@@ -8,7 +8,14 @@ use crate::service::{AppState, PageService, PageServiceError};
 #[tokio::test]
 async fn reserved_paths_are_rejected() {
 	let state = AppState::new_test().await;
-	for path in ["/static", "/static/any", "/uploads", "/uploads/any"] {
+	for path in [
+		"/static",
+		"/static/any",
+		"/uploads",
+		"/uploads/any",
+		"/api",
+		"/api/any",
+	] {
 		assert_matches!(
 			state.pages.normalize_path(path),
 			Err(PageServiceError::InvalidPath(err_path)) if err_path == path
